@@ -10,6 +10,7 @@
 #include <uhdlib/rfnoc/chdr_ctrl_xport.hpp>
 #include <uhdlib/rfnoc/chdr_packet_writer.hpp>
 #include <uhdlib/rfnoc/rfnoc_common.hpp>
+#include <uhdlib/rfnoc/sep_info.hpp>
 #include <uhdlib/rfnoc/topo_graph.hpp>
 #include <functional>
 #include <memory>
@@ -32,23 +33,6 @@ public:
     using uptr           = std::unique_ptr<mgmt_portal>;
     using xport_cfg_fn_t = std::function<void(
         device_id_t devid, uint16_t inst, uint8_t subtype, chdr::mgmt_hop_t& hop)>;
-
-    //! Information about a stream endpoint
-    struct sep_info_t
-    {
-        //! Does the endpoint support control traffic?
-        bool has_ctrl;
-        //! Does the endpoint support data traffic?
-        bool has_data;
-        //! Number of input data ports
-        size_t num_input_ports;
-        //! Number of output data ports
-        size_t num_output_ports;
-        //! Does the endpoint send a stream status packet in case of errors
-        bool reports_strm_errs;
-        //! Address of the endpoint
-        sep_addr_t addr;
-    };
 
     virtual ~mgmt_portal() = 0;
 
@@ -90,9 +74,8 @@ public:
     /*! \brief Get information about a discovered (reachable) stream endpoint.
      *
      * \param epid The endpoint ID of the endpoint to lookup
-     *
      */
-    virtual sep_info_t get_endpoint_info(const sep_id_t& epid) const = 0;
+    virtual detail::sep_info_t get_endpoint_info(const sep_id_t& epid) const = 0;
 
     /*! \brief Setup a route from this SW mgmt portal to the specified destination
      * endpoint.

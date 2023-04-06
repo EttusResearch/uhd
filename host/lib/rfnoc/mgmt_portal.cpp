@@ -216,24 +216,15 @@ public:
         return !nodes.empty();
     }
 
-    sep_info_t get_endpoint_info(const sep_id_t& epid) const override
+    detail::sep_info_t get_endpoint_info(const sep_id_t& epid) const override
     {
         std::lock_guard<std::recursive_mutex> lock(_mutex);
 
         // Lookup the destination node address using the endpoint ID
         const auto key_node = _get_sep_node(epid);
 
-        // Build a return val
-        sep_info_t retval;
-        retval.has_ctrl         = (key_node.extended_info >> 0) & 0x1;
-        retval.has_data         = (key_node.extended_info >> 1) & 0x1;
-        retval.num_input_ports  = retval.has_data ? ((key_node.extended_info >> 2) & 0x3F)
-                                                  : 0;
-        retval.num_output_ports = retval.has_data ? ((key_node.extended_info >> 8) & 0x3F)
-                                                  : 0;
-        retval.reports_strm_errs = (key_node.extended_info >> 14) & 0x1;
-        retval.addr              = {key_node.device_id, key_node.inst};
-        return retval;
+        return detail::sep_info_t(
+            {key_node.device_id, key_node.inst}, key_node.extended_info);
     }
 
     void setup_local_route(chdr_ctrl_xport& xport, const sep_id_t& dst_epid) override
