@@ -700,13 +700,25 @@ private:
         // Setup the interfaces for this mboard and get some configuration info
         mb_iface& mb = _device->get_mb_iface(mb_idx);
         // Ask GSM to allow us to talk to our remote mb
-        sep_addr_t ctrl_sep_addr(mb.get_remote_device_id(), 0);
+        auto ctrl_seps = _gsm->get_control_seps(mb.get_remote_device_id());
+        if (ctrl_seps.empty()) {
+            UHD_LOG_THROW(uhd::runtime_error,
+                LOG_ID,
+                "Device " << mb.get_remote_device_id()
+                          << " does not have any stream endpoints capable of handling "
+                             "control traffic!");
+        }
+        // We'll just pick the first control SEP
+        const auto ctrl_sep_addr = ctrl_seps.front();
         _gsm->connect_host_to_device(ctrl_sep_addr);
         // Grab and stash the Client Zero for this mboard
         detail::client_zero::sptr mb_cz = _gsm->get_client_zero(ctrl_sep_addr);
-        // Client zero port numbers are based on the control xbar numbers,
-        // which have the client 0 interface first, followed by stream
-        // endpoints, and then the blocks.
+        // Client zero port numbers are core kernel slots: client zero first,
+        // then all stream endpoints, then the blocks. These differ from control
+        // crossbar ports, which only count control SEPs (see
+        // client_zero::get_ctrl_xbar_port()).
+        // Example: 4 SEPs (one with ctrl) and 2 blocks: block 0 is slot 5
+        // but control crossbar port 2.
         _client_zeros.emplace(mb_idx, mb_cz);
 
         const size_t num_blocks       = mb_cz->get_num_blocks();

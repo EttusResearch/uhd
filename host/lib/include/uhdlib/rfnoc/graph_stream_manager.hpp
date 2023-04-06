@@ -20,6 +20,7 @@
 #include <set>
 #include <string>
 #include <tuple>
+#include <vector>
 
 namespace uhd { namespace rfnoc {
 
@@ -144,6 +145,15 @@ public:
      */
     virtual std::vector<uhd::transport::adapter_id_t> get_adapters(
         sep_addr_t addr) const = 0;
+
+    /*! \brief Return all control SEPs for a given device ID
+     *
+     * If \p dev_id is NULL_DEVICE_ID, then it will return all control SEPs.
+     * A control SEP is an SEP which can access control traffic.
+     *
+     * \return A vector of SEP addresses.
+     */
+    virtual std::vector<sep_addr_t> get_control_seps(device_id_t dev_id) const = 0;
 
     /*!
      * \brief Create a graph_stream_manager and return a unique_ptr to it

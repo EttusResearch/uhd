@@ -8,9 +8,12 @@
 #include <uhd/utils/log.hpp>
 #include <uhdlib/rfnoc/graph_stream_manager.hpp>
 #include <uhdlib/rfnoc/link_stream_manager.hpp>
+#include <uhdlib/rfnoc/sep_info.hpp>
 #include <uhdlib/rfnoc/topo_graph.hpp>
 #include <uhdlib/transport/links.hpp>
 #include <boost/format.hpp>
+#include <algorithm>
+#include <iterator>
 #include <map>
 #include <memory>
 #include <set>
@@ -235,6 +238,23 @@ public:
         } else {
             throw uhd::rfnoc_error("Specified address is unreachable. No via_devices.");
         }
+    }
+
+    std::vector<sep_addr_t> get_control_seps(device_id_t dev_id) const override
+    {
+        auto control_sep_nodes = _tgraph->get_nodes([dev_id](detail::topo_node_t& node) {
+            return node.type == detail::topo_node_t::node_type::STRM_EP
+                   && (dev_id == NULL_DEVICE_ID || node.device_id == dev_id)
+                   && (detail::sep_info_t(node.extended_info).has_ctrl);
+        });
+
+        std::vector<sep_addr_t> ctrl_sep_addrs;
+        std::transform(control_sep_nodes.cbegin(),
+            control_sep_nodes.cend(),
+            std::back_inserter(ctrl_sep_addrs),
+            [](const detail::topo_node_t& node) { return node.get_addr(); });
+        std::sort(ctrl_sep_addrs.begin(), ctrl_sep_addrs.end());
+        return ctrl_sep_addrs;
     }
 
 private:
