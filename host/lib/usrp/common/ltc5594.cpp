@@ -51,7 +51,7 @@ public:
         UHD_LOG_TRACE(_log_id, "Storing register cache to LTC5594...");
         const auto changed_addrs = _regs.get_changed_addrs<uint8_t>();
         for (const auto addr : changed_addrs) {
-            _poke16(addr, _regs.get_reg(addr));
+            _poke16(addr, static_cast<uint8_t>(_regs.get_reg(addr)));
         }
         _regs.save_state();
         UHD_LOG_TRACE(_log_id,
@@ -60,8 +60,8 @@ public:
 
     void update_field(const std::string& field) override
     {
-        const uint8_t addr     = _regs.get_addr(field);
-        const uint8_t chip_val = _peek16(addr);
+        const uint16_t addr     = _regs.get_addr(field);
+        const uint32_t chip_val = _peek16(static_cast<uint8_t>(addr));
         _regs.set_reg(addr, chip_val);
     }
 
@@ -81,10 +81,10 @@ public:
     void set_lo_matching(const double lo_freq) override
     {
         auto settings = _get_lo_matching_settings(lo_freq);
-        _regs.BAND    = settings.band;
-        _regs.CF1     = settings.cf1;
-        _regs.LF1     = settings.lf1;
-        _regs.CF2     = settings.cf2;
+        _regs.BAND    = uhd::narrow_cast<uint8_t>(settings.band);
+        _regs.CF1     = uhd::narrow_cast<uint8_t>(settings.cf1);
+        _regs.LF1     = uhd::narrow_cast<uint8_t>(settings.lf1);
+        _regs.CF2     = uhd::narrow_cast<uint8_t>(settings.cf2);
         UHD_LOG_TRACE(_log_id,
             "Setting LO matching for frequency "
                 << lo_freq / 1e6 << " MHz: "
@@ -111,9 +111,10 @@ public:
         UHD_ASSERT_THROW(phase_error_adj <= MAX_PHASE_ADJ);
         // Calculate step width based on default value 0 at 0x100
         const double step_width = -1 * MIN_PHASE_ADJ / 0x100;
-        const uint16_t set_val  = (phase_error_adj - MIN_PHASE_ADJ) * step_width;
-        _regs.PHA_L             = set_val & 0x1;
-        _regs.PHA_H             = (set_val >> 1) & 0xff;
+        const uint16_t set_val =
+            uhd::narrow_cast<uint16_t>((phase_error_adj - MIN_PHASE_ADJ) * step_width);
+        _regs.PHA_L = set_val & 0x1;
+        _regs.PHA_H = (set_val >> 1) & 0xff;
         commit();
     }
 
@@ -128,10 +129,12 @@ public:
         UHD_ASSERT_THROW(dc_off_q_adj <= MAX_DC_OFFSET_ADJ);
         // Calculate step width based on default value 0 at 0x80
         const double step_width = -1 * MIN_DC_OFFSET_ADJ / 0x80;
-        const uint8_t set_val_i = (dc_off_i_adj - MIN_DC_OFFSET_ADJ) / step_width;
-        const uint8_t set_val_q = (dc_off_q_adj - MIN_DC_OFFSET_ADJ) / step_width;
-        _regs.DCOI              = set_val_i;
-        _regs.DCOQ              = set_val_q;
+        const uint8_t set_val_i =
+            uhd::narrow_cast<uint8_t>((dc_off_i_adj - MIN_DC_OFFSET_ADJ) / step_width);
+        const uint8_t set_val_q =
+            uhd::narrow_cast<uint8_t>((dc_off_q_adj - MIN_DC_OFFSET_ADJ) / step_width);
+        _regs.DCOI = set_val_i;
+        _regs.DCOQ = set_val_q;
         commit();
     }
 
@@ -143,8 +146,9 @@ public:
         UHD_ASSERT_THROW(gain_err_adj <= MAX_IQ_GAIN_ERR_ADJ);
         // Calculate step width based on default value 0 at 0x20
         const double step_width = -1 * MIN_IQ_GAIN_ERR_ADJ / 0x20;
-        const uint8_t set_val   = (gain_err_adj - MIN_IQ_GAIN_ERR_ADJ) / step_width;
-        _regs.GERR              = set_val & 0x3f;
+        const uint8_t set_val =
+            static_cast<uint8_t>((gain_err_adj - MIN_IQ_GAIN_ERR_ADJ) / step_width);
+        _regs.GERR = set_val & 0x3f;
         commit();
     }
 

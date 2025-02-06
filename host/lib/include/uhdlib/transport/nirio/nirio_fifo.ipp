@@ -116,13 +116,13 @@ void nirio_fifo<data_t>::finalize()
 
 template <typename data_t>
 bool nirio_fifo<data_t>::_acquire_block_from_rio_buffer(size_t elements_requested,
-    uint64_t timeout_in_ms,
+    uint32_t timeout_in_ms,
     const fifo_optimization_option_t fifo_optimization_option,
     nirio_status& status)
 {
     uint32_t elements_acquired_u32  = 0;
     uint32_t elements_remaining_u32 = 0;
-    size_t elements_to_request      = 0;
+    uint32_t elements_to_request    = 0;
     void* elements_buffer           = NULL;
 
     if (fifo_optimization_option == MAXIMIZE_THROUGHPUT) {
@@ -156,9 +156,9 @@ bool nirio_fifo<data_t>::_acquire_block_from_rio_buffer(size_t elements_requeste
         // fifo_optimization_option == MINIMIZE_LATENCY
         // acquire either the minimum amount (frame size) or the amount remaining from the
         // last call (coerced to a multiple of frames)
-        elements_to_request = std::max(elements_requested,
+        elements_to_request = uhd::narrow_cast<uint32_t>(std::max(elements_requested,
             (_remaining_acquirable_elements
-                - (_remaining_acquirable_elements % _frame_size_in_elements)));
+                - (_remaining_acquirable_elements % _frame_size_in_elements))));
     }
 
     nirio_status_chain(_riok_proxy_ptr->wait_on_fifo(_fifo_channel,

@@ -8,6 +8,7 @@
 #include <uhd/utils/cast.hpp>
 #include <uhd/utils/log.hpp>
 #include <uhd/utils/scope_exit.hpp>
+#include <uhdlib/utils/narrow.hpp>
 #include <chrono>
 #include <thread>
 
@@ -26,8 +27,10 @@ adc_self_calibration::adc_self_calibration(uhd::usrp::x400_rpc_iface::sptr rpcc,
 {
 }
 
-void adc_self_calibration::run(size_t chan, uhd::device_addr_t params)
+void adc_self_calibration::run(size_t chan_, uhd::device_addr_t params)
 {
+    const uint32_t chan =
+        uhd::narrow_cast<uint32_t>(chan_); // size_t not supported by protobuf
     const auto tx_gain_profile =
         _daughterboard->get_tx_gain_profile_api()->get_gain_profile(chan);
     const auto rx_gain_profile =
@@ -154,10 +157,10 @@ void adc_self_calibration::run(size_t chan, uhd::device_addr_t params)
             }
         }
         _rpcc->get_dboard(_db_number)
-            .set_dac_mux_enable(chan, 1, static_cast<size_t>(mode));
+            .set_dac_mux_enable(chan, 1, static_cast<uint32_t>(mode));
         auto disable_dac_mux = uhd::utils::scope_exit::make([&, mode]() {
             _rpcc->get_dboard(_db_number)
-                .set_dac_mux_enable(chan, 0, static_cast<size_t>(mode));
+                .set_dac_mux_enable(chan, 0, static_cast<uint32_t>(mode));
         });
 
         // Save all of the LO frequencies & sources
@@ -212,14 +215,14 @@ void adc_self_calibration::run(size_t chan, uhd::device_addr_t params)
         // this should be done up here before we turn on any calibration tone.
         _rpcc->get_dboard(_db_number)
             .set_calibration_mode(
-                chan, static_cast<size_t>(mode), cal_params.calibration_mode);
+                chan, static_cast<uint32_t>(mode), cal_params.calibration_mode);
 
         // Do any preparation work if required by the daughterboard
         _daughterboard->setup_adc_self_cal();
 
         _rpcc->get_dboard(_db_number)
             .setup_threshold(chan,
-                static_cast<size_t>(mode),
+                static_cast<uint32_t>(mode),
                 0,
                 "hysteresis",
                 cal_params.threshold_delay,
@@ -235,11 +238,14 @@ void adc_self_calibration::run(size_t chan, uhd::device_addr_t params)
 
         // (if required) unfreeze calibration
         const std::vector<int> current_frozen_state =
-            _rpcc->get_dboard(_db_number).get_cal_frozen(chan, static_cast<size_t>(mode));
-        _rpcc->get_dboard(_db_number).set_cal_frozen(0, chan, static_cast<size_t>(mode));
+            _rpcc->get_dboard(_db_number)
+                .get_cal_frozen(chan, static_cast<uint32_t>(mode));
+        _rpcc->get_dboard(_db_number)
+            .set_cal_frozen(0, chan, static_cast<uint32_t>(mode));
         auto refreeze_adcs = uhd::utils::scope_exit::make([&]() {
             _rpcc->get_dboard(_db_number)
-                .set_cal_frozen(current_frozen_state[0], chan, static_cast<size_t>(mode));
+                .set_cal_frozen(
+                    current_frozen_state[0], chan, static_cast<uint32_t>(mode));
             _daughterboard->finalize_adc_self_cal();
         });
 

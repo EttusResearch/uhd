@@ -735,10 +735,10 @@ void x300_mb_controller::self_cal_adc_xfer_delay(bool apply_delay)
         std::pair<double, bool>& item = results[i];
         if (item.second) { // If data is stable
             if (cur_start_idx == -1) { // This is the first window
-                cur_start_idx = i;
-                cur_stop_idx  = i;
+                cur_start_idx = static_cast<int>(i);
+                cur_stop_idx  = static_cast<int>(i);
             } else { // We are extending the window
-                cur_stop_idx = i;
+                cur_stop_idx = static_cast<int>(i);
             }
         } else {
             if (cur_start_idx == -1) { // We haven't yet seen valid data

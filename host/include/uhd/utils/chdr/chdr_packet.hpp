@@ -196,8 +196,9 @@ private:
 
     inline void set_header_lengths()
     {
-        _header.set_num_mdata(_mdata.size() / (uhd::rfnoc::chdr_w_to_bits(_chdr_w) / 64));
-        _header.set_length(get_packet_len());
+        _header.set_num_mdata(static_cast<uint8_t>(
+            _mdata.size() / (uhd::rfnoc::chdr_w_to_bits(_chdr_w) / 64)));
+        _header.set_length(static_cast<uint16_t>(get_packet_len()));
     }
 
     uhd::rfnoc::chdr_w_t _chdr_w;

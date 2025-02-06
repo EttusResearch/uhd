@@ -210,7 +210,7 @@ public:
         const uhd::direction_t trx,
         const size_t chan,
         const double rfdc_rate,
-        int db_idx,
+        size_t db_idx,
         uhd::usrp::x400_rpc_iface::sptr rpcc)
         : uhd::experts::worker_node_t(fe_path / "fbx_rfdc_freq_expert")
         , _rfdc_freq_desired(

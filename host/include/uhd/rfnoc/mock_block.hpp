@@ -14,6 +14,7 @@
 #include <uhd/rfnoc/register_iface.hpp>
 #include <uhd/types/time_spec.hpp>
 #include <uhd/utils/log.hpp>
+#include <uhdlib/utils/narrow.hpp>
 #include <unordered_map>
 #include <boost/format.hpp>
 #include <vector>
@@ -58,7 +59,8 @@ public:
         bool ack) override
     {
         for (size_t i = 0; i < data.size(); i++) {
-            poke32(first_addr + 4 * i, data[i], timestamp, ack);
+            poke32(
+                first_addr + uhd::narrow_cast<uint32_t>(4 * i), data[i], timestamp, ack);
         }
     }
 
@@ -88,7 +90,7 @@ public:
     {
         std::vector<uint32_t> result(length, 0);
         for (size_t i = 0; i < length; ++i) {
-            result[i] = peek32(first_addr + i * 4, time);
+            result[i] = peek32(first_addr + uhd::narrow_cast<uint32_t>(i * 4), time);
         }
         return result;
     }

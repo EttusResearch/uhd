@@ -52,7 +52,7 @@ private:
     uhd::rpc_client::sptr _rpcc;
 
     //! Stores the prefix to RPC calls
-    const int _db_idx;
+    const size_t _db_idx;
 
     //! Logger prefix
     const std::string _log_prefix;

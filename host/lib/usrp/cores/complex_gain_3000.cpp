@@ -29,8 +29,9 @@ uhd::time_spec_t calc_latency(
 
     } else { // RX
         const uint64_t core_rx_latency = (nipc > 1) ? 2 : 0;
-        return uhd::time_spec_t::from_ticks(
-            (-1.0) * nipc * (_feature_cgain_latency + core_rx_latency), tick_rate);
+        const int64_t negative_ticks =
+            -static_cast<int64_t>(nipc * (_feature_cgain_latency + core_rx_latency));
+        return uhd::time_spec_t::from_ticks(negative_ticks, tick_rate);
     }
 }
 

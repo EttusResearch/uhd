@@ -87,12 +87,12 @@ static const std::string GPIO_DEFAULT_OTW_FORMAT = "sc16";
 static const double GPIO_DEFAULT_RX_RATE         = 500e3;
 static const double GPIO_DEFAULT_TX_RATE         = 500e3;
 static const double GPIO_DEFAULT_DWELL_TIME      = 2.0;
-static const size_t GPIO_DEFAULT_NUM_BITS        = 12;
+static const uint32_t GPIO_DEFAULT_NUM_BITS      = 12;
 static const std::string GPIO_DEFAULT_DDR        = "0x0"; // all as inputs
 static const std::string GPIO_DEFAULT_OUT        = "0x0";
-constexpr size_t GPIO_MIN_NUM_BITS               = 5;
+constexpr uint32_t GPIO_MIN_NUM_BITS             = 5;
 
-static inline uint32_t GPIO_BIT(const size_t x)
+static inline uint32_t GPIO_BIT(const uint32_t x)
 {
     return (1 << x);
 }
@@ -105,10 +105,10 @@ void sig_int_handler(int)
     stop_signal_called = true;
 }
 
-std::string to_bit_string(uint32_t val, const size_t num_bits)
+std::string to_bit_string(uint32_t val, const uint32_t num_bits)
 {
     std::string out;
-    for (int i = num_bits - 1; i >= 0; i--) {
+    for (uint32_t i = num_bits - 1; i != 0; i--) {
         std::string bit = ((val >> i) & 1) ? "1" : "0";
         out += "  ";
         out += bit;
@@ -119,7 +119,7 @@ std::string to_bit_string(uint32_t val, const size_t num_bits)
 void output_reg_values(const std::string& bank,
     const std::string& port,
     const uhd::usrp::multi_usrp::sptr& usrp,
-    const size_t num_bits,
+    const uint32_t num_bits,
     const bool has_src_api)
 {
     const std::vector<std::string> attrs = {
@@ -166,7 +166,7 @@ bool check_rb_values(const uint32_t rb,
     }
     if ((rb & expected) != expected) {
         std::cout << "fail:" << std::endl;
-        for (size_t bit = 0; bit < num_bits; bit++) {
+        for (uint32_t bit = 0; bit < num_bits; bit++) {
             if ((expected & GPIO_BIT(bit)) && ((rb & GPIO_BIT(bit)) == 0)) {
                 std::cout << "Bit " << bit << " should be set, but is not. ";
                 if (loopback_num_bits && bit >= GPIO_MIN_NUM_BITS) {
@@ -355,8 +355,8 @@ int UHD_SAFE_MAIN(int argc, char* argv[])
     // This is the argument for set_gpio_attr(), not the connector name:
     std::string gpio_bank;
     std::string port;
-    size_t num_bits;
-    size_t offset;
+    uint32_t num_bits;
+    uint32_t offset;
     uint32_t loopback_num_bits = 0;
     std::string src_str;
     std::string ctrl_str;
@@ -382,8 +382,8 @@ int UHD_SAFE_MAIN(int argc, char* argv[])
         ("dwell", po::value<double>(&dwell)->default_value(GPIO_DEFAULT_DWELL_TIME), "dwell time in seconds for each test case")
         ("bank", po::value<std::string>(&gpio_bank)->default_value(""), "name of gpio bank (defaults to first bank in list)")
         ("port", po::value<std::string>(&port)->default_value(""), "name of gpio port (source bank). If not specified, defaults to the first bank")
-        ("bits", po::value<size_t>(&num_bits)->default_value(GPIO_DEFAULT_NUM_BITS), "number of bits in gpio bank")
-        ("offset", po::value<size_t>(&offset)->default_value(0), "index of first bit to use for test")
+        ("bits", po::value<uint32_t>(&num_bits)->default_value(GPIO_DEFAULT_NUM_BITS), "number of bits in gpio bank")
+        ("offset", po::value<uint32_t>(&offset)->default_value(0), "index of first bit to use for test")
         ("bitbang", "single test case where user sets values for CTRL, DDR, and OUT registers")
         ("check_loopback", "check that lower half of pins is looped back onto upper half")
         ("src", po::value<std::string>(&src_str), "GPIO source value (not available on all USRPs)")
@@ -412,7 +412,7 @@ int UHD_SAFE_MAIN(int argc, char* argv[])
         std::cout << "Checking external GPIO loopback! Expecting the following external "
                      "connections: "
                   << std::endl;
-        for (size_t gpio = 0; gpio + loopback_num_bits < num_bits; ++gpio) {
+        for (uint32_t gpio = 0; gpio + loopback_num_bits < num_bits; ++gpio) {
             std::cout << "GPIO " << gpio << " --> " << gpio + loopback_num_bits
                       << std::endl;
         }

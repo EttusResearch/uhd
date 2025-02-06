@@ -192,8 +192,8 @@ BOOST_FIXTURE_TEST_CASE(siggen_test_construction, siggen_block_fixture)
             siggen_mock_reg_iface_t::phase_increment_to_register(1.0));
         BOOST_CHECK_EQUAL(reg_iface->phasors.at(port),
             siggen_mock_reg_iface_t::phasor_to_register({0.0, 0.0}));
-        constexpr int bpi = 4; // sc16 has 4 bytes per item
-        const int expected_spp =
+        constexpr size_t bpi = 4; // sc16 has 4 bytes per item
+        const size_t expected_spp =
             test_siggen->get_max_payload_size({res_source_info::OUTPUT_EDGE, port}) / bpi;
         BOOST_CHECK_EQUAL(reg_iface->spps.at(port), expected_spp);
     }
@@ -257,7 +257,7 @@ BOOST_FIXTURE_TEST_CASE(siggen_test_api, siggen_block_fixture)
             siggen_mock_reg_iface_t::phase_increment_to_register(phase_inc));
         BOOST_CHECK_EQUAL(test_siggen->get_sine_phase_increment(port), phase_inc);
 
-        const double freq      = 1000 + (100 * port);
+        const double freq      = 1000.0 + (100.0 * port);
         const double samp_rate = 1e6;
         test_siggen->set_sine_frequency(freq, samp_rate, port);
         const double calculated_phase_inc = freq / samp_rate * 2.0 * uhd::math::PI;
@@ -284,20 +284,20 @@ BOOST_FIXTURE_TEST_CASE(siggen_test_ranges, siggen_block_fixture)
         BOOST_CHECK_THROW(
             test_siggen->set_property<int>("waveform", 100, port), uhd::value_error);
 
-        const double bad_amplitude = 100 + (port * 100);
+        const double bad_amplitude = 100.0 + (100.0 * port);
         // I got a bad amplitude!
         BOOST_CHECK_THROW(
             test_siggen->set_amplitude(bad_amplitude, port), uhd::value_error);
         BOOST_CHECK_THROW(
             test_siggen->set_amplitude(-bad_amplitude, port), uhd::value_error);
 
-        const std::complex<double> bad_constant_i{-100.0 + (port * 100), 0.1};
+        const std::complex<double> bad_constant_i{-100.0 + (100.0 * port), 0.1};
         BOOST_CHECK_THROW(
             test_siggen->set_constant(bad_constant_i, port), uhd::value_error);
         BOOST_CHECK_THROW(
             test_siggen->set_constant(-bad_constant_i, port), uhd::value_error);
 
-        const std::complex<double> bad_constant_q{-0.1, 100.0 + (port * 100)};
+        const std::complex<double> bad_constant_q{-0.1, 100.0 + (100.0 * port)};
         BOOST_CHECK_THROW(
             test_siggen->set_constant(bad_constant_q, port), uhd::value_error);
         BOOST_CHECK_THROW(

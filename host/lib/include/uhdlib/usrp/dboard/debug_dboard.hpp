@@ -483,7 +483,8 @@ public:
 
     eeprom_map_t get_db_eeprom() final
     {
-        return _rpcc->get_db_eeprom(_db_idx);
+        // size_t not supported by protobuf
+        return _rpcc->get_db_eeprom(uhd::narrow_cast<uint32_t>(_db_idx));
     }
 
     double get_converter_rate() const final

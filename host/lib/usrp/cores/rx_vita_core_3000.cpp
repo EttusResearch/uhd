@@ -32,7 +32,7 @@ rx_vita_core_3000::~rx_vita_core_3000(void)
 
 struct rx_vita_core_3000_impl : rx_vita_core_3000
 {
-    rx_vita_core_3000_impl(wb_iface::sptr iface, const size_t base)
+    rx_vita_core_3000_impl(wb_iface::sptr iface, const uint32_t base)
         : _iface(iface), _base(base), _continuous_streaming(false), _is_setup(false)
     {
         this->set_tick_rate(1); // init to non zero
@@ -58,7 +58,7 @@ struct rx_vita_core_3000_impl : rx_vita_core_3000
         // is on the order of kilobytes
         std::this_thread::sleep_for(std::chrono::milliseconds(1));
 
-        _iface->poke32(REG_FC_WINDOW, window_size - 1);
+        _iface->poke32(REG_FC_WINDOW, static_cast<uint32_t>(window_size - 1));
         _iface->poke32(REG_FC_ENABLE, window_size ? 1 : 0);
     }
 
@@ -71,7 +71,7 @@ struct rx_vita_core_3000_impl : rx_vita_core_3000
 
     void set_nsamps_per_packet(const size_t nsamps) override
     {
-        _iface->poke32(REG_FRAMER_MAXLEN, nsamps);
+        _iface->poke32(REG_FRAMER_MAXLEN, static_cast<uint32_t>(nsamps));
     }
 
     void issue_stream_command(const uhd::stream_cmd_t& stream_cmd) override
@@ -158,13 +158,13 @@ struct rx_vita_core_3000_impl : rx_vita_core_3000
     }
 
     wb_iface::sptr _iface;
-    const size_t _base;
+    const uint32_t _base;
     double _tick_rate;
     bool _continuous_streaming;
     bool _is_setup;
 };
 
-rx_vita_core_3000::sptr rx_vita_core_3000::make(wb_iface::sptr iface, const size_t base)
+rx_vita_core_3000::sptr rx_vita_core_3000::make(wb_iface::sptr iface, const uint32_t base)
 {
     return rx_vita_core_3000::sptr(new rx_vita_core_3000_impl(iface, base));
 }

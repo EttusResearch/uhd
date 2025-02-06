@@ -5,6 +5,7 @@
 //
 
 #include <uhdlib/rfnoc/chdr_packet_writer.hpp>
+#include <uhdlib/utils/narrow.hpp>
 #include <cassert>
 #include <functional>
 #include <memory>
@@ -47,8 +48,9 @@ public:
     void update_payload_size(size_t payload_size_bytes) override
     {
         chdr_header header = get_chdr_header();
-        header.set_length(((_mdata_offset + header.get_num_mdata()) * chdr_w_bytes)
-                          + payload_size_bytes);
+        header.set_length(uhd::narrow_cast<uint16_t>(
+            ((_mdata_offset + header.get_num_mdata()) * chdr_w_bytes)
+            + payload_size_bytes));
         _pkt_buff[0] = u64_from_host(header);
     }
 

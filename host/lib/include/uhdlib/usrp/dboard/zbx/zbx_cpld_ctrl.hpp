@@ -475,7 +475,7 @@ private:
     sleep_fn_type _sleep;
 
     // Address offset (on top of _db_cpld_offset) where the LO SPI register is
-    const uint32_t _lo_spi_offset;
+    const uint16_t _lo_spi_offset;
 
     // infos about the daughtherboard revision
     std::string _db_rev_info;

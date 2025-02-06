@@ -275,7 +275,7 @@ static void n200_validate_firmware_image(n200_session_t& session)
             boost::format("Could not find image at path \"%s\".") % session.filepath));
     }
 
-    session.size     = fs::file_size(session.filepath);
+    session.size     = static_cast<uint32_t>(fs::file_size(session.filepath));
     session.max_size = N200_FW_MAX_SIZE_BYTES;
 
     if (session.size > session.max_size) {
@@ -308,7 +308,7 @@ static void n200_validate_fpga_image(n200_session_t& session)
             boost::format("Could not find image at path \"%s\".") % session.filepath));
     }
 
-    session.size     = fs::file_size(session.filepath);
+    session.size     = static_cast<uint32_t>(fs::file_size(session.filepath));
     session.max_size = N200_FPGA_MAX_SIZE_BYTES;
 
     if (session.size > session.max_size) {
@@ -517,7 +517,7 @@ static void n200_verify_image(n200_session_t& session)
 
         pkt_out.data.flash_args.flash_addr = htonx<uint32_t>(current_addr);
         image.read((char*)image_part, N200_FLASH_DATA_PACKET_SIZE);
-        cmp_len = image.gcount();
+        cmp_len = static_cast<uint16_t>(image.gcount());
 
         len =
             n200_send_and_recv(session.xport, READ_FLASH_CMD, &pkt_out, session.data_in);
@@ -589,7 +589,7 @@ static void n200_reset(n200_session_t& session)
 static std::string nice_name(const std::string& fw_rev)
 {
     std::string ret = fw_rev;
-    ret[0]          = ::toupper(ret[0]);
+    ret[0]          = static_cast<char>(::toupper(static_cast<unsigned char>(ret[0])));
 
     size_t pos = 0;
     if ((pos = fw_rev.find("_")) != std::string::npos) {

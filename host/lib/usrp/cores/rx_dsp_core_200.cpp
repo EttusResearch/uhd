@@ -12,6 +12,7 @@
 #include <uhd/utils/safe_call.hpp>
 #include <uhdlib/usrp/cores/dsp_core_utils.hpp>
 #include <uhdlib/usrp/cores/rx_dsp_core_200.hpp>
+#include <uhdlib/utils/narrow.hpp>
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -53,8 +54,8 @@ class rx_dsp_core_200_impl : public rx_dsp_core_200
 {
 public:
     rx_dsp_core_200_impl(wb_iface::sptr iface,
-        const size_t dsp_base,
-        const size_t ctrl_base,
+        const uint32_t dsp_base,
+        const uint32_t ctrl_base,
         const uint32_t sid,
         const bool lingering_packet)
         : _iface(iface), _dsp_base(dsp_base), _ctrl_base(ctrl_base), _sid(sid)
@@ -99,7 +100,7 @@ public:
 
     void set_nsamps_per_packet(const size_t nsamps) override
     {
-        _iface->poke32(REG_RX_CTRL_NSAMPS_PP, nsamps);
+        _iface->poke32(REG_RX_CTRL_NSAMPS_PP, uhd::narrow_cast<uint32_t>(nsamps));
     }
 
     void issue_stream_command(const stream_cmd_t& stream_cmd) override
@@ -285,7 +286,7 @@ public:
 
 private:
     wb_iface::sptr _iface;
-    const size_t _dsp_base, _ctrl_base;
+    const uint32_t _dsp_base, _ctrl_base;
     double _tick_rate, _link_rate;
     bool _continuous_streaming;
     double _scaling_adjustment, _dsp_extra_scaling, _host_extra_scaling,
@@ -294,8 +295,8 @@ private:
 };
 
 rx_dsp_core_200::sptr rx_dsp_core_200::make(wb_iface::sptr iface,
-    const size_t dsp_base,
-    const size_t ctrl_base,
+    const uint32_t dsp_base,
+    const uint32_t ctrl_base,
     const uint32_t sid,
     const bool lingering_packet)
 {

@@ -9,6 +9,7 @@
 
 #include <uhd/config.hpp>
 #include <stdint.h>
+#include <type_traits>
 #include <boost/operators.hpp>
 
 namespace uhd {
@@ -54,6 +55,46 @@ public:
      * \param tick_rate the number of ticks per second
      */
     time_spec_t(int64_t full_secs, long tick_count, double tick_rate);
+
+    /*!
+     * Create a time_spec_t from whole seconds and fractional ticks.
+     * Translation from clock-domain specific units.
+     * \param full_secs the whole/integer seconds count
+     * \param tick_count the fractional seconds tick count
+     * \param tick_rate the number of ticks per second
+     */
+    explicit time_spec_t(int64_t full_secs, long long tick_count, double tick_rate);
+
+    /*!
+     * Create a time_spec_t from whole seconds and fractional ticks (templated version).
+     * Translation from clock-domain specific units. This template handles integral types
+     * other than long and long long to avoid constructor ambiguity.
+     * \param full_secs the whole/integer seconds count
+     * \param tick_count the fractional seconds tick count
+     * \param tick_rate the number of ticks per second
+     */
+    template <typename full_secs_type, typename tick_count_type>
+    time_spec_t(full_secs_type full_secs,
+        tick_count_type tick_count,
+        double tick_rate,
+        typename std::enable_if<
+            std::is_integral<full_secs_type>::value
+            && std::is_integral<tick_count_type>::value
+            && !(std::is_same<full_secs_type, int64_t>::value
+                 && std::is_same<tick_count_type, long>::value)
+            && !(std::is_same<full_secs_type, int64_t>::value
+                 && std::is_same<tick_count_type, long long>::value)>::type* = nullptr)
+        : _full_secs(int64_t(full_secs)), _frac_secs(double(tick_count) / tick_rate)
+    {
+        // Normalize fractional seconds to be in [0, 1) range
+        const int frac_int = int(_frac_secs);
+        _full_secs += frac_int;
+        _frac_secs -= frac_int;
+        if (_frac_secs < 0) {
+            _full_secs -= 1;
+            _frac_secs += 1;
+        }
+    }
 
     /*!
      * Create a time_spec_t from a 64-bit tick count.

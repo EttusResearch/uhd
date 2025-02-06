@@ -14,7 +14,7 @@ namespace uhd { namespace usrp { namespace hbx {
 
 hbx_lo_ctrl::hbx_lo_ctrl(direction_t trx,
     const std::string& unique_id,
-    size_t start_address,
+    uint32_t start_address,
     hbx_cpld_ctrl::poke_fn_type&& poke_fn,
     hbx_cpld_ctrl::peek_fn_type&& peek_fn,
     const double db_prc_rate,
@@ -29,7 +29,9 @@ hbx_lo_ctrl::hbx_lo_ctrl(direction_t trx,
 {
     _lmx = lmx2572_iface::make(
         [this](uint8_t addr, uint16_t data) { this->spi_write(addr, data); },
-        [this](uint8_t addr) -> uint16_t { return this->spi_read(addr); },
+        [this](uint8_t addr) -> uint16_t {
+            return static_cast<uint16_t>(this->spi_read(addr));
+        },
         [](const uhd::time_spec_t& ts) {
             std::this_thread::sleep_for(
                 std::chrono::milliseconds(static_cast<int>(ts.get_real_secs() * 1000)));

@@ -91,14 +91,14 @@ public:
         if (include_ro || !${str(reg.is_readonly()).lower()}) {
             for (size_t i = 0; i < ${reg.get_array_len()}; i++) {
                 if(_state->${reg.get_name()}[i] != this->${reg.get_name()}[i]) {
-                    addrs.insert(${reg.get_addr()} + i * ${reg.get_addr_step_size()});
+                    addrs.insert(static_cast<T>(${reg.get_addr()} + i * ${reg.get_addr_step_size()}));
                 }
             }
         }
             % else:
         if (include_ro || !${str(reg.is_readonly()).lower()}) {
             if(_state->${reg.get_name()} != this->${reg.get_name()}) {
-                addrs.insert(${reg.get_addr()});
+                addrs.insert(static_cast<T>(${reg.get_addr()}));
             }
         }
             % endif

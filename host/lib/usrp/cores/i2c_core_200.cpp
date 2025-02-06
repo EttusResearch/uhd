@@ -56,7 +56,7 @@ i2c_core_200::~i2c_core_200(void)
 class i2c_core_200_impl : public i2c_core_200
 {
 public:
-    i2c_core_200_impl(wb_iface::sptr iface, const size_t base, const size_t readback)
+    i2c_core_200_impl(wb_iface::sptr iface, const uint32_t base, const uint32_t readback)
         : _iface(iface), _base(base), _readback(readback)
     {
         // init I2C FPGA interface.
@@ -72,7 +72,8 @@ public:
 
     void write_i2c(uint16_t addr, const byte_vector_t& bytes) override
     {
-        this->poke(REG_I2C_WR_DATA, (addr << 1) | 0); // addr and read bit (0)
+        this->poke(REG_I2C_WR_DATA,
+            static_cast<uint8_t>((addr << 1) | 0)); // addr and read bit (0)
         this->poke(REG_I2C_WR_CMD,
             I2C_CMD_WR | I2C_CMD_START | (bytes.empty() ? I2C_CMD_STOP : 0));
 
@@ -103,7 +104,8 @@ public:
             /* NOP */
         }
 
-        this->poke(REG_I2C_WR_DATA, (addr << 1) | 1); // addr and read bit (1)
+        this->poke(REG_I2C_WR_DATA,
+            static_cast<uint8_t>((addr << 1) | 1)); // addr and read bit (1)
         this->poke(REG_I2C_WR_CMD, I2C_CMD_WR | I2C_CMD_START);
         // wait for previous transfer to complete
         if (not wait_chk_ack()) {
@@ -138,24 +140,24 @@ private:
     void poke(const size_t what, const uint8_t cmd)
     {
         std::lock_guard<std::mutex> lock(_mutex);
-        _iface->poke32(_base, (what << 8) | cmd);
+        _iface->poke32(_base, static_cast<uint32_t>((what << 8) | cmd));
     }
 
     uint8_t peek(const size_t what)
     {
         std::lock_guard<std::mutex> lock(_mutex);
-        _iface->poke32(_base, what << 8);
+        _iface->poke32(_base, static_cast<uint32_t>(what << 8));
         return uint8_t(_iface->peek32(_readback));
     }
 
     wb_iface::sptr _iface;
-    const size_t _base;
-    const size_t _readback;
+    const uint32_t _base;
+    const uint32_t _readback;
     std::mutex _mutex;
 };
 
 i2c_core_200::sptr i2c_core_200::make(
-    wb_iface::sptr iface, const size_t base, const size_t readback)
+    wb_iface::sptr iface, const uint32_t base, const uint32_t readback)
 {
     return sptr(new i2c_core_200_impl(iface, base, readback));
 }

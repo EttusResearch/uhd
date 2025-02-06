@@ -9,6 +9,7 @@
 #include <uhd/exception.hpp>
 #include <uhd/utils/byteswap.hpp>
 #include <uhd/utils/log.hpp>
+#include <uhdlib/utils/narrow.hpp>
 #include <iomanip>
 #include <stdexcept>
 
@@ -122,7 +123,7 @@ public:
             << "  slave: " << which_slave << "  bits: " << bits
             << "  num_bits: " << num_bits << "  readback: " << readback;
         UHD_ASSERT_THROW((num_bits <= 32) && !(num_bits % 8));
-        size_t num_bytes = num_bits / 8;
+        uint16_t num_bytes = uhd::narrow_cast<uint16_t>(num_bits / 8);
 
         if (readback) {
             unsigned char buff[4] = {(unsigned char)(bits & 0xff),
@@ -135,7 +136,8 @@ public:
                 if (int(num_bytes - 2)
                     != _ctrl_transport->usrp_control_read(VRQ_SPI_READ,
                         (buff[num_bytes - 1] << 8) | (buff[num_bytes - 2] << 0),
-                        (which_slave << 8) | SPI_FMT_MSB | SPI_FMT_HDR_2,
+                        static_cast<uint16_t>(
+                            (which_slave << 8) | SPI_FMT_MSB | SPI_FMT_HDR_2),
                         buff,
                         num_bytes - 2))
                     throw uhd::io_error("USRP1: failed SPI readback transaction");
@@ -147,7 +149,8 @@ public:
                 if (int(num_bytes - 1)
                     != _ctrl_transport->usrp_control_read(VRQ_SPI_READ,
                         buff[num_bytes - 1],
-                        (which_slave << 8) | SPI_FMT_MSB | SPI_FMT_HDR_1,
+                        static_cast<uint16_t>(
+                            (which_slave << 8) | SPI_FMT_MSB | SPI_FMT_HDR_1),
                         buff,
                         num_bytes - 1))
                     throw uhd::io_error("USRP1: failed SPI readback transaction");

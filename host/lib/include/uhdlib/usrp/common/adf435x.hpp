@@ -437,8 +437,10 @@ public:
             FRAC = 0;
             MOD  = 2;
         } else if (_tuning_mode == TUNING_MODE_LOW_SPUR) {
-            std::tie(FRAC, MOD) =
+            const auto approximation =
                 uhd::math::rational_approximation(frac_part, 4095, 0.0001);
+            FRAC = static_cast<uint16_t>(approximation.first);
+            MOD  = static_cast<uint16_t>(approximation.second);
             if (MOD < 2) {
                 FRAC *= 2;
                 MOD *= 2;
@@ -534,7 +536,7 @@ public:
         // reset counters
         _regs.counter_reset = adf435x_regs_t::COUNTER_RESET_ENABLED;
         std::vector<uint32_t> regs;
-        regs.push_back(_regs.get_reg(uint32_t(2)));
+        regs.push_back(_regs.get_reg(static_cast<uint8_t>(2)));
         _write_fn(regs);
         _regs.counter_reset = adf435x_regs_t::COUNTER_RESET_DISABLED;
 
@@ -542,7 +544,7 @@ public:
         // correct power-up sequence to write registers (5, 4, 3, 2, 1, 0)
         regs.clear();
         for (int addr = 5; addr >= 0; addr--) {
-            regs.push_back(_regs.get_reg(uint32_t(addr)));
+            regs.push_back(_regs.get_reg(static_cast<uint8_t>(addr)));
         }
         _write_fn(regs);
     }

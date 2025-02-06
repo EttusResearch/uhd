@@ -224,7 +224,8 @@ static mtu_result_t determine_mtu(const std::string& addr, const mtu_result_t& u
     size_t min_send_mtu = sizeof(usrp2_ctrl_data_t), max_send_mtu = user_mtu.send_mtu;
 
     while (min_recv_mtu < max_recv_mtu) {
-        size_t test_mtu = (max_recv_mtu / 2 + min_recv_mtu / 2 + 3) & ~3;
+        const uint32_t test_mtu =
+            static_cast<uint32_t>((max_recv_mtu / 2 + min_recv_mtu / 2 + 3) & ~3);
 
         ctrl_data->id                 = htonl(USRP2_CTRL_ID_HOLLER_AT_ME_BRO);
         ctrl_data->proto_ver          = htonl(USRP2_FW_COMPAT_NUM);

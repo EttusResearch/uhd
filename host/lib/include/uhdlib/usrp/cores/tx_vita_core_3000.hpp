@@ -26,10 +26,10 @@ public:
     virtual ~tx_vita_core_3000(void) = 0;
 
     static sptr make(uhd::wb_iface::sptr iface,
-        const size_t base,
+        const uint32_t base,
         fc_monitor_loc fc_location = FC_PRE_RADIO);
 
-    static sptr make_no_radio_buff(uhd::wb_iface::sptr iface, const size_t base);
+    static sptr make_no_radio_buff(uhd::wb_iface::sptr iface, const uint32_t base);
 
     virtual void clear(void) = 0;
 

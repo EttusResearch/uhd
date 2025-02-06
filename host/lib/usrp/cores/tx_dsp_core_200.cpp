@@ -51,8 +51,8 @@ class tx_dsp_core_200_impl : public tx_dsp_core_200
 {
 public:
     tx_dsp_core_200_impl(wb_iface::sptr iface,
-        const size_t dsp_base,
-        const size_t ctrl_base,
+        const uint32_t dsp_base,
+        const uint32_t ctrl_base,
         const uint32_t sid)
         : _iface(iface), _dsp_base(dsp_base), _ctrl_base(ctrl_base), _sid(sid)
     {
@@ -186,9 +186,9 @@ public:
     void set_updates(const size_t cycles_per_up, const size_t packets_per_up) override
     {
         _iface->poke32(REG_TX_CTRL_CYCLES_PER_UP,
-            (cycles_per_up == 0) ? 0 : (FLAG_TX_CTRL_UP_ENB | cycles_per_up));
+            (cycles_per_up == 0) ? 0 : (FLAG_TX_CTRL_UP_ENB | uint32_t(cycles_per_up)));
         _iface->poke32(REG_TX_CTRL_PACKETS_PER_UP,
-            (packets_per_up == 0) ? 0 : (FLAG_TX_CTRL_UP_ENB | packets_per_up));
+            (packets_per_up == 0) ? 0 : (FLAG_TX_CTRL_UP_ENB | uint32_t(packets_per_up)));
     }
 
     void setup(const uhd::stream_args_t& stream_args) override
@@ -224,7 +224,7 @@ public:
 
 private:
     wb_iface::sptr _iface;
-    const size_t _dsp_base, _ctrl_base;
+    const uint32_t _dsp_base, _ctrl_base;
     double _tick_rate, _link_rate;
     double _scaling_adjustment, _dsp_extra_scaling, _host_extra_scaling,
         _fxpt_scalar_correction;
@@ -232,8 +232,8 @@ private:
 };
 
 tx_dsp_core_200::sptr tx_dsp_core_200::make(wb_iface::sptr iface,
-    const size_t dsp_base,
-    const size_t ctrl_base,
+    const uint32_t dsp_base,
+    const uint32_t ctrl_base,
     const uint32_t sid)
 {
     return sptr(new tx_dsp_core_200_impl(iface, dsp_base, ctrl_base, sid));

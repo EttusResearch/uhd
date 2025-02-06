@@ -7,6 +7,7 @@
 #include <uhd/utils/log.hpp>
 #include <uhd/utils/scope_exit.hpp>
 #include <uhdlib/usrp/dboard/hbx/hbx_cpld_ctrl.hpp>
+#include <uhdlib/utils/narrow.hpp>
 #include <chrono>
 #include <map>
 #include <thread>
@@ -387,7 +388,7 @@ void hbx_cpld_ctrl::set_rx_rf_path_switches(const hbx_tune_map_item_t& tune_map_
 {
     std::lock_guard<std::mutex> lock(_rx_lo_sw_mutex);
 
-    for (const size_t idx : ATR_ADDRS) {
+    for (const uint8_t idx : ATR_ADDRS) {
         // Set RX path switches
         set_rx_path_switches(idx,
             tune_map_item.rf_band,
@@ -804,7 +805,7 @@ void hbx_cpld_ctrl::set_internal_sync_clk(const bool enable)
     commit(CHAN0);
 }
 
-hbx_cpld_ctrl::spi_transactor::spi_transactor(size_t start_address,
+hbx_cpld_ctrl::spi_transactor::spi_transactor(uint32_t start_address,
     poke_fn_type&& poke_fn,
     peek_fn_type&& peek_fn,
     const bool queue)
@@ -820,8 +821,8 @@ hbx_cpld_ctrl::spi_transactor::spi_transactor(size_t start_address,
     uint32_t spi_info = _peek32(_start_address);
     // In HBX SPI info registers, the first 8 bits will always contain the data width
     // and the next 8 bits will always have the address width
-    _data_width           = spi_info & 0xFF; // Bits 0-7
-    _address_width        = (spi_info >> 8) & 0xFF; // Bits 8-15
+    _data_width    = uhd::narrow_cast<uint8_t>(spi_info & 0xFF); // Bits 0-7
+    _address_width = uhd::narrow_cast<uint8_t>((spi_info >> 8) & 0xFF); // Bits 8-15
     const auto fifo_depth = (spi_info >> 16) & 0xFFFF; // Bits 16-31
 
     if (queue && fifo_depth == 0) {
@@ -883,10 +884,11 @@ void hbx_cpld_ctrl::spi_transactor::spi_transact(
     if (is_read) {
         poll_spi_ready(true);
 
-        uint32_t status        = _peek32(_start_address + SPI_STATUS_OFFSET);
-        _spi_read_data         = status & ((1 << _data_width) - 1); // Extract data
-        uint32_t spi_read_addr = (status >> _data_width)
-                                 & ((1 << _address_width) - 1); // Extract address
+        uint32_t status = _peek32(_start_address + SPI_STATUS_OFFSET);
+        _spi_read_data =
+            uhd::narrow_cast<uint16_t>(status & ((1 << _data_width) - 1)); // Extract data
+        uint32_t spi_read_addr = uhd::narrow_cast<uint32_t>(
+            (status >> _data_width) & ((1 << _address_width) - 1)); // Extract address
         UHD_ASSERT_THROW(spi_read_addr == addr); // Assert addresses match
     }
 }
@@ -912,10 +914,11 @@ void hbx_cpld_ctrl::commit(const bool save_all)
     UHD_LOG_TRACE(_log_id,
         "Storing register cache " << (save_all ? "completely" : "selectively")
                                   << " to register...");
-    const auto changed_addrs = save_all ? _regs.get_all_addrs<size_t>()
-                                        : _regs.get_changed_addrs<size_t>();
+    const auto changed_addrs = save_all ? _regs.get_all_addrs<uint16_t>()
+                                        : _regs.get_changed_addrs<uint16_t>();
     for (const auto addr : changed_addrs) {
-        _poke32(addr, _regs.get_reg(addr), save_all ? NO_CHAN : CHAN0);
+        _poke32(
+            addr, _regs.get_reg(addr), static_cast<chan_t>(save_all ? NO_CHAN : CHAN0));
     }
     _regs.save_state();
     UHD_LOG_TRACE(_log_id,
@@ -926,7 +929,7 @@ void hbx_cpld_ctrl::commit(const bool save_all)
 
 void hbx_cpld_ctrl::update_field(const std::string& field, const size_t idx)
 {
-    const uint16_t addr     = _regs.get_addr(field) + 4 * idx;
+    const uint16_t addr     = uhd::narrow_cast<uint16_t>(_regs.get_addr(field) + 4 * idx);
     const uint32_t chip_val = _peek32(addr);
     _regs.set_reg(addr, chip_val);
 }

@@ -8,6 +8,7 @@
 #include <uhd/exception.hpp>
 #include <uhd/utils/log.hpp>
 #include <uhd/utils/math.hpp>
+#include <uhdlib/utils/narrow.hpp>
 #include <boost/range/adaptor/indexed.hpp>
 #include <array>
 #include <map>
@@ -58,7 +59,7 @@ public:
         const std::string& name,
         const std::array<std::array<uint32_t, num_dsa>, num_gain_stages> dsa_values)
     {
-        _data[max_freq] = name_dsas_pair(name, dsa_values);
+        _data[uhd::narrow_cast<uint64_t>(max_freq)] = name_dsas_pair(name, dsa_values);
     }
 
     const std::array<uint32_t, num_dsa> get_dsa_setting(
@@ -199,7 +200,7 @@ public:
                     gain_it->steps()->end(),
                     indizes[i++].begin());
             }
-            add_frequency_band(max_freq, name, indizes);
+            add_frequency_band(static_cast<double>(max_freq), name, indizes);
         }
     }
 

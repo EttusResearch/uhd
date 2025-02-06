@@ -14,6 +14,7 @@
 #include <uhdlib/rfnoc/reg_iface_adapter.hpp>
 #include <uhdlib/usrp/common/adrv9032_ctrl.hpp>
 #include <uhdlib/usrp/common/pwr_cal_mgr.hpp>
+#include <uhdlib/utils/narrow.hpp>
 #include <adi_adrv903x_datainterface.h>
 #include <adi_adrv903x_dev_temp_types.h>
 #include <chrono>
@@ -40,11 +41,12 @@ b300_radio_control_impl::b300_radio_control_impl(make_args_ptr make_args)
         b300_regs::SR_ADRV_SPI);
 
     for (size_t radio_chan = 0; radio_chan < get_num_input_ports(); ++radio_chan) {
+        const uint32_t radio_chan_idx = uhd::narrow_cast<uint32_t>(radio_chan);
         _wb_ifaces.push_back(RFNOC_MAKE_WB_IFACE(0, radio_chan));
         _adrv9032_gpio.emplace_back(usrp::gpio_atr::gpio_atr_3000::make(_wb_ifaces.back(),
             usrp::gpio_atr::gpio_atr_offsets::make_default(
-                b300_regs::ATR_PALMA + (radio_chan * b300_regs::ATR_CHAN_REG_OFFSET),
-                b300_regs::ATR_PALMA + (radio_chan * b300_regs::ATR_CHAN_REG_OFFSET)
+                b300_regs::ATR_PALMA + (radio_chan_idx * b300_regs::ATR_CHAN_REG_OFFSET),
+                b300_regs::ATR_PALMA + (radio_chan_idx * b300_regs::ATR_CHAN_REG_OFFSET)
                     + b300_regs::ATR_READ_OFFSET,
                 1 /* Stride */)));
         _adrv9032_gpio.back()->set_atr_mode(
@@ -54,7 +56,7 @@ b300_radio_control_impl::b300_radio_control_impl(make_args_ptr make_args)
 
         _leds.emplace_back(usrp::gpio_atr::gpio_atr_3000::make(_wb_ifaces.back(),
             usrp::gpio_atr::gpio_atr_offsets::make_write_only(
-                b300_regs::ATR_LEDS + radio_chan * b300_regs::ATR_CHAN_REG_OFFSET,
+                b300_regs::ATR_LEDS + radio_chan_idx * b300_regs::ATR_CHAN_REG_OFFSET,
                 1 /* Stride */)));
         _leds.back()->set_atr_mode(
             usrp::gpio_atr::MODE_ATR, usrp::gpio_atr::gpio_atr_3000::MASK_SET_ALL);
@@ -69,7 +71,7 @@ b300_radio_control_impl::b300_radio_control_impl(make_args_ptr make_args)
         // For default Rx antenna, all ATR states connect the Tx path to the TX/RX0 port
         _rf_path_atr.emplace_back(usrp::gpio_atr::gpio_atr_3000::make(_wb_ifaces.back(),
             usrp::gpio_atr::gpio_atr_offsets::make_write_only(
-                b300_regs::ATR_RF_PATH + radio_chan * b300_regs::ATR_CHAN_REG_OFFSET,
+                b300_regs::ATR_RF_PATH + radio_chan_idx * b300_regs::ATR_CHAN_REG_OFFSET,
                 1 /* Stride */)));
         _rf_path_atr.back()->set_atr_mode(
             usrp::gpio_atr::MODE_ATR, usrp::gpio_atr::gpio_atr_3000::MASK_SET_ALL);
@@ -84,8 +86,8 @@ b300_radio_control_impl::b300_radio_control_impl(make_args_ptr make_args)
 
         _fp_gpio.emplace_back(usrp::gpio_atr::gpio_atr_3000::make(_wb_ifaces.front(),
             usrp::gpio_atr::gpio_atr_offsets::make_default(
-                b300_regs::ATR_FP_GPIO + radio_chan * b300_regs::ATR_CHAN_REG_OFFSET,
-                (b300_regs::ATR_FP_GPIO + radio_chan * b300_regs::ATR_CHAN_REG_OFFSET)
+                b300_regs::ATR_FP_GPIO + radio_chan_idx * b300_regs::ATR_CHAN_REG_OFFSET,
+                (b300_regs::ATR_FP_GPIO + radio_chan_idx * b300_regs::ATR_CHAN_REG_OFFSET)
                     + b300_regs::ATR_READ_OFFSET,
                 1 /* Stride */)));
     }

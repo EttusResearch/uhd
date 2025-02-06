@@ -240,8 +240,8 @@ void fbx_ctrl::commit(const chan_t chan, const bool save_all)
     UHD_LOG_TRACE(_log_id,
         "Storing register cache " << (save_all ? "completely" : "selectively")
                                   << " to register...");
-    const auto changed_addrs = save_all ? _regs.get_all_addrs<size_t>()
-                                        : _regs.get_changed_addrs<size_t>();
+    const auto changed_addrs = save_all ? _regs.get_all_addrs<uint16_t>()
+                                        : _regs.get_changed_addrs<uint16_t>();
     // If something was configured that is connected to the I/O expander we need to run
     // the config sequence.
     bool io_exp_cfg_req         = false;

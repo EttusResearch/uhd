@@ -9,6 +9,7 @@
 #include <uhd/utils/log.hpp>
 #include <uhdlib/rfnoc/chdr_packet_writer.hpp>
 #include <uhdlib/rfnoc/ctrlport_endpoint.hpp>
+#include <uhdlib/utils/narrow.hpp>
 #include <condition_variable>
 #include <boost/format.hpp>
 #include <algorithm>
@@ -623,7 +624,7 @@ private:
         return {tx_ctrl, register_ack};
     }
 
-    //! Waits for and returns the ACK response for a previously fired request.
+    // Waits for and returns the ACK response for a previously fired request.
     // Must only be called for requests where fire_request_packet() returned
     // true for the registered bool.
     const ctrl_payload collect_ack_response(const ctrl_payload& request)
@@ -632,7 +633,7 @@ private:
         return wait_for_ack(request, lock);
     }
 
-    //! Sends a request control packet to a remote device, optionally waiting
+    // Sends a request control packet to a remote device, optionally waiting
     // for an ACK, and returns any response if applicable
     const std::pair<ctrl_payload, std::optional<ctrl_payload>> send_request_packet(
         ctrl_opcode_t op_code,
@@ -650,7 +651,7 @@ private:
         return {tx_ctrl, {}};
     }
 
-    //! Shared implementation for block_poke32 and burst_poke32. Sends data in
+    // Shared implementation for block_poke32 and burst_poke32. Sends data in
     // chunks of up to MAX_DATA_WORDS words. For OP_BLOCK_WRITE, the address
     // advances by sizeof(uint32_t) per word. For all other opcodes, all chunks
     // write to base_addr (burst write).
@@ -660,13 +661,13 @@ private:
         uhd::time_spec_t timestamp,
         bool ack)
     {
-        const size_t num_words     = data.size();
-        constexpr size_t MAX_WORDS = ctrl_payload::MAX_DATA_WORDS;
-        for (size_t offset = 0; offset < num_words; offset += MAX_WORDS) {
+        const uint32_t num_words          = uhd::narrow_cast<uint32_t>(data.size());
+        constexpr uint32_t MAX_WORDS      = ctrl_payload::MAX_DATA_WORDS;
+        constexpr uint32_t BYTES_PER_WORD = 4U;
+        for (uint32_t offset = 0; offset < num_words; offset += MAX_WORDS) {
             const size_t chunk_size = std::min(MAX_WORDS, num_words - offset);
-            const uint32_t addr     = (op == OP_BLOCK_WRITE)
-                                          ? base_addr + offset * sizeof(uint32_t)
-                                          : base_addr;
+            const uint32_t addr =
+                (op == OP_BLOCK_WRITE) ? base_addr + offset * BYTES_PER_WORD : base_addr;
             send_request_packet(op,
                 addr,
                 std::vector<uint32_t>(
@@ -676,7 +677,7 @@ private:
         }
     }
 
-    //! Shared implementation for block_peek32 and burst_peek32. Fires all read
+    // Shared implementation for block_peek32 and burst_peek32. Fires all read
     // requests before collecting any response, allowing them to be in flight
     // simultaneously. For OP_BLOCK_READ, the address advances by
     // sizeof(uint32_t) per word. For all other opcodes, all chunks read from
@@ -686,13 +687,15 @@ private:
     {
         std::vector<uint32_t> result;
         result.reserve(length);
-        constexpr size_t MAX_WORDS = ctrl_payload::MAX_DATA_WORDS;
+        constexpr uint32_t MAX_WORDS      = ctrl_payload::MAX_DATA_WORDS;
+        constexpr uint32_t BYTES_PER_WORD = static_cast<uint32_t>(sizeof(uint32_t));
         std::vector<std::pair<ctrl_payload, size_t>> requests;
         requests.reserve((length + MAX_WORDS - 1) / MAX_WORDS);
-        for (size_t offset = 0; offset < length; offset += MAX_WORDS) {
-            const size_t chunk_size = std::min(MAX_WORDS, length - offset);
+        for (uint32_t offset = 0; offset < length; offset += MAX_WORDS) {
+            const uint32_t chunk_size =
+                std::min(MAX_WORDS, uhd::narrow_cast<uint32_t>(length - offset));
             const uint32_t addr =
-                (op == OP_BLOCK_READ) ? base_addr + offset * sizeof(uint32_t) : base_addr;
+                (op == OP_BLOCK_READ) ? base_addr + offset * BYTES_PER_WORD : base_addr;
             const auto [tx_ctrl, _] = fire_request_packet(op,
                 addr,
                 {},

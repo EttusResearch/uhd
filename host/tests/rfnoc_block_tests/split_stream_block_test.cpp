@@ -50,8 +50,9 @@ struct split_stream_block_fixture
         // ports.
         UHD_LOG_INFO("TEST", "Priming mock source node props");
         for (size_t port = 0; port < num_input_ports; port++) {
-            source.set_edge_property<int>(
-                "prop", 1000 * port, {res_source_info::OUTPUT_EDGE, port});
+            source.set_edge_property<int>("prop",
+                static_cast<int>(1000 * port),
+                {res_source_info::OUTPUT_EDGE, port});
         }
 
         // Commit the graph.
@@ -130,7 +131,7 @@ BOOST_FIXTURE_TEST_CASE(test_split_stream_block, split_stream_block_fixture)
             for (size_t port = 0; port < num_inputs; port++) {
                 int prop_val = sinks.at(branch)->get_edge_property<int>(
                     "prop", {res_source_info::INPUT_EDGE, port});
-                int expected_prop_val = port * 1000;
+                int expected_prop_val = static_cast<int>(port * 1000);
                 BOOST_CHECK_EQUAL(prop_val, expected_prop_val);
             }
         }
@@ -142,7 +143,7 @@ BOOST_FIXTURE_TEST_CASE(test_split_stream_block, split_stream_block_fixture)
         UHD_LOG_INFO("TEST", "Testing property propagation...");
         for (size_t branch = 0; branch < num_branches; branch++) {
             for (size_t port = 0; port < num_inputs; port++) {
-                const int new_prop_val = (100 * branch) + port;
+                const int new_prop_val = static_cast<int>((100 * branch) + port);
 
                 sinks.at(branch)->set_edge_property<int>(
                     "prop", new_prop_val, {res_source_info::INPUT_EDGE, port});

@@ -609,7 +609,7 @@ eth_manager::frame_size_t eth_manager::determine_max_frame_size(
                                  & ~3;
 
         request->flags = uhd::htonx<uint32_t>(X300_MTU_DETECT_ECHO_REQUEST);
-        request->size  = uhd::htonx<uint32_t>(test_frame_size);
+        request->size  = uhd::htonx<uint32_t>(static_cast<uint32_t>(test_frame_size));
         udp->send(boost::asio::buffer(buffer, sizeof(x300_mtu_t)));
 
         size_t len = udp->recv(boost::asio::buffer(buffer), echo_timeout);

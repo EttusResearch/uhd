@@ -475,7 +475,7 @@ BOOST_FIXTURE_TEST_CASE(test_block_peek32, ctrlport_endpoint_fixture)
 
     // Check each result value (should be address + 0xDEADBEEF from our mock)
     for (size_t i = 0; i < length; ++i) {
-        uint32_t expected_addr = base_addr + (i * sizeof(uint32_t));
+        uint32_t expected_addr = base_addr + static_cast<uint32_t>(i * sizeof(uint32_t));
         BOOST_CHECK_EQUAL(result[i], expected_addr + 0xDEADBEEF);
     }
 }
@@ -665,8 +665,8 @@ BOOST_FIXTURE_TEST_CASE(test_command_fifo_overflow, small_buffer_fixture)
     const size_t num_commands = 4; // These will fit within the buffer capacity of 16
                                    // words (4 commands * 4 words each)
     for (size_t i = 0; i < num_commands; ++i) {
-        uint32_t addr = 0x1000 + (i * 4);
-        uint32_t data = 0xDEADBEEF + i;
+        uint32_t addr = 0x1000 + static_cast<uint32_t>(i * 4);
+        uint32_t data = 0xDEADBEEF + static_cast<uint32_t>(i);
         endpoint->poke32(addr, data);
     }
 

@@ -36,8 +36,8 @@ public:
         if (addr == fosphor_block_control::REG_ENABLE_ADDR) {
             fosphor_enable_reg = data;
         } else if (addr == fosphor_block_control::REG_CLEAR_ADDR) {
-            fosphor_core_reset    = (fosphor_core_reset | (data & 0x02));
-            fosphor_history_reset = (fosphor_core_reset | (data & 0x01));
+            fosphor_core_reset |= bool(data & 0x02);
+            fosphor_history_reset |= bool(data & 0x01);
         } else if (addr == fosphor_block_control::REG_RANDOM_ADDR) {
             fosphor_random_reg = data;
         } else if (addr == fosphor_block_control::REG_WF_CTRL_ADDR) {

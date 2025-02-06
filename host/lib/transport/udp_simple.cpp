@@ -87,7 +87,7 @@ public:
     {
         const int32_t timeout_ms = static_cast<int32_t>(timeout * 1000);
 
-        if (not wait_for_recv_ready(_socket->native_handle(), timeout_ms))
+        if (!wait_for_recv_ready(static_cast<int>(_socket->native_handle()), timeout_ms))
             return 0;
         return _socket->receive_from(asio::buffer(buff), _recv_endpoint);
     }

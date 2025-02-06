@@ -46,7 +46,8 @@ rx_dsp_core_3000::~rx_dsp_core_3000(void)
 class rx_dsp_core_3000_impl : public rx_dsp_core_3000
 {
 public:
-    rx_dsp_core_3000_impl(wb_iface::sptr iface, const size_t dsp_base, const bool is_b200)
+    rx_dsp_core_3000_impl(
+        wb_iface::sptr iface, const uint32_t dsp_base, const bool is_b200)
         : _iface(iface), _dsp_base(dsp_base), _is_b200(is_b200)
     {
     }
@@ -311,7 +312,7 @@ public:
 
 private:
     wb_iface::sptr _iface;
-    const size_t _dsp_base;
+    const uint32_t _dsp_base;
     const bool _is_b200; // TODO: Obsolete this when we switch to the new DDC on the B200
 
     double _dsp_freq_offset        = 0.0;
@@ -325,7 +326,7 @@ private:
 };
 
 rx_dsp_core_3000::sptr rx_dsp_core_3000::make(
-    wb_iface::sptr iface, const size_t dsp_base, const bool is_b200 /* = false */)
+    wb_iface::sptr iface, const uint32_t dsp_base, const bool is_b200 /* = false */)
 {
     return sptr(new rx_dsp_core_3000_impl(iface, dsp_base, is_b200));
 }

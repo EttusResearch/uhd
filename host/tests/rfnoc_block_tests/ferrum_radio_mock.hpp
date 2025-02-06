@@ -42,7 +42,8 @@ public:
         for (size_t chan = 0; chan < num_channels; chan++) {
             const uint32_t reg_compat =
                 radio_control_impl::regmap::REG_COMPAT_NUM
-                + chan * radio_control_impl::regmap::REG_CHAN_OFFSET;
+                + uhd::narrow_cast<uint32_t>(
+                    chan * radio_control_impl::regmap::REG_CHAN_OFFSET);
             read_memory[reg_compat] = (radio_control_impl::MINOR_COMPAT
                                        | (radio_control_impl::MAJOR_COMPAT << 16));
         }

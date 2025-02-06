@@ -173,7 +173,7 @@ BOOST_FIXTURE_TEST_CASE(fir_filter_test_set_get_coefficients, fir_filter_block_f
     for (size_t chan = 0; chan < NUM_CHANS; chan++) {
         // Generate some dummy coefficients
         const size_t num_coeffs = test_fir_filter->get_max_num_coefficients(chan);
-        const std::vector<int16_t> coeffs(num_coeffs, chan);
+        const std::vector<int16_t> coeffs(num_coeffs, static_cast<int16_t>(chan));
         test_fir_filter->set_coefficients(coeffs, chan);
 
         // Check that all coefficients were written

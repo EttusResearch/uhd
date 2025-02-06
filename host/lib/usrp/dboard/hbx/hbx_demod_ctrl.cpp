@@ -10,7 +10,7 @@
 
 namespace uhd { namespace usrp { namespace hbx {
 
-hbx_demod_ctrl::hbx_demod_ctrl(size_t start_address,
+hbx_demod_ctrl::hbx_demod_ctrl(uint32_t start_address,
     hbx_cpld_ctrl::poke_fn_type&& poke_fn,
     hbx_cpld_ctrl::peek_fn_type&& peek_fn,
     const std::string& unique_id)
@@ -20,7 +20,9 @@ hbx_demod_ctrl::hbx_demod_ctrl(size_t start_address,
 {
     _ltc = ltc5594_iface::make(
         [this](uint8_t addr, uint8_t data) { this->spi_write(addr, data); },
-        [this](uint8_t addr) -> uint8_t { return this->spi_read(addr); },
+        [this](uint8_t addr) -> uint8_t {
+            return static_cast<uint8_t>(this->spi_read(addr));
+        },
         unique_id);
 
     UHD_ASSERT_THROW(_ltc);

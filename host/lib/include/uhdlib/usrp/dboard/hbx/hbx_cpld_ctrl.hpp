@@ -204,7 +204,7 @@ public:
          * \param queue If true, transactions can be queued without waiting for SPI ready
          *
          */
-        spi_transactor(size_t start_address,
+        spi_transactor(uint32_t start_address,
             poke_fn_type&& poke_fn,
             peek_fn_type&& peek_fn,
             const bool queue = false);
@@ -241,11 +241,11 @@ public:
         std::string _log_id;
         // Each component in HBX (e.g TX LO, RX LO) has its own SPI engine and we can
         // distinguish between them via the start_address
-        size_t _start_address;
+        uint32_t _start_address;
 
         // Width of the address and data fields for the particular component
-        size_t _address_width;
-        size_t _data_width;
+        uint32_t _address_width;
+        uint32_t _data_width;
 
         //! Poker object
         poke_fn_type _poke32;

@@ -24,7 +24,7 @@ tx_vita_core_3000::~tx_vita_core_3000(void)
 struct tx_vita_core_3000_impl : tx_vita_core_3000
 {
     tx_vita_core_3000_impl(
-        wb_iface::sptr iface, const size_t base, fc_monitor_loc fc_location)
+        wb_iface::sptr iface, const uint32_t base, fc_monitor_loc fc_location)
         : _iface(iface)
         , _base(base)
         , _fc_base((fc_location == FC_PRE_RADIO or fc_location == FC_DEFAULT)
@@ -34,9 +34,9 @@ struct tx_vita_core_3000_impl : tx_vita_core_3000
     {
         if (fc_location != FC_DEFAULT) {
             // Turn off the other FC monitoring module
-            const size_t other_fc_base = (fc_location == FC_PRE_RADIO)
-                                             ? REG_FC_PRE_FIFO_RESP_BASE
-                                             : REG_FC_PRE_RADIO_RESP_BASE;
+            const uint32_t other_fc_base = (fc_location == FC_PRE_RADIO)
+                                               ? REG_FC_PRE_FIFO_RESP_BASE
+                                               : REG_FC_PRE_RADIO_RESP_BASE;
             _iface->poke32(other_fc_base + REG_CTRL_FC_CYCLE_OFFSET, 0);
             _iface->poke32(other_fc_base + REG_CTRL_FC_PACKET_OFFSET, 0);
         }
@@ -93,20 +93,20 @@ struct tx_vita_core_3000_impl : tx_vita_core_3000
     }
 
     wb_iface::sptr _iface;
-    const size_t _base;
-    const size_t _fc_base;
+    const uint32_t _base;
+    const uint32_t _fc_base;
     std::string _policy;
     fc_monitor_loc _fc_location;
 };
 
 tx_vita_core_3000::sptr tx_vita_core_3000::make(
-    wb_iface::sptr iface, const size_t base, fc_monitor_loc fc_location)
+    wb_iface::sptr iface, const uint32_t base, fc_monitor_loc fc_location)
 {
     return tx_vita_core_3000::sptr(new tx_vita_core_3000_impl(iface, base, fc_location));
 }
 
 tx_vita_core_3000::sptr tx_vita_core_3000::make_no_radio_buff(
-    wb_iface::sptr iface, const size_t base)
+    wb_iface::sptr iface, const uint32_t base)
 {
     // No internal radio buffer so only pre-radio monitoring is supported.
     return tx_vita_core_3000::sptr(new tx_vita_core_3000_impl(iface, base, FC_DEFAULT));

@@ -13,6 +13,7 @@
 #include <uhdlib/transport/nirio/nirio_driver_iface.h>
 #include <uhdlib/transport/nirio/niriok_proxy.h>
 #include <uhdlib/transport/nirio/status.h>
+#include <uhdlib/utils/narrow.hpp>
 #include <atomic>
 #include <chrono>
 #include <cstdint>
@@ -202,7 +203,7 @@ private: // Methods
      * of requested elements (or more) was successful.
      */
     bool _acquire_block_from_rio_buffer(size_t elements_requested,
-        uint64_t timeout_in_ms,
+        uint32_t timeout_in_ms,
         const fifo_optimization_option_t fifo_optimization_option,
         nirio_status& status);
 

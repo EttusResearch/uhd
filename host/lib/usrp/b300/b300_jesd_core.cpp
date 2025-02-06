@@ -7,6 +7,7 @@
 #include "b300_jesd_core.hpp"
 #include <uhd/exception.hpp>
 #include <uhd/utils/log.hpp>
+#include <uhdlib/utils/narrow.hpp>
 #include <chrono>
 #include <map>
 #include <thread>
@@ -207,9 +208,11 @@ void b300_jesd_core::adjust_tx_phy(
 
 void b300_jesd_core::set_drp_target(const jesd_drp_target_t drp_target, size_t dev_num)
 {
-    int MAX_MGTS     = 4;
-    int drp_ch_sel   = (drp_target == MGT) ? dev_num : dev_num + MAX_MGTS;
-    uint32_t reg_val = (1 << drp_ch_sel) | (1 << 16);
+    constexpr uint32_t MAX_MGTS = 4U;
+    const uint32_t dev_num_u32  = uhd::narrow_cast<uint32_t>(dev_num);
+    const uint32_t drp_ch_sel   = (drp_target == MGT) ? dev_num_u32
+                                                      : dev_num_u32 + MAX_MGTS;
+    const uint32_t reg_val      = (1 << drp_ch_sel) | (1 << 16);
     _poke32(JESD_MGT_DRP_CONTROL, reg_val);
 }
 

@@ -27,7 +27,8 @@ public:
     virtual ~gpio_core_200(void) = 0;
 
     //! makes a new GPIO core from iface and slave base
-    static sptr make(uhd::wb_iface::sptr iface, const size_t base, const size_t rb_addr);
+    static sptr make(
+        uhd::wb_iface::sptr iface, const uint32_t base, const uint32_t rb_addr);
 
     //! 1 = ATR
     virtual void set_pin_ctrl(
@@ -66,7 +67,7 @@ public:
 
     virtual ~gpio_core_200_32wo(void) = 0;
 
-    static sptr make(uhd::wb_iface::sptr iface, const size_t);
+    static sptr make(uhd::wb_iface::sptr iface, const uint32_t base);
 
     virtual void set_ddr_reg() = 0;
 

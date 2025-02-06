@@ -7,10 +7,11 @@
 #include <uhd/exception.hpp>
 #include <uhd/utils/log.hpp>
 #include <uhdlib/usrp/dboard/hbx/hbx_admv1420_ctrl.hpp>
+#include <uhdlib/utils/narrow.hpp>
 
 namespace uhd { namespace usrp { namespace hbx {
 
-hbx_admv1420_ctrl::hbx_admv1420_ctrl(size_t start_address,
+hbx_admv1420_ctrl::hbx_admv1420_ctrl(uint32_t start_address,
     hbx_cpld_ctrl::poke_fn_type&& poke_fn,
     hbx_cpld_ctrl::peek_fn_type&& peek_fn,
     hbx_cpld_ctrl::mixer_callback_t&& init_cb,
@@ -21,8 +22,10 @@ hbx_admv1420_ctrl::hbx_admv1420_ctrl(size_t start_address,
     , _log_id(unique_id + "::HBX_ADMV1420")
 {
     _admv = admv1420_iface::make(
-        [this](uint16_t addr, uint16_t data) { this->spi_write(addr, data); },
-        [this](uint16_t addr) -> uint16_t { return this->spi_read(addr); },
+        [this](uint32_t addr, uint16_t data) { this->spi_write(addr, data); },
+        [this](uint32_t addr) -> uint16_t {
+            return static_cast<uint16_t>(this->spi_read(addr));
+        },
         unique_id);
 
     _init_cb(hbx_cpld_ctrl::init_t::INIT);
@@ -108,7 +111,7 @@ uint8_t hbx_admv1420_ctrl::set_compound_dsa(const uint8_t value)
         dsa3      = static_cast<uint8_t>(ceil(value / 3.0));
         dsa4      = static_cast<uint8_t>(ceil((value - dsa3) / 2.0));
         dsa5      = value - dsa3 - dsa4;
-        _comp_dsa = dsa3 + dsa4 + dsa5;
+        _comp_dsa = uhd::narrow_cast<uint8_t>(dsa3 + dsa4 + dsa5);
         UHD_LOG_TRACE(_log_id,
             "Compound DSA " << static_cast<uint16_t>(value) << " distributed to DSA3 "
                             << static_cast<uint16_t>(dsa3) << ", DSA4 "
@@ -119,7 +122,7 @@ uint8_t hbx_admv1420_ctrl::set_compound_dsa(const uint8_t value)
         dsa2 = (value >= ADMV1420_DSA2_MAX_ATTENUATION) ? ADMV1420_DSA2_MAX_ATTENUATION
                                                         : 0;
         dsa3 = value - dsa2;
-        _comp_dsa = dsa2 + dsa3;
+        _comp_dsa = uhd::narrow_cast<uint8_t>(dsa2 + dsa3);
         UHD_LOG_TRACE(_log_id,
             "Compound DSA " << static_cast<uint16_t>(value) << " distributed to DSA2 "
                             << static_cast<uint16_t>(dsa2) << ", DSA3 "
@@ -146,19 +149,21 @@ uint8_t hbx_admv1420_ctrl::get_compound_dsa()
     uint8_t dsa5 = get_dsa(admv1420_iface::dsa_t::DSA5);
     if (_band == hbx_band_t::BAND_1) {
         // In band 1, DSAs 3-5 are used
-        _comp_dsa = dsa3 + dsa4 + dsa5;
+        _comp_dsa = uhd::narrow_cast<uint8_t>(dsa3 + dsa4 + dsa5);
         UHD_LOG_TRACE(_log_id,
-            "Compound DSA " << _comp_dsa << " in band " << static_cast<uint16_t>(_band)
-                            << " distributed to DSA3 " << static_cast<uint16_t>(dsa3)
-                            << ", DSA4 " << static_cast<uint16_t>(dsa4) << ", DSA5 "
+            "Compound DSA " << int(_comp_dsa) << " in band "
+                            << static_cast<uint16_t>(_band) << " distributed to DSA3 "
+                            << static_cast<uint16_t>(dsa3) << ", DSA4 "
+                            << static_cast<uint16_t>(dsa4) << ", DSA5 "
                             << static_cast<uint16_t>(dsa5) << ".");
     } else if (_band == hbx_band_t::BAND_2) {
         // In band 2, DSAs 2 and 3 are used only. DSA 2 can only do 0 or 6 dB attenuation.
-        _comp_dsa = dsa2 + dsa3;
+        _comp_dsa = uhd::narrow_cast<uint8_t>(dsa2 + dsa3);
         UHD_LOG_TRACE(_log_id,
-            "Compound DSA " << _comp_dsa << " in band " << static_cast<uint16_t>(_band)
-                            << " distributed to DSA2 " << static_cast<uint16_t>(dsa2)
-                            << ", DSA3 " << static_cast<uint16_t>(dsa3) << ".");
+            "Compound DSA " << int(_comp_dsa) << " in band "
+                            << static_cast<uint16_t>(_band) << " distributed to DSA2 "
+                            << static_cast<uint16_t>(dsa2) << ", DSA3 "
+                            << static_cast<uint16_t>(dsa3) << ".");
     } else {
         UHD_THROW_INVALID_CODE_PATH();
     }

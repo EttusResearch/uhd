@@ -22,8 +22,8 @@ struct fifo_ctrl_excelsior_config
     size_t async_sid_base;
     size_t num_async_chan;
     size_t ctrl_sid_base;
-    size_t spi_base;
-    size_t spi_rb;
+    uint32_t spi_base;
+    uint32_t spi_rb;
 };
 
 /*!

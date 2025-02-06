@@ -131,10 +131,11 @@ public:
         const auto ro_regs = _regs.get_ro_regs();
         // Write R0 last for the double buffering
         for (int addr = _regs.get_num_regs() - 2; addr >= 0; addr--) {
-            if (ro_regs.count(addr)) {
+            if (ro_regs.count(uhd::narrow_cast<uint8_t>(addr))) {
                 continue;
             }
-            _poke16(uhd::narrow_cast<uint8_t>(addr), _regs.get_reg(addr));
+            _poke16(uhd::narrow_cast<uint8_t>(addr),
+                _regs.get_reg(uhd::narrow_cast<uint8_t>(addr)));
         }
         _regs.save_state();
     }
@@ -308,9 +309,10 @@ public:
                 double(std::numeric_limits<uint32_t>::max()))));
         UHD_ASSERT_THROW(PLL_DEN > 0);
         // This is where we do the N=N'/2 division from Section 8.1.6:
-        const double N_real    = fVCO / (fPD * p);
-        const uint32_t N       = static_cast<uint32_t>(std::floor(N_real));
-        const uint32_t PLL_NUM = std::round((N_real - double(N)) * PLL_DEN);
+        const double N_real = fVCO / (fPD * p);
+        const uint32_t N    = static_cast<uint32_t>(std::floor(N_real));
+        const uint32_t PLL_NUM =
+            uhd::narrow_cast<uint32_t>(std::lround((N_real - double(N)) * PLL_DEN));
 
         // See datasheet (Section 7.3.4):
         // Equation (2): fVCO = fPD * [PLL_N + (PLL_NUM / PLL_DEN)] * p
@@ -480,20 +482,20 @@ private:
             std::tuple<uint16_t, lmx2572_regs_t::chdiv_t>
             > out_div_map {
             //   freq    outD chdiv
-                {25e6,  {256, lmx2572_regs_t::chdiv_t::CHDIV_DIVIDE_BY_256}},
-                {50e6,  {128, lmx2572_regs_t::chdiv_t::CHDIV_DIVIDE_BY_128}},
-                {100e6, {64,  lmx2572_regs_t::chdiv_t::CHDIV_DIVIDE_BY_64 }},
-                {200e6, {32,  lmx2572_regs_t::chdiv_t::CHDIV_DIVIDE_BY_32 }},
-                {400e6, {16,  lmx2572_regs_t::chdiv_t::CHDIV_DIVIDE_BY_16 }},
-                {800e6, {8,   lmx2572_regs_t::chdiv_t::CHDIV_DIVIDE_BY_8  }},
-                {1.6e9, {4,   lmx2572_regs_t::chdiv_t::CHDIV_DIVIDE_BY_4  }},
-                {3.2e9, {2,   lmx2572_regs_t::chdiv_t::CHDIV_DIVIDE_BY_2  }},
+                {25e6,  {uint16_t{256}, lmx2572_regs_t::chdiv_t::CHDIV_DIVIDE_BY_256}},
+                {50e6,  {uint16_t{128}, lmx2572_regs_t::chdiv_t::CHDIV_DIVIDE_BY_128}},
+                {100e6, {uint16_t{64},  lmx2572_regs_t::chdiv_t::CHDIV_DIVIDE_BY_64 }},
+                {200e6, {uint16_t{32},  lmx2572_regs_t::chdiv_t::CHDIV_DIVIDE_BY_32 }},
+                {400e6, {uint16_t{16},  lmx2572_regs_t::chdiv_t::CHDIV_DIVIDE_BY_16 }},
+                {800e6, {uint16_t{8},   lmx2572_regs_t::chdiv_t::CHDIV_DIVIDE_BY_8  }},
+                {1.6e9, {uint16_t{4},   lmx2572_regs_t::chdiv_t::CHDIV_DIVIDE_BY_4  }},
+                {3.2e9, {uint16_t{2},   lmx2572_regs_t::chdiv_t::CHDIV_DIVIDE_BY_2  }},
                 // CHDIV isn't used for out_divider == 1 so use DIVIDE_BY_2
                 // We use +1 as an epsilon value here. Upon entering this function
                 // we already know that that freq <= 6.4e9. We increase the
                 // boundary here so that upper_bound() will not fail on the
                 // corner case freq == 6.4e9.
-                {6.4e9+1, {1,   lmx2572_regs_t::chdiv_t::CHDIV_DIVIDE_BY_2  }}
+                {6.4e9+1, {uint16_t{1}, lmx2572_regs_t::chdiv_t::CHDIV_DIVIDE_BY_2  }}
         };
         // clang-format on
 
@@ -758,12 +760,12 @@ private:
             std::tuple<double, double, uint8_t, uint8_t, uint8_t>
             > vco_gain_map {
             //   fmax     fmin    fmax    vco kmin kmax
-                {3.65e9, {3.2e9,  3.65e9, 1,  32,  47}},
-                {4.2e9,  {3.65e9, 4.2e9,  2,  35,  54}},
-                {4.65e9, {4.2e9,  4.65e9, 3,  47,  64}},
-                {5.2e9,  {4.65e9, 5.2e9,  4,  50,  73}},
-                {5.75e9, {5.2e9,  5.75e9, 5,  61,  82}},
-                {6.4e9,  {5.75e9, 6.4e9,  6,  57,  79}}
+                {3.65e9, {3.2e9,  3.65e9, uint8_t{1}, uint8_t{32}, uint8_t{47}}},
+                {4.2e9,  {3.65e9, 4.2e9,  uint8_t{2}, uint8_t{35}, uint8_t{54}}},
+                {4.65e9, {4.2e9,  4.65e9, uint8_t{3}, uint8_t{47}, uint8_t{64}}},
+                {5.2e9,  {4.65e9, 5.2e9,  uint8_t{4}, uint8_t{50}, uint8_t{73}}},
+                {5.75e9, {5.2e9,  5.75e9, uint8_t{5}, uint8_t{61}, uint8_t{82}}},
+                {6.4e9,  {5.75e9, 6.4e9,  uint8_t{6}, uint8_t{57}, uint8_t{79}}}
             };
         // clang-format on
         double fmin, fmax;
@@ -783,18 +785,18 @@ private:
         // Table 2 (Charge Pump Gain)
         const std::map<double, uint8_t> cpg_map = {
         //   gain  cpg
-            {   0,  0},
-            { 625,  1},
-            {1250,  2},
-            {1875,  3},
-            {2500,  4},
-            {3125,  5},
-            {3750,  6},
-            {4375,  7},
-            {5000, 12},
-            {5625, 13},
-            {6250, 14},
-            {6875, 15}
+            {   0.0, uint8_t{0}},
+            { 625.0, uint8_t{1}},
+            {1250.0, uint8_t{2}},
+            {1875.0, uint8_t{3}},
+            {2500.0, uint8_t{4}},
+            {3125.0, uint8_t{5}},
+            {3750.0, uint8_t{6}},
+            {4375.0, uint8_t{7}},
+            {5000.0, uint8_t{12}},
+            {5625.0, uint8_t{13}},
+            {6250.0, uint8_t{14}},
+            {6875.0, uint8_t{15}}
         };
         // clang-format on
         const uint8_t cpg = uhd::math::at_nearest(cpg_map, icp);
@@ -814,13 +816,13 @@ private:
             double,
             std::tuple<double, double, uint8_t, uint8_t, uint8_t, uint16_t, uint16_t>
             > vco_partial_assist_map{
-            //   fmax     fmin    fmax    vco Cmin Cmax Amin Amax
-                {3.65e9, {3.2e9,  3.65e9, 1,  131, 19,  138, 137}},
-                {4.2e9,  {3.65e9, 4.2e9,  2,  143, 25,  162, 142}},
-                {4.65e9, {4.2e9,  4.65e9, 3,  135, 34,  126, 114}},
-                {5.2e9,  {4.65e9, 5.2e9,  4,  136, 25,  195, 172}},
-                {5.75e9, {5.2e9,  5.75e9, 5,  133, 20,  190, 163}},
-                {6.4e9,  {5.75e9, 6.4e9,  6,  151, 27,  256, 204}}
+            //   fmax     fmin    fmax    vco         Cmin          Cmax         Amin           Amax
+                {3.65e9, {3.2e9,  3.65e9, uint8_t{1}, uint8_t{131}, uint8_t{19}, uint16_t{138}, uint16_t{137}}},
+                {4.2e9,  {3.65e9, 4.2e9,  uint8_t{2}, uint8_t{143}, uint8_t{25}, uint16_t{162}, uint16_t{142}}},
+                {4.65e9, {4.2e9,  4.65e9, uint8_t{3}, uint8_t{135}, uint8_t{34}, uint16_t{126}, uint16_t{114}}},
+                {5.2e9,  {4.65e9, 5.2e9,  uint8_t{4}, uint8_t{136}, uint8_t{25}, uint16_t{195}, uint16_t{172}}},
+                {5.75e9, {5.2e9,  5.75e9, uint8_t{5}, uint8_t{133}, uint8_t{20}, uint16_t{190}, uint16_t{163}}},
+                {6.4e9,  {5.75e9, 6.4e9,  uint8_t{6}, uint8_t{151}, uint8_t{27}, uint16_t{256}, uint16_t{204}}}
             };
         // clang-format on
         double fmin, fmax;
@@ -830,20 +832,20 @@ private:
         UHD_ASSERT_THROW(vco_cal_it != vco_partial_assist_map.end());
         std::tie(fmin, fmax, VCO_CORE, Cmin, Cmax, Amin, Amax) = vco_cal_it->second;
 
-        uint16_t VCO_CAPCTRL_STRT =
-            std::round(Cmin - (fVCO_actual - fmin) * (Cmin - Cmax) / (fmax - fmin));
+        uint16_t VCO_CAPCTRL_STRT = uhd::narrow_cast<uint16_t>(
+            std::lround(Cmin - (fVCO_actual - fmin) * (Cmin - Cmax) / (fmax - fmin)));
         // From R78 register field description (Table 86)
         const uint16_t VCO_CAPCTRL_STRT_MAX = 183;
         VCO_CAPCTRL_STRT = std::min(VCO_CAPCTRL_STRT_MAX, VCO_CAPCTRL_STRT);
 
-        uint16_t VCO_DACISET_STRT =
-            std::round(Amin - ((fVCO_actual - fmin) * (Amin - Amax) / (fmax - fmin)));
+        uint16_t VCO_DACISET_STRT = uhd::narrow_cast<uint16_t>(
+            std::lround(Amin - ((fVCO_actual - fmin) * (Amin - Amax) / (fmax - fmin))));
         // From R17 register field description (Table 25), 9-bit register
         const uint16_t VCO_DACISET_STRT_MAX = 511; // 0x1FF
         VCO_DACISET_STRT = std::min(VCO_DACISET_STRT, VCO_DACISET_STRT_MAX);
 
         _regs.vco_sel          = VCO_CORE;
-        _regs.vco_capctrl_strt = VCO_CAPCTRL_STRT;
+        _regs.vco_capctrl_strt = uhd::narrow_cast<uint8_t>(VCO_CAPCTRL_STRT);
         _regs.vco_daciset_strt = VCO_DACISET_STRT;
     }
 
@@ -852,7 +854,7 @@ private:
         UHD_ASSERT_THROW((n & 0x7FFFF) == n);
         // The regs object masks internally, this 0x7 is just for the sake of
         // reading
-        _regs.pll_n_upper_3_bits  = uhd::narrow_cast<uint16_t>((n >> 16) & 0x7);
+        _regs.pll_n_upper_3_bits  = uhd::narrow_cast<uint8_t>((n >> 16) & 0x7);
         _regs.pll_n_lower_16_bits = uhd::narrow_cast<uint16_t>(n);
     }
 

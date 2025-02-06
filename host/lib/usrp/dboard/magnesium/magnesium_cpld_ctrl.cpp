@@ -6,6 +6,7 @@
 
 #include "magnesium_cpld_ctrl.hpp"
 #include "magnesium_constants.hpp"
+#include <uhd/exception.hpp>
 #include <uhd/utils/log.hpp>
 #include <boost/format.hpp>
 #include <chrono>
@@ -20,14 +21,16 @@ const uint8_t CPLD_REGS_RESET = 0x0041;
 
 magnesium_cpld_ctrl::magnesium_cpld_ctrl(write_spi_t write_fn, read_spi_t read_fn)
 {
-    _write_fn = [write_fn](const uint8_t addr, const uint32_t data) {
+    _write_fn = [write_fn](const uint32_t addr, const uint32_t data) {
+        UHD_ASSERT_THROW(addr <= 0xFF);
         UHD_LOG_TRACE("MG_CPLD",
             str(boost::format("Writing to CPLD: 0x%02X -> 0x%04X") % uint32_t(addr)
                 % data));
         const uint32_t spi_transaction = 0 | ((addr & 0x7F) << 16) | data;
         write_fn(spi_transaction);
     };
-    _read_fn = [read_fn](const uint8_t addr) {
+    _read_fn = [read_fn](const uint32_t addr) {
+        UHD_ASSERT_THROW(addr <= 0xFF);
         UHD_LOG_TRACE("MG_CPLD",
             str(boost::format("Reading from CPLD address 0x%02X") % uint32_t(addr)));
         const uint32_t spi_transaction = (1 << 23) | ((addr & 0x7F) << 16);
@@ -58,7 +61,7 @@ void magnesium_cpld_ctrl::reset()
 uint16_t magnesium_cpld_ctrl::get_reg(const uint8_t addr)
 {
     std::lock_guard<std::mutex> l(_set_mutex);
-    return _read_fn(addr);
+    return static_cast<uint16_t>(_read_fn(addr));
 }
 
 void magnesium_cpld_ctrl::set_scratch(const uint16_t val)
@@ -445,7 +448,7 @@ void magnesium_cpld_ctrl::commit(const bool save_all)
     auto changed_addrs = save_all ? _regs.get_all_addrs()
                                   : _regs.get_changed_addrs<size_t>();
     for (const auto addr : changed_addrs) {
-        _write_fn(addr, _regs.get_reg(addr));
+        _write_fn(static_cast<uint32_t>(addr), _regs.get_reg(static_cast<uint8_t>(addr)));
     }
     _regs.save_state();
     UHD_LOG_TRACE("MG_CPLD",

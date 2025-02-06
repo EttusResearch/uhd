@@ -39,8 +39,8 @@ BOOST_AUTO_TEST_CASE(hbx_lo_pd_basic_test)
         return status;
     };
 
-    const size_t start_address = 0; // SPI start address for HBX LO PD
-    auto lo_pd                 = std::make_shared<uhd::usrp::hbx::hbx_lo_pd>(
+    const uint32_t start_address = 0; // SPI start address for HBX LO PD
+    auto lo_pd                   = std::make_shared<uhd::usrp::hbx::hbx_lo_pd>(
         start_address, std::move(mock_poke), std::move(mock_peek));
     BOOST_REQUIRE(lo_pd);
 

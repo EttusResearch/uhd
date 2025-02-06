@@ -112,7 +112,7 @@ int UHD_SAFE_MAIN(int argc, char* argv[])
     uint32_t num_matches = 0;
     for (size_t i = 0; i < num_tests; i++) {
         // Wait random time before querying
-        uint16_t wait_time = rand() % max_interval;
+        uint32_t wait_time = rand() % max_interval;
         std::this_thread::sleep_for(std::chrono::milliseconds(wait_time));
 
         // Get all times before output

@@ -22,15 +22,15 @@ public:
 
     struct readback_bases_type
     {
-        size_t rb_hi_now, rb_lo_now;
-        size_t rb_hi_pps, rb_lo_pps;
+        uint32_t rb_hi_now, rb_lo_now;
+        uint32_t rb_hi_pps, rb_lo_pps;
     };
 
     virtual ~time64_core_200(void) = 0;
 
     //! makes a new time64 core from iface and slave base
     static sptr make(uhd::wb_iface::sptr iface,
-        const size_t base,
+        const uint32_t base,
         const readback_bases_type& readback_bases,
         const size_t mimo_delay_cycles = 0 // 0 means no-mimo
     );

@@ -236,7 +236,7 @@ BOOST_AUTO_TEST_CASE(test_send_one_channel_one_packet)
     // Allocate buffer and write data
     std::vector<std::complex<float>> buff(20);
     for (size_t i = 0; i < buff.size(); i++) {
-        buff[i] = std::complex<float>(i * 2, i * 2 + 1);
+        buff[i] = std::complex<float>(float(i) * 2, float(i) * 2 + 1);
     }
 
     // Send packets and check data
@@ -263,7 +263,8 @@ BOOST_AUTO_TEST_CASE(test_send_one_channel_one_packet)
         // Check data
         for (size_t j = 0; j < num_samps; j++) {
             const std::complex<uint16_t> value(
-                (j * 2) * SCALE_FACTOR, (j * 2 + 1) * SCALE_FACTOR);
+                static_cast<uint16_t>((j * 2) * SCALE_FACTOR),
+                static_cast<uint16_t>((j * 2 + 1) * SCALE_FACTOR));
             BOOST_CHECK_EQUAL(value, data[j]);
         }
 
@@ -536,7 +537,7 @@ BOOST_AUTO_TEST_CASE(test_send_one_channel_multi_packet)
     const size_t num_samps = spp * 4;
     std::vector<std::complex<double>> buff(num_samps);
     for (size_t i = 0; i < buff.size(); i++) {
-        buff[i] = std::complex<double>(i * 2, i * 2 + 1);
+        buff[i] = std::complex<double>(2.0 * i, 2.0 * i + 1.0);
     }
 
     // Send packets and check data
@@ -564,7 +565,7 @@ BOOST_AUTO_TEST_CASE(test_send_one_channel_multi_packet)
             for (size_t j = 0; j < packet_samps; j++) {
                 const size_t n = j + samps_checked;
                 const std::complex<uint16_t> value(
-                    (n * 2) * SCALE_FACTOR, (n * 2 + 1) * SCALE_FACTOR);
+                    uint16_t(n * 2 * SCALE_FACTOR), uint16_t((n * 2 + 1) * SCALE_FACTOR));
                 BOOST_CHECK_EQUAL(value, data[j]);
             }
 
@@ -599,7 +600,7 @@ BOOST_AUTO_TEST_CASE(test_send_two_channel_one_packet)
     // Allocate buffer and write data
     std::vector<std::complex<uint16_t>> buff(20);
     for (size_t i = 0; i < buff.size(); i++) {
-        buff[i] = std::complex<uint16_t>(i * 2, i * 2 + 1);
+        buff[i] = std::complex<uint16_t>(uint16_t(i * 2), uint16_t(i * 2 + 1));
     }
     std::vector<void*> buffs;
     for (size_t ch = 0; ch < 2; ch++) {
@@ -631,7 +632,7 @@ BOOST_AUTO_TEST_CASE(test_send_two_channel_one_packet)
 
             // Check data
             for (size_t j = 0; j < num_samps; j++) {
-                const std::complex<uint16_t> value((j * 2), (j * 2 + 1));
+                const std::complex<uint16_t> value(uint16_t(j * 2), uint16_t(j * 2 + 1));
                 BOOST_CHECK_EQUAL(value, data[j]);
             }
 

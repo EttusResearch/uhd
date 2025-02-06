@@ -273,7 +273,7 @@ void zbx_tx_gain_expert::resolve()
     // Now we do the overall gain setting
     // Look up DSA values by gain
     _gain_out             = ZBX_TX_GAIN_RANGE.clip(_gain_in, true);
-    const size_t gain_idx = _gain_out / TX_GAIN_STEP;
+    const size_t gain_idx = static_cast<size_t>(_gain_out / TX_GAIN_STEP);
     // Clip _frequency to valid ZBX range to avoid errors in the scenario when user
     // manually configures LO frequencies and causes an illegal overall frequency
     auto dsa_settings =
@@ -304,7 +304,7 @@ void zbx_rx_gain_expert::resolve()
     }
     // Now we do the overall gain setting
     // Look up DSA values by gain
-    const size_t gain_idx = _gain_out / RX_GAIN_STEP;
+    const size_t gain_idx = static_cast<size_t>(_gain_out / RX_GAIN_STEP);
     // Clip _frequency to valid ZBX range to avoid errors in the scenario when user
     // manually configures LO frequencies and causes an illegal overall frequency
     auto dsa_settings =
@@ -370,9 +370,12 @@ void zbx_tx_programming_expert::resolve()
             zbx_lo_ctrl::lo_string_to_enum(TX_DIRECTION, _chan, ZBX_LO2),
             _lo2_source);
 
-        _cpld->set_tx_rf_filter(_chan, idx, _rf_filter);
-        _cpld->set_tx_if1_filter(_chan, idx, _if1_filter);
-        _cpld->set_tx_if2_filter(_chan, idx, _if2_filter);
+        _cpld->set_tx_rf_filter(
+            _chan, uhd::narrow_cast<uint8_t>(idx), static_cast<uint8_t>(_rf_filter));
+        _cpld->set_tx_if1_filter(
+            _chan, uhd::narrow_cast<uint8_t>(idx), static_cast<uint8_t>(_if1_filter));
+        _cpld->set_tx_if2_filter(
+            _chan, uhd::narrow_cast<uint8_t>(idx), static_cast<uint8_t>(_if2_filter));
     }
 
     // Convert amp gain to amp index
@@ -447,12 +450,16 @@ void zbx_rx_programming_expert::resolve()
         // If using the TX/RX terminal, only configure the ATR RX state since the
         // state of the switch at other times is controlled by TX
         if (_antenna != ANTENNA_TXRX || idx == ATR_ADDR_RX) {
-            _cpld->set_rx_antenna_switches(_chan, idx, _antenna);
+            _cpld->set_rx_antenna_switches(
+                _chan, uhd::narrow_cast<uint8_t>(idx), _antenna);
         }
 
-        _cpld->set_rx_rf_filter(_chan, idx, _rf_filter);
-        _cpld->set_rx_if1_filter(_chan, idx, _if1_filter);
-        _cpld->set_rx_if2_filter(_chan, idx, _if2_filter);
+        _cpld->set_rx_rf_filter(
+            _chan, uhd::narrow_cast<uint8_t>(idx), static_cast<uint8_t>(_rf_filter));
+        _cpld->set_rx_if1_filter(
+            _chan, uhd::narrow_cast<uint8_t>(idx), static_cast<uint8_t>(_if1_filter));
+        _cpld->set_rx_if2_filter(
+            _chan, uhd::narrow_cast<uint8_t>(idx), static_cast<uint8_t>(_if2_filter));
     }
 
     _update_leds();
@@ -476,7 +483,9 @@ void zbx_rx_programming_expert::_update_leds()
 
 void zbx_band_inversion_expert::resolve()
 {
-    _rpcc->enable_iq_swap(_is_band_inverted.get(), _get_trx_string(_trx), _chan);
+    _rpcc->enable_iq_swap(_is_band_inverted.get(),
+        _get_trx_string(_trx),
+        uhd::narrow_cast<uint32_t>(_chan));
 }
 
 void zbx_rfdc_freq_expert::resolve()
@@ -494,9 +503,9 @@ void zbx_rfdc_freq_expert::resolve()
 
     _rfdc_freq_coerced =
         _rpcc->get_dboard(_db_idx).rfdc_set_nco_freq(_get_trx_string(_trx),
-            _chan,
+            uhd::narrow_cast<uint32_t>(_chan),
             desired_rfdc_freq,
-            static_cast<size_t>(ZBX_CH_MODE));
+            static_cast<uint32_t>(ZBX_CH_MODE));
     _if2_frequency_coerced = _rfdc_freq_coerced;
 }
 

@@ -197,11 +197,10 @@ uint32_t x300_dboard_iface::read_write_spi(
 {
     if (unit == UNIT_BOTH)
         throw uhd::runtime_error("UNIT_BOTH not supported.");
-    return _config.spi->read_spi(
-        (unit == dboard_iface::UNIT_TX) ? _config.tx_spi_slaveno : _config.rx_spi_slaveno,
-        config,
-        data,
-        num_bits);
+    const int slaveno = static_cast<int>((unit == dboard_iface::UNIT_TX)
+                                             ? _config.tx_spi_slaveno
+                                             : _config.rx_spi_slaveno);
+    return _config.spi->read_spi(slaveno, config, data, num_bits);
 }
 
 /***********************************************************************
@@ -235,7 +234,7 @@ void x300_dboard_iface::write_aux_dac(unit_t unit, aux_dac_t which, double value
     if (unit == UNIT_BOTH)
         throw uhd::runtime_error("UNIT_BOTH not supported.");
 
-    _dac_regs[unit].data = static_cast<int>(std::lround(4095 * value / 3.3));
+    _dac_regs[unit].data = static_cast<uint16_t>(std::lround(4095 * value / 3.3));
     _dac_regs[unit].cmd  = ad5623_regs_t::CMD_WR_UP_DAC_CHAN_N;
 
     typedef uhd::dict<aux_dac_t, ad5623_regs_t::addr_t> aux_dac_to_addr;

@@ -9,6 +9,7 @@
 #include <uhd/types/sensors.hpp>
 #include <uhd/utils/log.hpp>
 #include <uhdlib/rfnoc/reg_iface_adapter.hpp>
+#include <uhdlib/utils/narrow.hpp>
 #include <string>
 #include <vector>
 
@@ -80,22 +81,25 @@ void e3xx_radio_control_impl::_init_peripherals()
         RFNOC_LOG_TRACE("Initializing DB GPIOs for channel " << radio_idx);
         // Note: The register offset is baked into the different _wb_iface
         // objects!
-        _db_gpio.emplace_back(usrp::gpio_atr::gpio_atr_3000::make(
-            _wb_ifaces.at(radio_idx),
-            usrp::gpio_atr::gpio_atr_offsets::make_write_only(
-                e3xx_regs::SR_DB_GPIO + (radio_idx * e3xx_regs::PERIPH_REG_CHAN_OFFSET),
-                e3xx_regs::PERIPH_REG_OFFSET)));
+        _db_gpio.emplace_back(
+            usrp::gpio_atr::gpio_atr_3000::make(_wb_ifaces.at(radio_idx),
+                usrp::gpio_atr::gpio_atr_offsets::make_write_only(
+                    uhd::narrow_cast<uint32_t>(
+                        e3xx_regs::SR_DB_GPIO
+                        + (radio_idx * e3xx_regs::PERIPH_REG_CHAN_OFFSET)),
+                    e3xx_regs::PERIPH_REG_OFFSET)));
         _db_gpio[radio_idx]->set_atr_mode(
             usrp::gpio_atr::MODE_ATR, usrp::gpio_atr::gpio_atr_3000::MASK_SET_ALL);
     }
     _leds_gpio.clear(); // Following the as-if rule, this can get optimized out
     for (size_t radio_idx = 0; radio_idx < E3XX_NUM_CHANS; radio_idx++) {
         RFNOC_LOG_TRACE("Initializing LED GPIOs for channel " << radio_idx);
-        _leds_gpio.emplace_back(
-            usrp::gpio_atr::gpio_atr_3000::make(_wb_ifaces.at(radio_idx),
-                usrp::gpio_atr::gpio_atr_offsets::make_write_only(
-                    e3xx_regs::SR_LEDS + (radio_idx * e3xx_regs::PERIPH_REG_CHAN_OFFSET),
-                    e3xx_regs::PERIPH_REG_OFFSET)));
+        _leds_gpio.emplace_back(usrp::gpio_atr::gpio_atr_3000::make(
+            _wb_ifaces.at(radio_idx),
+            usrp::gpio_atr::gpio_atr_offsets::make_write_only(
+                uhd::narrow_cast<uint32_t>(
+                    e3xx_regs::SR_LEDS + (radio_idx * e3xx_regs::PERIPH_REG_CHAN_OFFSET)),
+                e3xx_regs::PERIPH_REG_OFFSET)));
         _leds_gpio[radio_idx]->set_atr_mode(
             usrp::gpio_atr::MODE_ATR, usrp::gpio_atr::gpio_atr_3000::MASK_SET_ALL);
     }

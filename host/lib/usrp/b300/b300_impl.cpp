@@ -18,6 +18,7 @@
 #include <uhd/utils/static.hpp>
 #include <uhdlib/rfnoc/device_id.hpp>
 #include <uhdlib/usrp/cores/i2c_core_100_wb32.hpp>
+#include <uhdlib/utils/narrow.hpp>
 #include <boost/filesystem.hpp>
 #include <iostream>
 #include <string>
@@ -175,8 +176,10 @@ device_addrs_t b300_find(const device_addr_t& hint)
                                 == CR_SUCCESS) {
                                 // Extract device and function from address
                                 // Address format: (device << 16) | function
-                                uint8_t device   = (address >> 16) & 0xFFFF;
-                                uint8_t function = address & 0xFFFF;
+                                uint8_t device =
+                                    uhd::narrow_cast<uint8_t>((address >> 16) & 0xFF);
+                                uint8_t function =
+                                    uhd::narrow_cast<uint8_t>(address & 0xFF);
 
                                 // Format as decimal PCIe identifier: bus:device:function
                                 // (Windows format)
@@ -387,7 +390,7 @@ void b300_impl::setup_mb(const size_t mb_idx, const uhd::device_addr_t& dev_args
             fpga_compat,
             mcr,
             chdr_width,
-            rfnoc_proto_ver,
+            static_cast<uint16_t>(rfnoc_proto_ver),
             uhd::rfnoc::allocate_device_id())});
 
     // Create the SPI Core that hangs off BAR 0.

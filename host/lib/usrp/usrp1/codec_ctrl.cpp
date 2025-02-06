@@ -154,7 +154,7 @@ void usrp1_codec_ctrl_impl::set_tx_pga_gain(double gain)
 {
     int gain_word            = int(mtpgw * (gain - tx_pga_gain_range.start())
                         / (tx_pga_gain_range.stop() - tx_pga_gain_range.start()));
-    _ad9862_regs.tx_pga_gain = uhd::clip(gain_word, 0, mtpgw);
+    _ad9862_regs.tx_pga_gain = static_cast<uint8_t>(uhd::clip(gain_word, 0, mtpgw));
     this->send_reg(16);
 }
 
@@ -174,11 +174,11 @@ void usrp1_codec_ctrl_impl::set_rx_pga_gain(double gain, char which)
     gain_word     = uhd::clip(gain_word, 0, mrpgw);
     switch (which) {
         case 'A':
-            _ad9862_regs.rx_pga_a = gain_word;
+            _ad9862_regs.rx_pga_a = static_cast<uint8_t>(gain_word);
             this->send_reg(2);
             return;
         case 'B':
-            _ad9862_regs.rx_pga_b = gain_word;
+            _ad9862_regs.rx_pga_b = static_cast<uint8_t>(gain_word);
             this->send_reg(3);
             return;
         default:
@@ -256,8 +256,8 @@ void usrp1_codec_ctrl_impl::write_aux_dac(aux_dac_t which, double volts)
 {
     // special case for aux dac d (aka sigma delta word)
     if (which == AUX_DAC_D) {
-        uint16_t dac_word =
-            uhd::clip(uhd::narrow_cast<int>(std::lround(volts * 0xfff / 3.3)), 0, 0xfff);
+        uint16_t dac_word = static_cast<uint16_t>(
+            uhd::clip(uhd::narrow_cast<int>(std::lround(volts * 0xfff / 3.3)), 0, 0xfff));
         _ad9862_regs.sig_delt_11_4 = uint8_t(dac_word >> 4);
         _ad9862_regs.sig_delt_3_0  = uint8_t(dac_word & 0xf);
         this->send_reg(42);
@@ -266,15 +266,15 @@ void usrp1_codec_ctrl_impl::write_aux_dac(aux_dac_t which, double volts)
     }
 
     // calculate the dac word for aux dac a, b, c
-    uint8_t dac_word =
-        uhd::clip(uhd::narrow_cast<int>(std::lround(volts * 0xff / 3.3)), 0, 0xff);
+    uint8_t dac_word = static_cast<uint8_t>(
+        uhd::clip(uhd::narrow_cast<int>(std::lround(volts * 0xff / 3.3)), 0, 0xff));
 
     // setup a lookup table for the aux dac params (reg ref, reg addr)
     typedef std::tuple<uint8_t*, uint8_t> dac_params_t;
     uhd::dict<aux_dac_t, dac_params_t> aux_dac_to_params{
-        {AUX_DAC_A, dac_params_t(&_ad9862_regs.aux_dac_a, 36)},
-        {AUX_DAC_B, dac_params_t(&_ad9862_regs.aux_dac_b, 37)},
-        {AUX_DAC_C, dac_params_t(&_ad9862_regs.aux_dac_c, 38)}};
+        {AUX_DAC_A, dac_params_t(&_ad9862_regs.aux_dac_a, uint8_t{36})},
+        {AUX_DAC_B, dac_params_t(&_ad9862_regs.aux_dac_b, uint8_t{37})},
+        {AUX_DAC_C, dac_params_t(&_ad9862_regs.aux_dac_c, uint8_t{38})}};
 
     // set the aux dac register
     UHD_ASSERT_THROW(aux_dac_to_params.has_key(which));

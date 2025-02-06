@@ -124,7 +124,14 @@ void init_inc_vector(std::vector<char>& buf_ptr, size_t n_items)
 {
     T* const buf = reinterpret_cast<T* const>(&buf_ptr[0]);
     for (size_t i = 0; i < n_items; i++) {
-        buf[i] = T(i);
+#ifdef _MSC_VER
+#    pragma warning(push)
+#    pragma warning(disable : 4244 4267)
+#endif
+        buf[i] = static_cast<T>(static_cast<double>(i));
+#ifdef _MSC_VER
+#    pragma warning(pop)
+#endif
     }
 }
 
@@ -392,8 +399,8 @@ benchmark_result run_batch_benchmark(id_type id,
     }
     auto end = std::chrono::high_resolution_clock::now();
 
-    double elapsed_ns =
-        std::chrono::duration_cast<std::chrono::nanoseconds>(end - start).count();
+    double elapsed_ns = static_cast<double>(
+        std::chrono::duration_cast<std::chrono::nanoseconds>(end - start).count());
     double total_samples = static_cast<double>(buffer_size) * iterations;
 
     result.ns_per_sample       = elapsed_ns / total_samples;
@@ -766,7 +773,7 @@ int UHD_SAFE_MAIN(int argc, char* argv[])
             boost::token_compress_on // Avoid empty results
         );
         for (const std::string& this_prio : prios_in_list) {
-            size_t prio_index = uhd::cast::from_str<size_t>(this_prio);
+            int prio_index = uhd::cast::from_str<int>(this_prio);
             converter::sptr conv_for_prio =
                 get_converter(converter_id, prio_index)(); // Can throw a uhd::key_error
             conv_list[prio_index] = conv_for_prio;

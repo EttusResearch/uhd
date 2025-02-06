@@ -143,8 +143,10 @@ std::string DeviceFile::convertToWindowsPath(const std::string& linuxPath)
 
         // Generic device path conversion (fallback)
         // Convert to uppercase for consistency
-        std::transform(
-            deviceName.begin(), deviceName.end(), deviceName.begin(), ::toupper);
+        std::transform(deviceName.begin(),
+            deviceName.end(),
+            deviceName.begin(),
+            [](unsigned char value) { return static_cast<char>(std::toupper(value)); });
         return "\\\\.\\" + deviceName;
     }
 
@@ -155,7 +157,10 @@ std::string DeviceFile::convertToWindowsPath(const std::string& linuxPath)
 
     // Default: assume it's a device name and prepend Windows device prefix
     std::string deviceName = linuxPath;
-    std::transform(deviceName.begin(), deviceName.end(), deviceName.begin(), ::toupper);
+    std::transform(deviceName.begin(),
+        deviceName.end(),
+        deviceName.begin(),
+        [](unsigned char value) { return static_cast<char>(std::toupper(value)); });
     return "\\\\.\\" + deviceName;
 }
 

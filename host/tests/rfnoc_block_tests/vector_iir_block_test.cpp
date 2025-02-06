@@ -13,7 +13,6 @@
 #include <uhd/rfnoc/node_accessor.hpp>
 #include <uhd/rfnoc/register_iface_holder.hpp>
 #include <uhd/rfnoc/vector_iir_block_control.hpp>
-#include <uhdlib/utils/narrow.hpp>
 #include <boost/test/unit_test.hpp>
 #include <iostream>
 
@@ -95,9 +94,10 @@ struct vector_iir_block_fixture
         return uint32_t(alphabeta * pow(2, 31));
     }
 
-    inline size_t calculate_register_address(size_t offset, size_t channel) const
+    inline uint32_t calculate_register_address(size_t offset, size_t channel) const
     {
-        return channel * vector_iir_block_control::REG_BLOCK_SIZE + offset;
+        return static_cast<uint32_t>(
+            channel * vector_iir_block_control::REG_BLOCK_SIZE + offset);
     }
 
     inline uint32_t check_poke_alpha(size_t channel) const
@@ -178,7 +178,7 @@ BOOST_FIXTURE_TEST_CASE(vector_iir_test_api, vector_iir_block_fixture)
             check_poke_alpha(chan), calculate_alphabeta_register_value(alpha));
 
         // Set delay; ensure alpha and beta remain unchanged
-        const uint16_t delay = 500 + (100 * chan);
+        const uint16_t delay = static_cast<uint16_t>(500 + (100 * chan));
         test_vector_iir->set_delay(delay, chan);
         BOOST_CHECK_EQUAL(test_vector_iir->get_delay(chan), delay);
         BOOST_CHECK_EQUAL(check_poke_delay(chan), delay);

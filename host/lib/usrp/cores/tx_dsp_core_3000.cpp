@@ -38,7 +38,7 @@ tx_dsp_core_3000::~tx_dsp_core_3000(void)
 class tx_dsp_core_3000_impl : public tx_dsp_core_3000
 {
 public:
-    tx_dsp_core_3000_impl(wb_iface::sptr iface, const size_t dsp_base)
+    tx_dsp_core_3000_impl(wb_iface::sptr iface, const uint32_t dsp_base)
         : _iface(iface), _dsp_base(dsp_base)
     {
         this->set_tick_rate(1.0);
@@ -198,7 +198,7 @@ public:
 
 private:
     wb_iface::sptr _iface;
-    const size_t _dsp_base;
+    const uint32_t _dsp_base;
     double _tick_rate              = 1.0;
     double _link_rate              = 0.0;
     double _scaling_adjustment     = 1.0;
@@ -208,7 +208,8 @@ private:
     double _current_freq           = 0.0;
 };
 
-tx_dsp_core_3000::sptr tx_dsp_core_3000::make(wb_iface::sptr iface, const size_t dsp_base)
+tx_dsp_core_3000::sptr tx_dsp_core_3000::make(
+    wb_iface::sptr iface, const uint32_t dsp_base)
 {
     return sptr(new tx_dsp_core_3000_impl(iface, dsp_base));
 }

@@ -220,7 +220,7 @@ void rfnoc_tx_streamer::connect_channel(
 bool rfnoc_tx_streamer::recv_async_msg(
     uhd::async_metadata_t& async_metadata, double timeout)
 {
-    const auto timeout_ms = static_cast<uint64_t>(timeout * 1000);
+    const auto timeout_ms = static_cast<int32_t>(timeout * 1000);
     return _async_msg_queue->recv_async_msg(async_metadata, timeout_ms);
 }
 

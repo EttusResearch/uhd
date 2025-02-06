@@ -454,15 +454,15 @@ done_loop:
     }
 
     // load new counters into registers
-    _max2829_regs.int_div_ratio_word = intdiv;
+    _max2829_regs.int_div_ratio_word = static_cast<uint8_t>(intdiv);
     _max2829_regs.frac_div_ratio_lsb = fracdiv & 0x3;
-    _max2829_regs.frac_div_ratio_msb = fracdiv >> 2;
+    _max2829_regs.frac_div_ratio_msb = static_cast<uint16_t>(fracdiv >> 2);
     this->send_reg(0x3); // integer
     this->send_reg(0x4); // fractional
 
     // load the reference divider and band select into registers
     // toggle the bandswitch from off to automatic (which really means start)
-    _max2829_regs.ref_divider    = R;
+    _max2829_regs.ref_divider    = static_cast<uint8_t>(R);
     _max2829_regs.band_select    = (xcvr2450::is_highband(_lo_freq))
                                        ? max2829_regs_t::BAND_SELECT_5GHZ
                                        : max2829_regs_t::BAND_SELECT_2_4GHZ;
@@ -526,7 +526,7 @@ static int gain_to_tx_vga_reg(double& gain)
  */
 static max2829_regs_t::tx_baseband_gain_t gain_to_tx_bb_reg(double& gain)
 {
-    int reg = uhd::clip(uhd::narrow_cast<int>(std::lround<int>(gain * 3 / 5.0)), 0, 3);
+    int reg = uhd::clip(uhd::narrow_cast<int>(std::lround(gain * 3 / 5.0)), 0, 3);
     switch (reg) {
         case 0:
             gain = 0;
@@ -585,7 +585,7 @@ double xcvr2450::set_tx_gain(double gain, const std::string& name)
 {
     assert_has(xcvr_tx_gain_ranges.keys(), name, "xcvr tx gain name");
     if (name == "VGA") {
-        _max2829_regs.tx_vga_gain = gain_to_tx_vga_reg(gain);
+        _max2829_regs.tx_vga_gain = static_cast<uint8_t>(gain_to_tx_vga_reg(gain));
         send_reg(0xC);
     } else if (name == "BB") {
         _max2829_regs.tx_baseband_gain = gain_to_tx_bb_reg(gain);
@@ -601,10 +601,10 @@ double xcvr2450::set_rx_gain(double gain, const std::string& name)
 {
     assert_has(xcvr_rx_gain_ranges.keys(), name, "xcvr rx gain name");
     if (name == "VGA") {
-        _max2829_regs.rx_vga_gain = gain_to_rx_vga_reg(gain);
+        _max2829_regs.rx_vga_gain = static_cast<uint8_t>(gain_to_rx_vga_reg(gain));
         send_reg(0xB);
     } else if (name == "LNA") {
-        _max2829_regs.rx_lna_gain = gain_to_rx_lna_reg(gain);
+        _max2829_regs.rx_lna_gain = static_cast<uint8_t>(gain_to_rx_lna_reg(gain));
         send_reg(0xB);
     } else
         UHD_THROW_INVALID_CODE_PATH();

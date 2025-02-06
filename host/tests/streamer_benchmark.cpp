@@ -316,7 +316,7 @@ static std::shared_ptr<rx_streamer_mock_link> make_rx_streamer_mock_link(
     streamer->set_scale_factor(0, SCALE_FACTOR);
 
     const chdr::chdr_packet_factory pkt_factory(CHDR_W_64, ENDIANNESS_BIG);
-    const sep_id_pair_t epids                = {0, 1};
+    const sep_id_pair_t epids                = {sep_id_t{0}, sep_id_t{1}};
     const stream_buff_params_t buff_capacity = {UINT64_MAX, UINT32_MAX};
     const stream_buff_params_t fc_freq       = {UINT64_MAX, UINT32_MAX};
     const chdr_rx_data_xport::fc_params_t fc_params{buff_capacity, fc_freq};
@@ -334,8 +334,8 @@ static std::shared_ptr<rx_streamer_mock_link> make_rx_streamer_mock_link(
     auto pkt = pkt_factory.make_generic();
     chdr::chdr_header header;
     header.set_pkt_type(chdr::PKT_TYPE_DATA_WITH_TS);
-    header.set_length(frame_size);
-    header.set_dst_epid(epids.second);
+    header.set_length(static_cast<uint16_t>(frame_size));
+    header.set_dst_epid(static_cast<uint16_t>(epids.second));
     pkt->refresh(recv_frame.get(), header, 1000 /*tsf*/);
 
     recv_link->push_back_recv_packet(recv_frame, frame_size);
@@ -371,7 +371,7 @@ static std::shared_ptr<tx_streamer_mock_link> make_tx_streamer_mock_link(
     streamer->set_scale_factor(0, SCALE_FACTOR);
 
     const chdr::chdr_packet_factory pkt_factory(CHDR_W_64, ENDIANNESS_BIG);
-    const sep_id_pair_t epids                = {0, 1};
+    const sep_id_pair_t epids                = {sep_id_t{0}, sep_id_t{1}};
     const stream_buff_params_t buff_capacity = {UINT64_MAX, UINT32_MAX};
     const chdr_tx_data_xport::fc_params_t fc_params{buff_capacity};
 
@@ -421,7 +421,7 @@ void benchmark_rx_streamer(
     uhd::rx_metadata_t md;
 
     const auto start_time   = std::chrono::steady_clock::now();
-    const size_t iterations = 1e7;
+    const size_t iterations = 10000000;
 
     for (size_t i = 0; i < iterations; i++) {
         streamer->recv(buffers, spp, md, 1.0, true);
@@ -454,7 +454,7 @@ void benchmark_tx_streamer(tx_streamer::sptr streamer,
     md.has_time_spec = use_time_spec;
 
     const auto start_time   = std::chrono::steady_clock::now();
-    const size_t iterations = 1e7;
+    const size_t iterations = 10000000;
 
     for (size_t i = 0; i < iterations; i++) {
         if (use_time_spec) {

@@ -376,64 +376,64 @@ public:
 // The values were derived from sampling multiple
 // units over a temperature range of -10 to 40 deg C.
 static const max287x_iface::vco_map_t max2871_vco_map{
-    {0, uhd::range_t(2767776024.0, 2838472816.0)},
-    {1, uhd::range_t(2838472816.0, 2879070053.0)},
-    {2, uhd::range_t(2879070053.0, 2921202504.0)},
-    {3, uhd::range_t(2921202504.0, 2960407579.0)},
-    {4, uhd::range_t(2960407579.0, 3001687422.0)},
-    {5, uhd::range_t(3001687422.0, 3048662562.0)},
-    {6, uhd::range_t(3048662562.0, 3097511550.0)},
-    {7, uhd::range_t(3097511550.0, 3145085864.0)},
-    {8, uhd::range_t(3145085864.0, 3201050835.0)},
-    {9, uhd::range_t(3201050835.0, 3259581909.0)},
-    {10, uhd::range_t(3259581909.0, 3321408729.0)},
-    {11, uhd::range_t(3321408729.0, 3375217285.0)},
-    {12, uhd::range_t(3375217285.0, 3432807972.0)},
-    {13, uhd::range_t(3432807972.0, 3503759088.0)},
-    {14, uhd::range_t(3503759088.0, 3579011283.0)},
-    {15, uhd::range_t(3579011283.0, 3683570865.0)},
-    {20, uhd::range_t(3683570865.0, 3711845712.0)},
-    {21, uhd::range_t(3711845712.0, 3762188221.0)},
-    {22, uhd::range_t(3762188221.0, 3814209551.0)},
-    {23, uhd::range_t(3814209551.0, 3865820020.0)},
-    {24, uhd::range_t(3865820020.0, 3922520021.0)},
-    {25, uhd::range_t(3922520021.0, 3981682709.0)},
-    {26, uhd::range_t(3981682709.0, 4043154280.0)},
-    {27, uhd::range_t(4043154280.0, 4100400020.0)},
-    {28, uhd::range_t(4100400020.0, 4159647583.0)},
-    {29, uhd::range_t(4159647583.0, 4228164842.0)},
-    {30, uhd::range_t(4228164842.0, 4299359879.0)},
-    {31, uhd::range_t(4299359879.0, 4395947962.0)},
-    {33, uhd::range_t(4395947962.0, 4426512061.0)},
-    {34, uhd::range_t(4426512061.0, 4480333656.0)},
-    {35, uhd::range_t(4480333656.0, 4526297331.0)},
-    {36, uhd::range_t(4526297331.0, 4574689510.0)},
-    {37, uhd::range_t(4574689510.0, 4633102021.0)},
-    {38, uhd::range_t(4633102021.0, 4693755616.0)},
-    {39, uhd::range_t(4693755616.0, 4745624435.0)},
-    {40, uhd::range_t(4745624435.0, 4803922123.0)},
-    {41, uhd::range_t(4803922123.0, 4871523881.0)},
-    {42, uhd::range_t(4871523881.0, 4942111286.0)},
-    {43, uhd::range_t(4942111286.0, 5000192446.0)},
-    {44, uhd::range_t(5000192446.0, 5059567510.0)},
-    {45, uhd::range_t(5059567510.0, 5136258187.0)},
-    {46, uhd::range_t(5136258187.0, 5215827295.0)},
-    {47, uhd::range_t(5215827295.0, 5341282949.0)},
-    {49, uhd::range_t(5341282949.0, 5389819310.0)},
-    {50, uhd::range_t(5389819310.0, 5444868434.0)},
-    {51, uhd::range_t(5444868434.0, 5500079705.0)},
-    {52, uhd::range_t(5500079705.0, 5555329630.0)},
-    {53, uhd::range_t(5555329630.0, 5615049833.0)},
-    {54, uhd::range_t(5615049833.0, 5676098527.0)},
-    {55, uhd::range_t(5676098527.0, 5744191577.0)},
-    {56, uhd::range_t(5744191577.0, 5810869917.0)},
-    {57, uhd::range_t(5810869917.0, 5879176194.0)},
-    {58, uhd::range_t(5879176194.0, 5952430629.0)},
-    {59, uhd::range_t(5952430629.0, 6016743964.0)},
-    {60, uhd::range_t(6016743964.0, 6090658690.0)},
-    {61, uhd::range_t(6090658690.0, 6128133570.0)},
-    {62, uhd::range_t(6128133570.0, 6150000000.0)},
-    {63, uhd::range_t(6150000000.0, 6300000000.0)}};
+    {uint8_t{0}, uhd::range_t(2767776024.0, 2838472816.0)},
+    {uint8_t{1}, uhd::range_t(2838472816.0, 2879070053.0)},
+    {uint8_t{2}, uhd::range_t(2879070053.0, 2921202504.0)},
+    {uint8_t{3}, uhd::range_t(2921202504.0, 2960407579.0)},
+    {uint8_t{4}, uhd::range_t(2960407579.0, 3001687422.0)},
+    {uint8_t{5}, uhd::range_t(3001687422.0, 3048662562.0)},
+    {uint8_t{6}, uhd::range_t(3048662562.0, 3097511550.0)},
+    {uint8_t{7}, uhd::range_t(3097511550.0, 3145085864.0)},
+    {uint8_t{8}, uhd::range_t(3145085864.0, 3201050835.0)},
+    {uint8_t{9}, uhd::range_t(3201050835.0, 3259581909.0)},
+    {uint8_t{10}, uhd::range_t(3259581909.0, 3321408729.0)},
+    {uint8_t{11}, uhd::range_t(3321408729.0, 3375217285.0)},
+    {uint8_t{12}, uhd::range_t(3375217285.0, 3432807972.0)},
+    {uint8_t{13}, uhd::range_t(3432807972.0, 3503759088.0)},
+    {uint8_t{14}, uhd::range_t(3503759088.0, 3579011283.0)},
+    {uint8_t{15}, uhd::range_t(3579011283.0, 3683570865.0)},
+    {uint8_t{20}, uhd::range_t(3683570865.0, 3711845712.0)},
+    {uint8_t{21}, uhd::range_t(3711845712.0, 3762188221.0)},
+    {uint8_t{22}, uhd::range_t(3762188221.0, 3814209551.0)},
+    {uint8_t{23}, uhd::range_t(3814209551.0, 3865820020.0)},
+    {uint8_t{24}, uhd::range_t(3865820020.0, 3922520021.0)},
+    {uint8_t{25}, uhd::range_t(3922520021.0, 3981682709.0)},
+    {uint8_t{26}, uhd::range_t(3981682709.0, 4043154280.0)},
+    {uint8_t{27}, uhd::range_t(4043154280.0, 4100400020.0)},
+    {uint8_t{28}, uhd::range_t(4100400020.0, 4159647583.0)},
+    {uint8_t{29}, uhd::range_t(4159647583.0, 4228164842.0)},
+    {uint8_t{30}, uhd::range_t(4228164842.0, 4299359879.0)},
+    {uint8_t{31}, uhd::range_t(4299359879.0, 4395947962.0)},
+    {uint8_t{33}, uhd::range_t(4395947962.0, 4426512061.0)},
+    {uint8_t{34}, uhd::range_t(4426512061.0, 4480333656.0)},
+    {uint8_t{35}, uhd::range_t(4480333656.0, 4526297331.0)},
+    {uint8_t{36}, uhd::range_t(4526297331.0, 4574689510.0)},
+    {uint8_t{37}, uhd::range_t(4574689510.0, 4633102021.0)},
+    {uint8_t{38}, uhd::range_t(4633102021.0, 4693755616.0)},
+    {uint8_t{39}, uhd::range_t(4693755616.0, 4745624435.0)},
+    {uint8_t{40}, uhd::range_t(4745624435.0, 4803922123.0)},
+    {uint8_t{41}, uhd::range_t(4803922123.0, 4871523881.0)},
+    {uint8_t{42}, uhd::range_t(4871523881.0, 4942111286.0)},
+    {uint8_t{43}, uhd::range_t(4942111286.0, 5000192446.0)},
+    {uint8_t{44}, uhd::range_t(5000192446.0, 5059567510.0)},
+    {uint8_t{45}, uhd::range_t(5059567510.0, 5136258187.0)},
+    {uint8_t{46}, uhd::range_t(5136258187.0, 5215827295.0)},
+    {uint8_t{47}, uhd::range_t(5215827295.0, 5341282949.0)},
+    {uint8_t{49}, uhd::range_t(5341282949.0, 5389819310.0)},
+    {uint8_t{50}, uhd::range_t(5389819310.0, 5444868434.0)},
+    {uint8_t{51}, uhd::range_t(5444868434.0, 5500079705.0)},
+    {uint8_t{52}, uhd::range_t(5500079705.0, 5555329630.0)},
+    {uint8_t{53}, uhd::range_t(5555329630.0, 5615049833.0)},
+    {uint8_t{54}, uhd::range_t(5615049833.0, 5676098527.0)},
+    {uint8_t{55}, uhd::range_t(5676098527.0, 5744191577.0)},
+    {uint8_t{56}, uhd::range_t(5744191577.0, 5810869917.0)},
+    {uint8_t{57}, uhd::range_t(5810869917.0, 5879176194.0)},
+    {uint8_t{58}, uhd::range_t(5879176194.0, 5952430629.0)},
+    {uint8_t{59}, uhd::range_t(5952430629.0, 6016743964.0)},
+    {uint8_t{60}, uhd::range_t(6016743964.0, 6090658690.0)},
+    {uint8_t{61}, uhd::range_t(6090658690.0, 6128133570.0)},
+    {uint8_t{62}, uhd::range_t(6128133570.0, 6150000000.0)},
+    {uint8_t{63}, uhd::range_t(6150000000.0, 6300000000.0)}};
 
 class max2871 : public max287x<max2871_regs_t>
 {
@@ -520,7 +520,7 @@ public:
         const bool config_for_sync_cache = _config_for_sync;
         _config_for_sync                 = true;
 
-        size_t band  = 0;
+        uint8_t band = 0;
         double start = _vco_map[band].start();
         double stop  = _vco_map[band].stop();
 
@@ -542,8 +542,8 @@ public:
         } else {
             // Find all the bands that lock at 3 GHz plus margin and use the
             // one in the middle of the range.
-            size_t first     = 0;
-            size_t last      = 0;
+            uint8_t first    = 0;
+            uint8_t last     = 0;
             bool found_first = false;
             band             = 0;
             while (1) {
@@ -560,7 +560,7 @@ public:
                         last        = band;
                     }
                 } else if (found_first) {
-                    band  = (first + last + 1) / 2;
+                    band  = uint8_t(first + last + 1) / 2;
                     start = _vco_map[band].start();
                     while (start > 3e9) {
                         start -= resolution;
@@ -578,7 +578,7 @@ public:
         }
 
         // For each band
-        size_t next_band = band;
+        uint8_t next_band = band;
         while (1) {
             while (_vco_map.count(++next_band) == 0)
                 ;
@@ -907,13 +907,13 @@ double max287x<max287x_regs_t>::set_frequency(double target_freq,
 
     _regs.lds = pfd_freq <= 32e6 ? max287x_regs_t::LDS_SLOW : max287x_regs_t::LDS_FAST;
 
-    _regs.frac_12_bit = FRAC;
-    _regs.int_16_bit  = N;
-    _regs.mod_12_bit  = MOD;
-    _regs.clock_divider_12_bit =
-        std::max(int(clock_div_range.start()), int(std::ceil(400e-6 * pfd_freq / MOD)));
+    _regs.frac_12_bit          = static_cast<uint16_t>(FRAC);
+    _regs.int_16_bit           = static_cast<uint16_t>(N);
+    _regs.mod_12_bit           = static_cast<uint16_t>(MOD);
+    _regs.clock_divider_12_bit = static_cast<uint16_t>(
+        std::max(int(clock_div_range.start()), int(std::ceil(400e-6 * pfd_freq / MOD))));
     UHD_ASSERT_THROW(_regs.clock_divider_12_bit <= clock_div_range.stop());
-    _regs.r_counter_10_bit      = R;
+    _regs.r_counter_10_bit      = static_cast<uint16_t>(R);
     _regs.reference_divide_by_2 = T ? max287x_regs_t::REFERENCE_DIVIDE_BY_2_ENABLED
                                     : max287x_regs_t::REFERENCE_DIVIDE_BY_2_DISABLED;
     _regs.reference_doubler     = D ? max287x_regs_t::REFERENCE_DOUBLER_ENABLED
@@ -1172,7 +1172,7 @@ void max287x<max287x_regs_t>::commit()
     // Get only regs with changes
     if (_write_all_regs) {
         for (int addr = 5; addr >= 0; addr--)
-            regs.push_back(_regs.get_reg(uint32_t(addr)));
+            regs.push_back(_regs.get_reg(static_cast<uint8_t>(addr)));
     } else {
         try {
             changed_regs = _regs.template get_changed_addrs<uint32_t>();
@@ -1183,12 +1183,12 @@ void max287x<max287x_regs_t>::commit()
 
             for (int addr = 5; addr >= 0; addr--) {
                 if (changed_regs.find(uint32_t(addr)) != changed_regs.end())
-                    regs.push_back(_regs.get_reg(uint32_t(addr)));
+                    regs.push_back(_regs.get_reg(static_cast<uint8_t>(addr)));
             }
         } catch (uhd::runtime_error&) {
             // No saved state - write all regs
             for (int addr = 5; addr >= 0; addr--)
-                regs.push_back(_regs.get_reg(uint32_t(addr)));
+                regs.push_back(_regs.get_reg(static_cast<uint8_t>(addr)));
         }
     }
 

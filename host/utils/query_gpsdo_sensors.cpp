@@ -243,7 +243,7 @@ int UHD_SAFE_MAIN(int argc, char* argv[])
         usrp->set_time_next_pps(uhd::time_spec_t(gps_time.to_int() + 1.0));
         // allow some time to make sure the PPS has come…
         std::this_thread::sleep_for(std::chrono::milliseconds(1100));
-        //…then ask
+        // …then ask
         gps_seconds = usrp->get_mboard_sensor("gps_time").to_int();
         pps_seconds = usrp->get_time_last_pps().to_ticks(1.0);
     }

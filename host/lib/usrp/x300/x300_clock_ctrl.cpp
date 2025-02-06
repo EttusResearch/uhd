@@ -562,7 +562,7 @@ private:
 
         _vco_freq                = best_vco_freq;
         _lmk04816_regs.PLL2_N_30 = best_N;
-        _lmk04816_regs.PLL2_R_28 = best_R;
+        _lmk04816_regs.PLL2_R_28 = static_cast<uint16_t>(best_R);
         _lmk04816_regs.PLL2_P_30 = lmk04816_regs_t::PLL2_P_30_DIV_2A;
 
         if (fp_compare_epsilon<double>(best_error) > 0.0) {

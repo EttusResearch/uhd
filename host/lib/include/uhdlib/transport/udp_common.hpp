@@ -111,7 +111,7 @@ UHD_INLINE size_t recv_udp_packet(
 #endif
 
     if (wait_for_recv_ready(sock_fd, timeout_ms)) {
-        len = uhd::narrow_cast<ssize_t>(::recv(sock_fd, (char*)mem, frame_size, 0));
+        len = uhd::narrow_cast<ssize_t>(::recv(sock_fd, (char*)mem, int(frame_size), 0));
         if (len == 0) {
             throw uhd::io_error("socket closed");
         }
@@ -132,7 +132,7 @@ UHD_INLINE void send_udp_packet(int sock_fd, void* mem, size_t len)
     // But it should be safe to always check for the error.
     while (true) {
         const ssize_t ret =
-            uhd::narrow_cast<ssize_t>(::send(sock_fd, (const char*)mem, len, 0));
+            uhd::narrow_cast<ssize_t>(::send(sock_fd, (const char*)mem, int(len), 0));
         if (ret == ssize_t(len))
             break;
         if (ret == -1 and errno == ENOBUFS) {
@@ -162,7 +162,7 @@ size_t resize_udp_socket_buffer(socket_sptr socket, size_t num_bytes)
     // limit buffer resize on macos or it will error
     num_bytes = std::min(num_bytes, MAX_BUFF_SIZE_ETH_MACOS);
 #endif
-    Opt option(num_bytes);
+    Opt option(uhd::narrow_cast<int>(num_bytes));
     socket->set_option(option);
     return get_udp_socket_buffer_size<Opt>(socket);
 }

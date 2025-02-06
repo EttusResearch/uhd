@@ -28,7 +28,7 @@ static bool checksum(const std::string& record)
 
     for (size_t i = 1; i < len; i += 2) {
         std::istringstream(record.substr(i, 2)) >> std::hex >> val;
-        sum += val;
+        sum = static_cast<unsigned char>(sum + val);
     }
 
     if (sum == 0)

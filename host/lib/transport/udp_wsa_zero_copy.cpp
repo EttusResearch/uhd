@@ -98,7 +98,7 @@ public:
 
     void release(void) override
     {
-        _wsa_buff.len = _frame_size;
+        _wsa_buff.len = uhd::narrow_cast<ULONG>(_frame_size);
         _flags        = 0;
         WSARecv(_sock_fd, &_wsa_buff, 1, &_wsa_buff.len, &_flags, &_overlapped, NULL);
     }
@@ -150,7 +150,7 @@ public:
 
     void release(void) override
     {
-        _wsa_buff.len = size();
+        _wsa_buff.len = uhd::narrow_cast<ULONG>(size());
         WSASend(_sock_fd, &_wsa_buff, 1, NULL, 0, &_overlapped, NULL);
     }
 
@@ -163,7 +163,7 @@ public:
         index++; // advances the caller's buffer
 
         WSAResetEvent(_overlapped.hEvent);
-        _wsa_buff.len = _frame_size;
+        _wsa_buff.len = uhd::narrow_cast<ULONG>(_frame_size);
         return make(this, _wsa_buff.buf, _wsa_buff.len);
     }
 
@@ -235,8 +235,8 @@ public:
         // ioctlsocket(_sock_fd, FIONBIO, &mode);
 
         // resize the socket buffers
-        const int recv_buff_size = xport_params.recv_buff_size;
-        const int send_buff_size = xport_params.send_buff_size;
+        const int recv_buff_size = uhd::narrow_cast<int>(xport_params.recv_buff_size);
+        const int send_buff_size = uhd::narrow_cast<int>(xport_params.send_buff_size);
         if (recv_buff_size > 0)
             setsockopt(_sock_fd,
                 SOL_SOCKET,
@@ -271,16 +271,18 @@ public:
 
         // allocate re-usable managed receive buffers
         for (size_t i = 0; i < get_num_recv_frames(); i++) {
-            _mrb_pool.push_back(
-                std::shared_ptr<udp_zero_copy_asio_mrb>(new udp_zero_copy_asio_mrb(
-                    _recv_buffer_pool->at(i), _sock_fd, get_recv_frame_size())));
+            _mrb_pool.push_back(std::shared_ptr<udp_zero_copy_asio_mrb>(
+                new udp_zero_copy_asio_mrb(_recv_buffer_pool->at(i),
+                    static_cast<int>(_sock_fd),
+                    get_recv_frame_size())));
         }
 
         // allocate re-usable managed send buffers
         for (size_t i = 0; i < get_num_send_frames(); i++) {
-            _msb_pool.push_back(
-                std::shared_ptr<udp_zero_copy_asio_msb>(new udp_zero_copy_asio_msb(
-                    _send_buffer_pool->at(i), _sock_fd, get_send_frame_size())));
+            _msb_pool.push_back(std::shared_ptr<udp_zero_copy_asio_msb>(
+                new udp_zero_copy_asio_msb(_send_buffer_pool->at(i),
+                    static_cast<int>(_sock_fd),
+                    get_send_frame_size())));
         }
     }
 
@@ -420,18 +422,18 @@ udp_zero_copy::sptr udp_zero_copy::make(const std::string& addr,
     // Initialize xport_params
     zero_copy_xport_params xport_params = default_buff_args;
 
-    xport_params.recv_frame_size =
-        size_t(hints.cast<double>("recv_frame_size", default_buff_args.recv_frame_size));
-    xport_params.num_recv_frames =
-        size_t(hints.cast<double>("num_recv_frames", default_buff_args.num_recv_frames));
-    xport_params.send_frame_size =
-        size_t(hints.cast<double>("send_frame_size", default_buff_args.send_frame_size));
-    xport_params.num_send_frames =
-        size_t(hints.cast<double>("num_send_frames", default_buff_args.num_send_frames));
-    xport_params.recv_buff_size =
-        size_t(hints.cast<double>("recv_buff_size", default_buff_args.recv_buff_size));
-    xport_params.send_buff_size =
-        size_t(hints.cast<double>("send_buff_size", default_buff_args.send_buff_size));
+    xport_params.recv_frame_size = static_cast<size_t>(hints.cast<double>(
+        "recv_frame_size", static_cast<double>(default_buff_args.recv_frame_size)));
+    xport_params.num_recv_frames = static_cast<size_t>(hints.cast<double>(
+        "num_recv_frames", static_cast<double>(default_buff_args.num_recv_frames)));
+    xport_params.send_frame_size = static_cast<size_t>(hints.cast<double>(
+        "send_frame_size", static_cast<double>(default_buff_args.send_frame_size)));
+    xport_params.num_send_frames = static_cast<size_t>(hints.cast<double>(
+        "num_send_frames", static_cast<double>(default_buff_args.num_send_frames)));
+    xport_params.recv_buff_size  = static_cast<size_t>(hints.cast<double>(
+        "recv_buff_size", static_cast<double>(default_buff_args.recv_buff_size)));
+    xport_params.send_buff_size  = static_cast<size_t>(hints.cast<double>(
+        "send_buff_size", static_cast<double>(default_buff_args.send_buff_size)));
 
     if (xport_params.num_recv_frames == 0) {
         UHD_LOG_TRACE("UDP",

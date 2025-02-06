@@ -198,14 +198,16 @@ public:
             {spi_config_t::EDGE_FALL, USRP2_CLK_EDGE_FALL}};
 
         // setup the out data
-        usrp2_ctrl_data_t out_data       = usrp2_ctrl_data_t();
-        out_data.id                      = htonl(USRP2_CTRL_ID_TRANSACT_ME_SOME_SPI_BRO);
-        out_data.data.spi_args.dev       = htonl(which_slave);
-        out_data.data.spi_args.miso_edge = spi_edge_to_otw[config.miso_edge];
-        out_data.data.spi_args.mosi_edge = spi_edge_to_otw[config.mosi_edge];
-        out_data.data.spi_args.readback  = (readback) ? 1 : 0;
-        out_data.data.spi_args.num_bits  = num_bits;
-        out_data.data.spi_args.data      = htonl(data);
+        usrp2_ctrl_data_t out_data = usrp2_ctrl_data_t();
+        out_data.id                = htonl(USRP2_CTRL_ID_TRANSACT_ME_SOME_SPI_BRO);
+        out_data.data.spi_args.dev = htonl(which_slave);
+        out_data.data.spi_args.miso_edge =
+            static_cast<uint8_t>(spi_edge_to_otw[config.miso_edge]);
+        out_data.data.spi_args.mosi_edge =
+            static_cast<uint8_t>(spi_edge_to_otw[config.mosi_edge]);
+        out_data.data.spi_args.readback = (readback) ? 1 : 0;
+        out_data.data.spi_args.num_bits = static_cast<uint8_t>(num_bits);
+        out_data.data.spi_args.data     = htonl(data);
 
         // send and recv
         usrp2_ctrl_data_t in_data =
@@ -224,7 +226,7 @@ public:
         usrp2_ctrl_data_t out_data   = usrp2_ctrl_data_t();
         out_data.id                  = htonl(USRP2_CTRL_ID_WRITE_THESE_I2C_VALUES_BRO);
         out_data.data.i2c_args.addr  = uint8_t(addr);
-        out_data.data.i2c_args.bytes = buf.size();
+        out_data.data.i2c_args.bytes = static_cast<uint8_t>(buf.size());
 
         // limitation of i2c transaction size
         UHD_ASSERT_THROW(buf.size() <= sizeof(out_data.data.i2c_args.data));
@@ -244,7 +246,7 @@ public:
         usrp2_ctrl_data_t out_data   = usrp2_ctrl_data_t();
         out_data.id                  = htonl(USRP2_CTRL_ID_DO_AN_I2C_READ_FOR_ME_BRO);
         out_data.data.i2c_args.addr  = uint8_t(addr);
-        out_data.data.i2c_args.bytes = num_bytes;
+        out_data.data.i2c_args.bytes = static_cast<uint8_t>(num_bytes);
 
         // limitation of i2c transaction size
         UHD_ASSERT_THROW(num_bytes <= sizeof(out_data.data.i2c_args.data));

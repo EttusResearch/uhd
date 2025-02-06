@@ -115,8 +115,9 @@ void benchmark_rx_rate(uhd::usrp::multi_usrp::sptr usrp,
     cmd.stream_now = rx_stream_now;
     rx_stream->issue_stream_cmd(cmd);
 
-    const float burst_pkt_time = std::max<float>(0.100f, (2 * spb / rate));
-    float recv_timeout         = burst_pkt_time + (adjusted_rx_delay);
+    const float burst_pkt_time =
+        std::max<float>(0.100f, (2 * spb / static_cast<float>(rate)));
+    float recv_timeout = burst_pkt_time + static_cast<float>(adjusted_rx_delay);
 
     bool stop_called = false;
     while (true) {
@@ -143,8 +144,9 @@ void benchmark_rx_rate(uhd::usrp::multi_usrp::sptr usrp,
         switch (md.error_code) {
             case uhd::rx_metadata_t::ERROR_CODE_NONE:
                 if (had_an_overflow) {
-                    had_an_overflow          = false;
-                    const long dropped_samps = (md.time_spec - last_time).to_ticks(rate);
+                    had_an_overflow = false;
+                    const long long dropped_samps =
+                        (md.time_spec - last_time).to_ticks(rate);
                     if (dropped_samps < 0) {
                         std::cerr << "[" << NOW()
                                   << "] Timestamp after overrun recovery "
@@ -153,7 +155,7 @@ void benchmark_rx_rate(uhd::usrp::multi_usrp::sptr usrp,
                                      "(Delta: "
                                   << dropped_samps << " ticks)\n";
                     }
-                    num_dropped_samps += std::max<long>(1, dropped_samps);
+                    num_dropped_samps += std::max<long long>(1LL, dropped_samps);
                 }
                 if ((burst_timer_elapsed or stop_called) and md.end_of_burst) {
                     return;
@@ -286,10 +288,11 @@ void benchmark_tx_rate(uhd::usrp::multi_usrp::sptr usrp,
 void benchmark_tx_rate_async_helper(uhd::tx_streamer::sptr tx_stream,
     const start_time_type& start_time,
     std::atomic<bool>& burst_timer_elapsed,
-    int64_t tx_eob_ack_timeout)
+    double tx_eob_ack_timeout)
 {
     // setup variables and allocate buffer
-    std::chrono::steady_clock::time_point eob_deadline;
+    std::chrono::time_point<std::chrono::steady_clock, std::chrono::duration<double>>
+        eob_deadline;
     uhd::async_metadata_t async_md;
     bool exit_flag = false;
 
@@ -298,7 +301,7 @@ void benchmark_tx_rate_async_helper(uhd::tx_streamer::sptr tx_stream,
             exit_flag = true;
             if (tx_eob_ack_timeout > 0) {
                 eob_deadline = std::chrono::steady_clock::now()
-                               + std::chrono::seconds(tx_eob_ack_timeout);
+                               + std::chrono::duration<double>(tx_eob_ack_timeout);
                 std::cout << "[" << NOW() << "] Waiting " << tx_eob_ack_timeout
                           << " seconds for Tx EOB ACK..." << std::endl;
             }
@@ -608,7 +611,7 @@ int UHD_SAFE_MAIN(int argc, char* argv[])
     }
 
     std::cout << boost::format("Using Device: %s") % usrp->get_pp_string() << std::endl;
-    int num_mboards = usrp->get_num_mboards();
+    const size_t num_mboards = usrp->get_num_mboards();
 
     std::vector<std::thread> threads;
 
@@ -629,7 +632,7 @@ int UHD_SAFE_MAIN(int argc, char* argv[])
             std::cout << "Now confirming lock on clock signals..." << std::endl;
             bool is_locked = false;
             auto end_time  = std::chrono::steady_clock::now() + CLOCK_TIMEOUT;
-            for (int i = 0; i < num_mboards; i++) {
+            for (size_t i = 0; i < num_mboards; i++) {
                 if (ref == "mimo" and i == 0)
                     continue;
                 while ((is_locked = usrp->get_mboard_sensor("ref_locked", i).to_bool())

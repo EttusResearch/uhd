@@ -12,6 +12,7 @@
 #include <uhdlib/usrp/dboard/fbx/fbx_expert.hpp>
 #include <uhdlib/utils/interpolation.hpp>
 #include <uhdlib/utils/log.hpp>
+#include <uhdlib/utils/narrow.hpp>
 #include <algorithm>
 #include <array>
 
@@ -38,7 +39,7 @@ bool _is_band_inverted(
         true, false, false, false, false, false, false, false};
 
     // Find out in which Nyquist zone we are (counting from 0):
-    const size_t nyquist_zone = freq / (rfdc_rate / 2);
+    const size_t nyquist_zone = uhd::narrow_cast<uint32_t>(freq / (rfdc_rate / 2));
 
     const bool rx_invert = invert_zones[nyquist_zone];
     const bool tx_invert = !invert_zones[nyquist_zone];
@@ -79,19 +80,20 @@ void fbx_scheduling_expert::resolve()
 
 void fbx_tx_programming_expert::resolve()
 {
-    for (const size_t idx : ATR_ADDRS) {
-        _fbx_ctrl->set_tx_antenna_switches(_chan, idx, _antenna);
+    for (const auto idx : ATR_ADDRS) {
+        _fbx_ctrl->set_tx_antenna_switches(_chan, static_cast<uint8_t>(idx), _antenna);
     }
     // We do not update LEDs on switching TX antenna value by definition
 }
 
 void fbx_rx_programming_expert::resolve()
 {
-    for (const size_t idx : ATR_ADDRS) {
+    for (const auto idx : ATR_ADDRS) {
         // If using the TX/RX terminal, only configure the ATR RX state since the state of
         // the switch at other times is controlled by TX
         if (_antenna != ANTENNA_TXRX || idx == ATR_ADDR_RX) {
-            _fbx_ctrl->set_rx_antenna_switches(_chan, idx, _antenna);
+            _fbx_ctrl->set_rx_antenna_switches(
+                _chan, static_cast<uint8_t>(idx), _antenna);
         }
     }
     _update_leds();
@@ -113,7 +115,8 @@ void fbx_rx_programming_expert::_update_leds()
 void fbx_band_inversion_expert::resolve()
 {
     const bool band_inverted = _is_band_inverted(_trx, _frequency, _rfdc_rate);
-    _rpcc->enable_iq_swap(band_inverted, _get_trx_string(_trx), _chan);
+    _rpcc->enable_iq_swap(
+        band_inverted, _get_trx_string(_trx), uhd::narrow_cast<uint32_t>(_chan));
 }
 
 void fbx_rfdc_freq_expert::resolve()
@@ -127,9 +130,9 @@ void fbx_rfdc_freq_expert::resolve()
 
     _rfdc_freq_coerced =
         _rpcc->get_dboard(_db_idx).rfdc_set_nco_freq(_get_trx_string(_trx),
-            _chan,
+            uhd::narrow_cast<uint32_t>(_chan),
             desired_rfdc_freq,
-            static_cast<size_t>(FBX_CH_MODE));
+            static_cast<uint32_t>(FBX_CH_MODE));
     _if_frequency_coerced = _rfdc_freq_coerced;
     _coerced_frequency    = _if_frequency_coerced;
 
@@ -138,8 +141,8 @@ void fbx_rfdc_freq_expert::resolve()
     if (!(_rfdc_freq_desired.is_dirty() && _frequency_desired.is_dirty())) {
         UHD_LOG_IF_GUIDED(
             auto nyquist_boundary = _rfdc_rate / 2;
-            uint32_t nyquist_zone =
-                std::floor(_if_frequency_coerced / nyquist_boundary) + 1;
+            uint32_t nyquist_zone = uhd::narrow_cast<uint32_t>(
+                std::floor(_if_frequency_coerced / nyquist_boundary) + 1);
             // Provide more information about implications of chosen frequency.
             UHD_LOG_GUIDE(_get_trx_string(_trx)
                           << " frequency " << (_if_frequency_coerced / 1e6)

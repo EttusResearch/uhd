@@ -58,8 +58,8 @@ const double MPMD_BUFFER_DEPTH = 20.0e-3; // s
 const double MPMD_MTU_DISCOVERY_TIMEOUT = 0.02;
 
 // TODO: move these to appropriate header file for all other devices
-const size_t MAX_RATE_1GIGE  = 1e9 / 8; // byte/s
-const size_t MAX_RATE_10GIGE = 10e9 / 8; // byte/s
+const size_t MAX_RATE_1GIGE  = size_t(1e9) / 8; // byte/s
+const size_t MAX_RATE_10GIGE = size_t(10e9) / 8; // byte/s
 
 
 mpmd_link_if_ctrl_udp::udp_link_info_map get_udp_info_from_xport_info(
@@ -270,7 +270,7 @@ size_t discover_mtu(const std::string& address,
         }
     };
     UHD_LOG_TRACE(LOG_ID, "Determining UDP MTU... ");
-    size_t seq_no = 0;
+    uint32_t seq_no = 0;
     while (min_frame_size < max_frame_size) {
         // Only test multiples of 4 bytes!
         const size_t test_frame_size = (max_frame_size / 2 + min_frame_size / 2 + 3)
@@ -282,9 +282,9 @@ size_t discover_mtu(const std::string& address,
         const size_t remaining_size = test_frame_size - echo_prefix_offset;
         std::snprintf(&send_buf[echo_prefix_offset],
             remaining_size,
-            ";%04lu,%04lu",
+            ";%04u,%04u",
             seq_no++,
-            test_frame_size);
+            uhd::narrow_cast<uint32_t>(test_frame_size));
         UHD_LOG_TRACE(LOG_ID, "Testing frame size " << test_frame_size);
         udp->send(boost::asio::buffer(&send_buf[0], test_frame_size));
 
@@ -404,7 +404,7 @@ uhd::transport::both_links_t mpmd_link_if_ctrl_udp::get_link(const size_t link_i
     const std::string ip_addr  = _available_addrs.at(link_idx);
     const std::string udp_port = _udp_info.at(ip_addr).udp_port;
 
-    const size_t link_rate = get_link_rate(link_idx);
+    const size_t link_rate = static_cast<size_t>(get_link_rate(link_idx));
     const bool enable_fc   = not link_args.has_key("enable_fc")
                            || uhd::cast::from_str<bool>(link_args.get("enable_fc"));
     const bool lossy_xport = enable_fc;
@@ -421,8 +421,10 @@ uhd::transport::both_links_t mpmd_link_if_ctrl_udp::get_link(const size_t link_i
         (link_rate == MAX_RATE_10GIGE)  ? MPMD_10GE_DATA_FRAME_MAX_SIZE
         : (link_rate == MAX_RATE_1GIGE) ? MPMD_1GE_DATA_FRAME_MAX_SIZE
                                         : get_mtu(uhd::RX_DIRECTION);
-    default_link_params.send_buff_size = get_link_rate(link_idx) * MPMD_BUFFER_DEPTH;
-    default_link_params.recv_buff_size = get_link_rate(link_idx) * MPMD_BUFFER_DEPTH;
+    default_link_params.send_buff_size =
+        static_cast<size_t>(get_link_rate(link_idx) * MPMD_BUFFER_DEPTH);
+    default_link_params.recv_buff_size =
+        static_cast<size_t>(get_link_rate(link_idx) * MPMD_BUFFER_DEPTH);
 
 #ifdef HAVE_DPDK
     if (use_dpdk) {
@@ -481,7 +483,7 @@ size_t mpmd_link_if_ctrl_udp::get_num_links() const
 double mpmd_link_if_ctrl_udp::get_link_rate(const size_t link_idx) const
 {
     UHD_ASSERT_THROW(link_idx < get_num_links());
-    return _udp_info.at(_available_addrs.at(link_idx)).link_rate;
+    return static_cast<double>(_udp_info.at(_available_addrs.at(link_idx)).link_rate);
 }
 
 const uhd::rfnoc::chdr::chdr_packet_factory&

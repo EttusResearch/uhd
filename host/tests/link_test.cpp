@@ -25,7 +25,7 @@ BOOST_AUTO_TEST_CASE(test_send_get_release)
     BOOST_CHECK_EQUAL(xport->get_send_frame_size(), params.frame_size);
 
     // Call get and release a few times and check packet contents
-    for (size_t i = 0; i < 5; i++) {
+    for (uint8_t i = 0; i < 5; i++) {
         auto buff = xport->get_send_buff(timeout_ms);
         BOOST_CHECK(buff);
 

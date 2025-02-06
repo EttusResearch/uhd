@@ -9,6 +9,7 @@
 #include <uhd/rfnoc/registry.hpp>
 #include <uhd/utils/compat_check.hpp>
 #include <uhdlib/rfnoc/prop_accessor.hpp>
+#include <uhdlib/utils/narrow.hpp>
 #include <boost/format.hpp>
 #include <numeric>
 
@@ -284,7 +285,8 @@ private:
      */
     uint32_t _get_default_scaling(const uint32_t denominator)
     {
-        uint32_t denom_log2 = std::ceil(std::log2(denominator));
+        const uint32_t denom_log2 = uhd::narrow_cast<uint32_t>(
+            std::ceil(std::log2(static_cast<double>(denominator))));
         uint32_t stage;
         uint32_t fft_scale = 0;
         for (int32_t i = ((denom_log2 + 1) / 2) - 1; i >= 0; i--) {

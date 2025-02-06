@@ -14,7 +14,7 @@ static const std::string B300_DEFAULT_TIME_SOURCE      = "internal";
 static constexpr double B300_DEFAULT_MASTER_CLOCK_RATE = 122.88e6;
 static constexpr double B300_DEFAULT_SYSTEM_REF_RATE   = 10e6;
 static constexpr double B300_BUS_CLOCK_RATE            = 125e6;
-static constexpr uint32_t B300_TB_I2C_DATA_RATE        = 100e3;
+static constexpr uint32_t B300_TB_I2C_DATA_RATE        = 100000;
 static constexpr size_t B300_BAR0_MAP_SIZE             = 0x100000; // 1 MB
 
 // Generic B310 PID

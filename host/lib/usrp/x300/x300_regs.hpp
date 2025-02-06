@@ -21,7 +21,7 @@ static const int BL_DATA    = 1;
 #define BOOT_LDR_BASE         0xfa00
 #define I2C0_BASE             0xfe00
 #define I2C1_BASE             0xff00
-#define SR_ADDR(base, offset) ((base) + (offset)*4)
+#define SR_ADDR(base, offset) static_cast<uint32_t>((base) + (offset)*4)
 
 // I2C1 device addresses
 #define MBOARD_EEPROM_ADDR 0x50
@@ -161,9 +161,9 @@ static const uint32_t DMA_SAMPLE_COUNT_REG = 0x8;
 static const uint32_t DMA_PKT_COUNT_REG    = 0xC;
 
 #define PCIE_TX_DMA_REG(REG, CHAN) \
-    (PCIE_TX_DMA_REG_BASE + ((CHAN)*DMA_REG_GRP_SIZE) + (REG))
+    static_cast<uint32_t>(PCIE_TX_DMA_REG_BASE + ((CHAN)*DMA_REG_GRP_SIZE) + (REG))
 #define PCIE_RX_DMA_REG(REG, CHAN) \
-    (PCIE_RX_DMA_REG_BASE + ((CHAN)*DMA_REG_GRP_SIZE) + (REG))
+    static_cast<uint32_t>(PCIE_RX_DMA_REG_BASE + ((CHAN)*DMA_REG_GRP_SIZE) + (REG))
 
 static const uint32_t DMA_CTRL_DISABLED   = 0x00000000;
 static const uint32_t DMA_CTRL_ENABLED    = 0x00000002;

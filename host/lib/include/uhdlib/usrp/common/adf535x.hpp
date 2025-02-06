@@ -165,7 +165,8 @@ public:
 
         //-----------------------------------------------------------
         // Set reference settings
-        int ref_div_factor = static_cast<int>(std::floor(_ref_freq / _pfd_freq));
+        uint16_t ref_div_factor =
+            static_cast<uint16_t>(std::floor(_ref_freq / _pfd_freq));
 
         // Reference doubler for 50% duty cycle
         const bool doubler_en = (_ref_freq <= ADF535X_DOUBLER_MAX_REF_FREQ);
@@ -185,12 +186,13 @@ public:
                     : adf535x_regs_t::REFERENCE_DIVIDE_BY_2_DISABLED;
         _regs.reference_doubler = doubler_en ? adf535x_regs_t::REFERENCE_DOUBLER_ENABLED
                                              : adf535x_regs_t::REFERENCE_DOUBLER_DISABLED;
-        _regs.r_counter_10_bit  = ref_div_factor;
+        _regs.r_counter_10_bit  = static_cast<uint16_t>(ref_div_factor);
         UHD_ASSERT_THROW((_regs.r_counter_10_bit & ((uint16_t)~0x3FF)) == 0);
 
         //-----------------------------------------------------------
         // Set timeouts (code from ADI driver)
-        _regs.timeout = std::max(1, std::min(int(ceil(_pfd_freq / (20e3 * 30))), 1023));
+        _regs.timeout = static_cast<uint16_t>(
+            std::max(1, std::min(int(ceil(_pfd_freq / (20e3 * 30))), 1023)));
 
         UHD_ASSERT_THROW((_regs.timeout & ((uint16_t)~0x3FF)) == 0);
         _regs.synth_lock_timeout =
@@ -205,10 +207,10 @@ public:
 
         //-----------------------------------------------------------
         // Set ADC delay (code from ADI driver)
-        _regs.adc_enable     = adf535x_regs_t::ADC_ENABLE_ENABLED;
-        _regs.adc_conversion = adf535x_regs_t::ADC_CONVERSION_ENABLED;
-        _regs.adc_clock_divider =
-            std::max(1, std::min(int(ceil(((_pfd_freq / 100e3) - 2) / 4)), 255));
+        _regs.adc_enable        = adf535x_regs_t::ADC_ENABLE_ENABLED;
+        _regs.adc_conversion    = adf535x_regs_t::ADC_CONVERSION_ENABLED;
+        _regs.adc_clock_divider = uhd::narrow<uint8_t>(
+            std::max(1, std::min(int(ceil(((_pfd_freq / 100e3) - 2) / 4)), 255)));
 
         _wait_time_us = static_cast<uint32_t>(
             ceil(16e6 / (_pfd_freq / ((4 * _regs.adc_clock_divider) + 2))));
@@ -424,8 +426,8 @@ inline double adf535x_impl<adf5355_regs_t>::_set_frequency(
         std::min(ceil(residue * mod2), static_cast<double>(ADF5355_MAX_FRAC2)));
     const auto gcd = std::gcd(static_cast<int>(frac2), static_cast<int>(mod2));
     // FRAC2 and MOD2 are 14-bit numbers
-    const uint16_t FRAC2 = (frac2 == 0) ? 0 : frac2 / gcd;
-    const uint16_t MOD2  = (frac2 == 0) ? 2 : mod2 / gcd;
+    const uint16_t FRAC2 = static_cast<uint16_t>((frac2 == 0) ? 0 : frac2 / gcd);
+    const uint16_t MOD2  = static_cast<uint16_t>((frac2 == 0) ? 2 : mod2 / gcd);
 
     const double coerced_vco_freq =
         _pfd_freq * (_fb_after_divider ? rf_divider : 1)

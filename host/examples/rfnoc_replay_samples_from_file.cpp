@@ -397,7 +397,7 @@ int UHD_SAFE_MAIN(int argc, char* argv[])
     // 64-bit words). Note that it is allowed to playback a different size or
     // location from what was recorded.
     uint32_t replay_buff_addr = 0;
-    uint32_t replay_buff_size = samples_to_replay * sample_size;
+    uint32_t replay_buff_size = static_cast<uint32_t>(samples_to_replay * sample_size);
     replay_ctrl->record(replay_buff_addr, replay_buff_size, replay_chan);
 
     // Display replay configuration
@@ -414,7 +414,7 @@ int UHD_SAFE_MAIN(int argc, char* argv[])
 
     // Restart record buffer repeatedly until no new data appears on the Replay
     // block's input. This will flush any data that was buffered on the input.
-    uint32_t fullness;
+    uint64_t fullness;
     cout << "Emptying record buffer..." << endl;
     do {
         replay_ctrl->record_restart(replay_chan);

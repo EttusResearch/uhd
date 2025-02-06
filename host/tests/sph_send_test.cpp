@@ -57,7 +57,8 @@ BOOST_AUTO_TEST_CASE(test_sph_send_one_channel_one_packet_mode)
         metadata.end_of_burst   = (i == NUM_PKTS_TO_TEST - 1);
         const size_t num_sent   = handler.send(&buff.front(), 10 + i % 10, metadata, 1.0);
         BOOST_CHECK_EQUAL(num_sent, 10 + i % 10);
-        metadata.time_spec += uhd::time_spec_t(0, num_sent, SAMP_RATE);
+        metadata.time_spec +=
+            uhd::time_spec_t(0, static_cast<long long>(num_sent), SAMP_RATE);
     }
 
     // check the sent packets

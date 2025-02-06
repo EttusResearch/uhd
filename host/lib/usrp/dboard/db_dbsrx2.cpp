@@ -83,7 +83,8 @@ private:
 
             // get the register data
             for (int i = 0; i < num_bytes; i++) {
-                regs_vector[1 + i] = _max2112_write_regs.get_reg(start_addr + i);
+                regs_vector[1 + i] =
+                    _max2112_write_regs.get_reg(static_cast<uint8_t>(start_addr + i));
                 UHD_LOGGER_TRACE("DBSRX")
                     << boost::format("DBSRX2: send reg 0x%02x, value 0x%04x, start_addr "
                                      "= 0x%04x, num_bytes %d")
@@ -262,9 +263,9 @@ double dbsrx2::set_lo_freq(double target_freq)
     _lo_freq = (N * ref_freq) / (R * ext_div);
 
     // load new counters into registers
-    _max2112_write_regs.set_n_divider(intdiv);
+    _max2112_write_regs.set_n_divider(static_cast<uint16_t>(intdiv));
     _max2112_write_regs.set_f_divider(fracdiv);
-    _max2112_write_regs.r_divider = R;
+    _max2112_write_regs.r_divider = static_cast<uint8_t>(R);
     _max2112_write_regs.d24       = scaler == 4 ? max2112_write_regs_t::D24_DIV4
                                                 : max2112_write_regs_t::D24_DIV2;
 
@@ -345,7 +346,7 @@ double dbsrx2::set_gain(double gain, const std::string& name)
 {
     assert_has(dbsrx2_gain_ranges.keys(), name, "dbsrx2 gain name");
     if (name == "BBG") {
-        _max2112_write_regs.bbg = gain_to_bbg_vga_reg(gain);
+        _max2112_write_regs.bbg = static_cast<uint8_t>(gain_to_bbg_vga_reg(gain));
         send_reg(0x9, 0x9);
     } else if (name == "GC1") {
         // write the new voltage to the aux dac
@@ -369,7 +370,7 @@ double dbsrx2::set_bandwidth(double bandwidth)
     // convert complex bandpass to lowpass bandwidth
     bandwidth = bandwidth / 2.0;
 
-    _max2112_write_regs.lp = int((bandwidth / 1e6 - 4) / 0.29 + 12);
+    _max2112_write_regs.lp = static_cast<uint8_t>(int((bandwidth / 1e6 - 4) / 0.29 + 12));
     _bandwidth             = double(4 + (_max2112_write_regs.lp - 12) * 0.29) * 1e6;
 
     UHD_LOGGER_TRACE("DBSRX") << boost::format("DBSRX2 Bandwidth:\n")

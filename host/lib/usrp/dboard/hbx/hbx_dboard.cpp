@@ -12,6 +12,7 @@
 #include <uhd/utils/scope_exit.hpp>
 #include <uhdlib/usrp/common/apply_corrections.hpp>
 #include <uhdlib/usrp/dboard/hbx/hbx_dboard.hpp>
+#include <uhdlib/utils/narrow.hpp>
 #include <chrono>
 #include <cstdlib>
 #include <sstream>
@@ -25,7 +26,7 @@ namespace uhd { namespace usrp { namespace hbx {
  * Structors
  *****************************************************************************/
 hbx_dboard_impl::hbx_dboard_impl(register_iface& reg_iface,
-    const size_t reg_base_address,
+    const uint32_t reg_base_address,
     time_accessor_fn_type&& time_accessor,
     const size_t db_idx,
     const std::string& radio_slot,
@@ -566,7 +567,7 @@ std::vector<std::string> hbx_dboard_impl::get_rx_gain_names(const size_t) const
  *****************************************************************************/
 eeprom_map_t hbx_dboard_impl::get_db_eeprom()
 {
-    return _mb_rpcc->get_db_eeprom(_db_idx);
+    return _mb_rpcc->get_db_eeprom(uhd::narrow_cast<uint32_t>(_db_idx));
 }
 
 size_t hbx_dboard_impl::get_chan_from_dboard_fe(
@@ -620,7 +621,10 @@ bool hbx_dboard_impl::select_adc_self_cal_gain(size_t chan, size_t mode)
         std::this_thread::sleep_for(settle_time);
         try {
             const bool threshold_status =
-                _mb_rpcc->get_dboard(_db_idx).get_threshold_status(chan, mode, 0);
+                _mb_rpcc->get_dboard(_db_idx).get_threshold_status(
+                    uhd::narrow_cast<uint32_t>(chan),
+                    uhd::narrow_cast<uint32_t>(mode),
+                    0);
             if (threshold_status) {
                 found_gain = true;
                 break;

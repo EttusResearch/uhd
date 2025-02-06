@@ -66,12 +66,12 @@ public:
 
     uint16_t get_delay(const size_t chan) const override
     {
-        return _prop_delay.at(chan).get();
+        return static_cast<uint16_t>(_prop_delay.at(chan).get());
     }
 
     uint16_t get_max_delay(const size_t chan) const override
     {
-        return _prop_max_delay.at(chan).get();
+        return static_cast<uint16_t>(_prop_max_delay.at(chan).get());
     }
 
     /**************************************************************************

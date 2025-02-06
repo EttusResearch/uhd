@@ -10,9 +10,9 @@
 
 #include <stdint.h>
 
-#define TOREG(x) ((x)*4)
+#define TOREG(x) static_cast<uint32_t>((x)*4)
 
-#define localparam static const int
+#define localparam static constexpr uint32_t
 
 localparam SR_MISC      = 0; // 5
 localparam SR_USER_REGS = 5; // 2

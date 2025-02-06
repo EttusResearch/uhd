@@ -131,7 +131,7 @@ BOOST_AUTO_TEST_CASE(float_lessthan_operators)
     BOOST_CHECK(not(alpha < charlie));
     BOOST_CHECK(not(alpha < float(alpha._value - 1.2f)));
 
-    BOOST_CHECK(fp_compare_epsilon<float>(-0.1) < 0.0f);
+    BOOST_CHECK(fp_compare_epsilon<float>(-0.1f) < 0.0f);
 }
 
 BOOST_AUTO_TEST_CASE(double_lessthan_operators)

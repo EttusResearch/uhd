@@ -37,11 +37,12 @@ public:
         _fifo_cores.reserve(get_num_input_ports());
         for (size_t i = 0; i < get_num_input_ports(); i++) {
             _fifo_cores.push_back(dma_fifo_core_3000::make(
-                [this, i](const uint32_t addr, const uint32_t data) {
-                    regs().poke32(addr + i * REG_OFFSET, data);
+                [this, chan_offset = static_cast<uint32_t>(i) * REG_OFFSET](
+                    const uint32_t addr, const uint32_t data) {
+                    regs().poke32(addr + chan_offset, data);
                 },
-                [this, i](
-                    const uint32_t addr) { return regs().peek32(addr + i * REG_OFFSET); },
+                [this, chan_offset = static_cast<uint32_t>(i) * REG_OFFSET](
+                    const uint32_t addr) { return regs().peek32(addr + chan_offset); },
                 i));
             RFNOC_LOG_DEBUG("Initialized FIFO core " << i << ".");
             if (_fifo_cores.back()->has_bist()) {

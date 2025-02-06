@@ -18,7 +18,7 @@ file(GLOB Adrv903xPublicSourceFiles ${CMAKE_CURRENT_SOURCE_DIR}/devices/adrv903x
 file(GLOB Adrv903xPrivateSourceFiles ${CMAKE_CURRENT_SOURCE_DIR}/devices/adrv903x/private/src/*.c)
 file(GLOB Adrv903xPrivateBfSourceFiles ${CMAKE_CURRENT_SOURCE_DIR}/devices/adrv903x/private/bf/*.c)
 
-LIBUHD_APPEND_SOURCES(
+set(Adrv903xSourceFiles
     ${Adrv903xPublicSourceFiles}
     ${Adrv903xPrivateSourceFiles}
     ${Adrv903xPrivateBfSourceFiles}
@@ -28,4 +28,15 @@ LIBUHD_APPEND_SOURCES(
     ${CMAKE_CURRENT_SOURCE_DIR}/platforms/adi_library.c
     ${CMAKE_CURRENT_SOURCE_DIR}/platforms/adi_platform.c
     ${CMAKE_CURRENT_SOURCE_DIR}/platforms/common/tls.c
+)
+
+if(MSVC)
+    set_source_files_properties(
+        ${Adrv903xSourceFiles}
+        PROPERTIES COMPILE_FLAGS "/wd4244 /wd4267"
+    )
+endif()
+
+LIBUHD_APPEND_SOURCES(
+    ${Adrv903xSourceFiles}
 )

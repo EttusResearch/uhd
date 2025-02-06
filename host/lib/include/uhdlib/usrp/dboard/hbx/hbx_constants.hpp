@@ -215,45 +215,45 @@ static const std::vector<hbx_lo_gain_map_item_t> rx_lo_gain_map = {
 // LO power level of about 0 dBm at the LO port.
 static const std::vector<std::pair<uhd::range_t, uint8_t>> tx_lo_import_gain_map = {
     // Freq range (Hz)           LO_gain
-    {uhd::range_t(0, 500e6),        0},
-    {uhd::range_t(500e6, 1e9),     14},
-    {uhd::range_t(1e9,   3e9),     13},
-    {uhd::range_t(3e9,   3.5e9),   19},
-    {uhd::range_t(3.5e9, 4.1e9),   20},
-    {uhd::range_t(4.1e9, 4.5e9),   21},
-    {uhd::range_t(4.5e9, 5.1e9),   22},
-    {uhd::range_t(5.1e9, 5.5e9),   24},
-    {uhd::range_t(5.5e9, 6e9),     25},
-    {uhd::range_t(6e9,   20e9),    31},
+    {uhd::range_t(0, 500e6),      uint8_t{0}},
+    {uhd::range_t(500e6, 1e9),    uint8_t{14}},
+    {uhd::range_t(1e9,   3e9),    uint8_t{13}},
+    {uhd::range_t(3e9,   3.5e9),  uint8_t{19}},
+    {uhd::range_t(3.5e9, 4.1e9),  uint8_t{20}},
+    {uhd::range_t(4.1e9, 4.5e9),  uint8_t{21}},
+    {uhd::range_t(4.5e9, 5.1e9),  uint8_t{22}},
+    {uhd::range_t(5.1e9, 5.5e9),  uint8_t{24}},
+    {uhd::range_t(5.5e9, 6e9),    uint8_t{25}},
+    {uhd::range_t(6e9,   20e9),   uint8_t{31}},
 };
 
 static const std::vector<std::pair<uhd::range_t, uint8_t>> rx_lo_import_gain_map = {
     // Freq range (Hz)           LO_gain
-    {uhd::range_t(0, 500e6),        0},
-    {uhd::range_t(500e6, 1e9),     20},
-    {uhd::range_t(1e9,   1.5e9),   19},
-    {uhd::range_t(1.5e9, 3e9),     26},
-    {uhd::range_t(3e9,   3.5e9),   27},
-    {uhd::range_t(3.5e9, 4.2e9),   28},
-    {uhd::range_t(4.2e9, 5e9),     29},
-    {uhd::range_t(5e9,  20e9),     31},
+    {uhd::range_t(0, 500e6),      uint8_t{0}},
+    {uhd::range_t(500e6, 1e9),    uint8_t{20}},
+    {uhd::range_t(1e9,   1.5e9),  uint8_t{19}},
+    {uhd::range_t(1.5e9, 3e9),    uint8_t{26}},
+    {uhd::range_t(3e9,   3.5e9),  uint8_t{27}},
+    {uhd::range_t(3.5e9, 4.2e9),  uint8_t{28}},
+    {uhd::range_t(4.2e9, 5e9),    uint8_t{29}},
+    {uhd::range_t(5e9,  20e9),    uint8_t{31}},
 };
 
 // This map ensures we always export the LOs at about 0 dBm at the output port.
 static const std::vector<std::pair<uhd::range_t, uint8_t>> lo_export_power_map = {
     // Freq range (Hz)           LO Power
-    {uhd::range_t(0, 500e6),         0},
-    {uhd::range_t(500e6, 800e6), 	22},
-    {uhd::range_t(800e6, 1e9),  	21},
-    {uhd::range_t(1e9, 1.2e9),  	20},
-    {uhd::range_t(1.2e9, 1.4e9),  	19},
-    {uhd::range_t(1.4e9, 1.6e9),  	19},
-    {uhd::range_t(1.6e9, 3e9),  	32},
-    {uhd::range_t(3e9, 3.7e9),  	33},
-    {uhd::range_t(3.7e9, 4e9),  	35},
-    {uhd::range_t(4e9, 4.6e9),  	36},
-    {uhd::range_t(4.6e9, 5e9),  	38},
-    {uhd::range_t(5e9, 6e9),  	    39},
+    {uhd::range_t(0, 500e6),     uint8_t{0}},
+    {uhd::range_t(500e6, 800e6), uint8_t{22}},
+    {uhd::range_t(800e6, 1e9),   uint8_t{21}},
+    {uhd::range_t(1e9, 1.2e9),   uint8_t{20}},
+    {uhd::range_t(1.2e9, 1.4e9), uint8_t{19}},
+    {uhd::range_t(1.4e9, 1.6e9), uint8_t{19}},
+    {uhd::range_t(1.6e9, 3e9),   uint8_t{32}},
+    {uhd::range_t(3e9, 3.7e9),   uint8_t{33}},
+    {uhd::range_t(3.7e9, 4e9),   uint8_t{35}},
+    {uhd::range_t(4e9, 4.6e9),   uint8_t{36}},
+    {uhd::range_t(4.6e9, 5e9),   uint8_t{38}},
+    {uhd::range_t(5e9, 6e9),     uint8_t{39}},
 
 };
 

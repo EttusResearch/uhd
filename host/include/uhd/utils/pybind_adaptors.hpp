@@ -33,7 +33,7 @@ std::vector<uint64_t> pybytes_to_u64_vector(const py::bytes& data)
     return std::vector<uint64_t>(data_str.cbegin(), data_str.cend());
 }
 
-py::bytes u64_vector_to_pybytes(const std::vector<uint64_t>& data)
+/* py::bytes u64_vector_to_pybytes(const std::vector<uint64_t>& data)
 {
     return py::bytes(std::string(data.cbegin(), data.cend()));
-}
+} */

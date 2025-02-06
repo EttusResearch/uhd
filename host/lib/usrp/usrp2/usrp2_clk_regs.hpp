@@ -9,6 +9,7 @@
 #define INCLUDED_USRP2_CLK_REGS_HPP
 
 #include "usrp2_iface.hpp"
+#include <cstdint>
 
 class usrp2_clk_regs_t
 {
@@ -55,17 +56,17 @@ public:
         rx_db = 7;
     }
 
-    static int output(int clknum)
+    static uint8_t output(int clknum)
     {
-        return 0x3C + clknum;
+        return static_cast<uint8_t>(0x3C + clknum);
     }
-    static int div_lo(int clknum)
+    static uint8_t div_lo(int clknum)
     {
-        return 0x48 + 2 * clknum;
+        return static_cast<uint8_t>(0x48 + 2 * clknum);
     }
-    static int div_hi(int clknum)
+    static uint8_t div_hi(int clknum)
     {
-        return 0x49 + 2 * clknum;
+        return static_cast<uint8_t>(0x49 + 2 * clknum);
     }
 
     const static int acounter        = 0x04;

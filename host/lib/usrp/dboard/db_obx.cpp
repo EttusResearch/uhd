@@ -27,8 +27,8 @@ obx_xcvr::obx_xcvr(ctor_args_t args) : xcvr_dboard_base(args), _db_iface(get_ifa
     _gpio = std::make_shared<obx_gpio_ctrl>(_db_iface);
     _cpld = std::make_shared<obx_cpld_ctrl>(_db_iface, _gpio);
 
-    const size_t db_temp_addr = _db_iface->get_special_props().mangle_i2c_addrs ? 0x49
-                                                                                : 0x48;
+    const uint16_t db_temp_addr = _db_iface->get_special_props().mangle_i2c_addrs ? 0x49
+                                                                                  : 0x48;
 
     _temp_sensor = tmp468_iface::make(_db_iface, db_temp_addr);
     _initialize_los();
@@ -44,7 +44,7 @@ obx_xcvr::~obx_xcvr() {}
 void obx_xcvr::_initialize_ref_clocks()
 {
     // Enable the reference clocks that we need
-    uint32_t pfd_freq_max   = 50e6;
+    uint32_t pfd_freq_max   = 50000000; // 50 MHz max PFD frequency for the LOs
     _rx_target_pfd_freq     = pfd_freq_max;
     _tx_target_pfd_freq     = pfd_freq_max;
     bool can_set_clock_rate = true;

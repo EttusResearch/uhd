@@ -171,7 +171,7 @@ void usrp1_dboard_iface::set_clock_rate(unit_t unit, double rate)
     assert_has(this->get_clock_rates(unit), rate, "dboard clock rate");
 
     if (unit == UNIT_RX && _rx_dboard_id == dbsrx_classic_id) {
-        _dbsrx_classic_div = size_t(_master_clock_rate / rate);
+        _dbsrx_classic_div = static_cast<unsigned>(_master_clock_rate / rate);
         switch (_dboard_slot) {
             case usrp1_impl::DBOARD_SLOT_A:
                 _iface->poke32(FR_RX_A_REFCLK, (_dbsrx_classic_div & 0x7f) | 0x80);

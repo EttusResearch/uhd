@@ -25,7 +25,7 @@ namespace uhd { namespace usrp { namespace zbx {
  * Structors
  *****************************************************************************/
 zbx_dboard_impl::zbx_dboard_impl(register_iface& reg_iface,
-    const size_t reg_base_address,
+    const uint32_t reg_base_address,
     time_accessor_fn_type&& time_accessor,
     const size_t db_idx,
     const std::string& radio_slot,
@@ -645,7 +645,7 @@ bool zbx_dboard_impl::get_tx_lo_export_enabled(const std::string&, const size_t)
  *****************************************************************************/
 eeprom_map_t zbx_dboard_impl::get_db_eeprom()
 {
-    return _mb_rpcc->get_db_eeprom(_db_idx);
+    return _mb_rpcc->get_db_eeprom(uhd::narrow_cast<uint32_t>(_db_idx));
 }
 
 size_t zbx_dboard_impl::get_chan_from_dboard_fe(
@@ -705,7 +705,10 @@ bool zbx_dboard_impl::select_adc_self_cal_gain(size_t chan, size_t mode)
 
         try {
             const bool threshold_status =
-                _mb_rpcc->get_dboard(_db_idx).get_threshold_status(chan, mode, 0);
+                _mb_rpcc->get_dboard(_db_idx).get_threshold_status(
+                    uhd::narrow_cast<uint32_t>(chan),
+                    uhd::narrow_cast<uint32_t>(mode),
+                    0);
             if (threshold_status) {
                 found_gain = true;
                 break;

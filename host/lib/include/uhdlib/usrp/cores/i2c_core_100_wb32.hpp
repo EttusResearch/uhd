@@ -29,7 +29,7 @@ public:
      *        offset passed into the write_eeprom function, false if it uses one byte
      */
     static sptr make(uhd::wb_iface::sptr iface,
-        const size_t base,
+        const uint32_t base,
         const bool multi_byte_eeprom_offset = false);
 
     /*!

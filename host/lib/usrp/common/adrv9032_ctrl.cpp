@@ -271,7 +271,7 @@ public:
     {
         adi_adrv903x_ErrAction_e ret_code = ADI_ADRV903X_ERR_ACT_NONE;
         CHECK_ADRV903x_FUNC(adi_adrv903x_DeframerLinkStateSet(
-            &_adrv903x_device, deframer_sel, enable ? 1 : 0));
+            &_adrv903x_device, static_cast<uint8_t>(deframer_sel), enable ? 1 : 0));
         return ret_code;
     }
 
@@ -279,8 +279,8 @@ public:
         const adi_adrv903x_FramerSel_e framer_sel, uint8_t& mode) override
     {
         adi_adrv903x_ErrAction_e ret_code = ADI_ADRV903X_ERR_ACT_NONE;
-        CHECK_ADRV903x_FUNC(
-            adi_adrv903x_FramerSyncbModeGet(&_adrv903x_device, framer_sel, &mode));
+        CHECK_ADRV903x_FUNC(adi_adrv903x_FramerSyncbModeGet(
+            &_adrv903x_device, static_cast<uint8_t>(framer_sel), &mode));
         return ret_code;
     }
 
@@ -288,8 +288,8 @@ public:
         const adi_adrv903x_FramerSel_e framer_sel, uint8_t& status) override
     {
         adi_adrv903x_ErrAction_e ret_code = ADI_ADRV903X_ERR_ACT_NONE;
-        CHECK_ADRV903x_FUNC(
-            adi_adrv903x_FramerSyncbStatusGet(&_adrv903x_device, framer_sel, &status));
+        CHECK_ADRV903x_FUNC(adi_adrv903x_FramerSyncbStatusGet(
+            &_adrv903x_device, static_cast<uint8_t>(framer_sel), &status));
         return ret_code;
     }
 
@@ -297,8 +297,8 @@ public:
         const adi_adrv903x_FramerSel_e framer_sel, uint8_t mode) override
     {
         adi_adrv903x_ErrAction_e ret_code = ADI_ADRV903X_ERR_ACT_NONE;
-        CHECK_ADRV903x_FUNC(
-            adi_adrv903x_FramerSyncbModeSet(&_adrv903x_device, framer_sel, mode));
+        CHECK_ADRV903x_FUNC(adi_adrv903x_FramerSyncbModeSet(
+            &_adrv903x_device, static_cast<uint8_t>(framer_sel), mode));
         return ret_code;
     }
 
@@ -306,8 +306,8 @@ public:
         const adi_adrv903x_FramerSel_e framer_sel, uint8_t status) override
     {
         adi_adrv903x_ErrAction_e ret_code = ADI_ADRV903X_ERR_ACT_NONE;
-        CHECK_ADRV903x_FUNC(
-            adi_adrv903x_FramerSyncbStatusSet(&_adrv903x_device, framer_sel, status));
+        CHECK_ADRV903x_FUNC(adi_adrv903x_FramerSyncbStatusSet(
+            &_adrv903x_device, static_cast<uint8_t>(framer_sel), status));
         return ret_code;
     }
 
@@ -316,7 +316,7 @@ public:
     {
         adi_adrv903x_ErrAction_e ret_code = ADI_ADRV903X_ERR_ACT_NONE;
         CHECK_ADRV903x_FUNC(adi_adrv903x_FramerLinkStateSet(
-            &_adrv903x_device, framer_sel, enable ? 1 : 0));
+            &_adrv903x_device, static_cast<uint8_t>(framer_sel), enable ? 1 : 0));
         return ret_code;
     }
 
@@ -325,7 +325,7 @@ public:
     {
         adi_adrv903x_ErrAction_e ret_code = ADI_ADRV903X_ERR_ACT_NONE;
         CHECK_ADRV903x_FUNC(adi_adrv903x_DeframerSysrefCtrlSet(
-            &_adrv903x_device, deframer_sel, enable ? 1 : 0));
+            &_adrv903x_device, static_cast<uint8_t>(deframer_sel), enable ? 1 : 0));
         return ret_code;
     }
 
@@ -334,7 +334,7 @@ public:
     {
         adi_adrv903x_ErrAction_e ret_code = ADI_ADRV903X_ERR_ACT_NONE;
         CHECK_ADRV903x_FUNC(adi_adrv903x_FramerSysrefCtrlSet(
-            &_adrv903x_device, framer_sel, enable ? 1 : 0));
+            &_adrv903x_device, static_cast<uint8_t>(framer_sel), enable ? 1 : 0));
         return ret_code;
     }
 
@@ -384,7 +384,7 @@ public:
                     .deframerSetting[int(deframer_sel)]
                     .deserialLaneEnabled) {
                 CHECK_ADRV903x_FUNC(adi_adrv903x_DfrmErrCounterReset(
-                    &_adrv903x_device, deframer_sel, i, 0x7));
+                    &_adrv903x_device, deframer_sel, static_cast<uint8_t>(i), 0x7));
             }
         }
 
@@ -492,7 +492,7 @@ public:
         loConfigReadback.loName = (adi_adrv903x_LoName)loToQuery;
         CHECK_ADRV903x_FUNC(
             adi_adrv903x_LoFrequencyGet(&_adrv903x_device, &loConfigReadback));
-        freq = loConfigReadback.loFrequency_Hz;
+        freq = static_cast<double>(loConfigReadback.loFrequency_Hz);
         return ret_code;
     }
 
@@ -521,8 +521,8 @@ public:
     {
         adi_adrv903x_ErrAction_e ret_code = ADI_ADRV903X_ERR_ACT_NONE;
         adi_adrv903x_TxNcoMixConfigReadbackResp_t txNcoMixConfigReadback = {};
-        txNcoMixConfigReadback.chanSelect = chan == 0 ? ADI_ADRV903X_TX4
-                                                      : ADI_ADRV903X_TX0; // NCO Channel
+        txNcoMixConfigReadback.chanSelect = static_cast<uint8_t>(
+            chan == 0 ? ADI_ADRV903X_TX4 : ADI_ADRV903X_TX0); // NCO Channel
         CHECK_ADRV903x_FUNC(
             adi_adrv903x_TxNcoShifterGet(&_adrv903x_device, &txNcoMixConfigReadback));
         freq = txNcoMixConfigReadback.frequencyKhz * 1e3; // Convert to Hz
@@ -555,8 +555,8 @@ public:
     {
         adi_adrv903x_ErrAction_e ret_code = ADI_ADRV903X_ERR_ACT_NONE;
         adi_adrv903x_RxNcoConfigReadbackResp_t rxNcoConfigReadback = {};
-        rxNcoConfigReadback.chanSelect = chan == 0 ? ADI_ADRV903X_RX4
-                                                   : ADI_ADRV903X_RX0; // NCO Channel
+        rxNcoConfigReadback.chanSelect                             = static_cast<uint8_t>(
+            chan == 0 ? ADI_ADRV903X_RX4 : ADI_ADRV903X_RX0); // NCO Channel
         CHECK_ADRV903x_FUNC(
             adi_adrv903x_RxNcoShifterGet(&_adrv903x_device, &rxNcoConfigReadback));
         freq = rxNcoConfigReadback.frequencyKhz * 1e3; // Convert to Hz
@@ -599,11 +599,11 @@ public:
         loConfigReadback.loName = ADI_ADRV903X_LO0;
         CHECK_ADRV903x_FUNC(
             adi_adrv903x_LoFrequencyGet(&_adrv903x_device, &loConfigReadback));
-        double lo0_freq         = loConfigReadback.loFrequency_Hz;
+        double lo0_freq         = static_cast<double>(loConfigReadback.loFrequency_Hz);
         loConfigReadback.loName = ADI_ADRV903X_LO1;
         CHECK_ADRV903x_FUNC(
             adi_adrv903x_LoFrequencyGet(&_adrv903x_device, &loConfigReadback));
-        double lo1_freq = loConfigReadback.loFrequency_Hz;
+        double lo1_freq = static_cast<double>(loConfigReadback.loFrequency_Hz);
 
         // The function to configure the PLL source for the channel requires passing in
         // the source for all channels. It takes in an int rather than an

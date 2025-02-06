@@ -218,7 +218,7 @@ public:
      */
     struct regmap
     {
-        enum {
+        enum : uint32_t {
             REG_COMPAT_NUM = 0x00, // Compatibility number register offset
             REG_TIME_LO    = 0x04, // Time lower bits
             REG_TIME_HI    = 0x08, // Time upper bits

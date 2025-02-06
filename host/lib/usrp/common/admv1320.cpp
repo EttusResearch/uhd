@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 
-#include <uhd/types/ranges.hpp>
+#include <uhd/utils/algorithm.hpp>
 #include <uhd/utils/log.hpp>
 #include <uhdlib/usrp/common/admv1320.hpp>
 
@@ -44,9 +44,9 @@ public:
     void commit() override
     {
         UHD_LOG_TRACE(_log_id, "Storing register cache to ADMV1320...");
-        const auto changed_addrs = _regs.get_changed_addrs<size_t>();
+        const auto changed_addrs = _regs.get_changed_addrs<uint16_t>();
         for (const auto addr : changed_addrs) {
-            _poke16(addr, _regs.get_reg(addr));
+            _poke16(addr, static_cast<uint16_t>(_regs.get_reg(addr)));
         }
         _regs.save_state();
         UHD_LOG_TRACE(_log_id,
@@ -66,11 +66,9 @@ public:
     uint8_t set_dsa(const dsa_t dsa, uint8_t value) override
     {
         // DSAs are in a range between 0 and 15:
-        const uint8_t min  = 0;
-        const uint8_t max  = 15;
-        const uint8_t step = 1;
-        auto range         = uhd::gain_range_t(min, max, step);
-        value              = range.clip(value);
+        constexpr uint8_t min = 0;
+        constexpr uint8_t max = 15;
+        value                 = uhd::clip<uint8_t>(value, min, max);
         switch (dsa) {
             case dsa_t::DSA1:
                 _regs.DSA1_BYPASS_VALUE = value;

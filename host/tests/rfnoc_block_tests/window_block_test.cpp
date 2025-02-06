@@ -175,7 +175,7 @@ BOOST_FIXTURE_TEST_CASE(window_test_set_get_coefficients, window_block_fixture)
         // Generate some dummy data that is half the maximum length allowed by
         // the channel
         const size_t num_coeffs_chan = test_window->get_max_num_coefficients(chan) / 2;
-        std::vector<int16_t> coeffs(num_coeffs_chan, chan);
+        std::vector<int16_t> coeffs(num_coeffs_chan, static_cast<int16_t>(chan));
         test_window->set_coefficients(coeffs, chan);
 
         // Check that all coefficients were written

@@ -243,7 +243,7 @@ private: // Methods
     void _setup_tx_fir(size_t num_taps, int32_t interpolation);
     void _setup_rx_fir(size_t num_taps, int32_t decimation);
     void _program_fir_filter(
-        direction_t direction, chain_t chain, int num_taps, uint16_t* coeffs);
+        direction_t direction, chain_t chain, const size_t num_taps, uint16_t* coeffs);
     void _setup_tx_fir(size_t num_taps);
     void _setup_rx_fir(size_t num_taps);
     void _calibrate_lock_bbpll();
@@ -274,7 +274,7 @@ private: // Methods
         direction_t direction, chain_t chain, const std::vector<int16_t>& taps);
     std::vector<int16_t> _get_fir_taps(direction_t direction, chain_t chain);
     size_t _get_num_fir_taps(direction_t direction);
-    size_t _get_fir_dec_int(direction_t direction);
+    uint32_t _get_fir_dec_int(direction_t direction);
     filter_info_base::sptr _get_filter_lp_tia_sec(direction_t direction);
     filter_info_base::sptr _get_filter_lp_bb(direction_t direction);
     filter_info_base::sptr _get_filter_dec_int_3(direction_t direction);

@@ -337,7 +337,7 @@ public:
                         ad9510_regs_t::RAMP_CURRENT_OUT5_200UA;
                     _ad9510_regs.ramp_capacitor_out5 =
                         ad9510_regs_t::RAMP_CAPACITOR_OUT5_4CAPS;
-                    _ad9510_regs.delay_fine_adjust_out5 = delay_val;
+                    _ad9510_regs.delay_fine_adjust_out5 = static_cast<uint8_t>(delay_val);
                     this->write_reg(0x34);
                     this->write_reg(0x35);
                     this->write_reg(0x36);
@@ -348,7 +348,7 @@ public:
                         ad9510_regs_t::RAMP_CURRENT_OUT6_200UA;
                     _ad9510_regs.ramp_capacitor_out6 =
                         ad9510_regs_t::RAMP_CAPACITOR_OUT6_4CAPS;
-                    _ad9510_regs.delay_fine_adjust_out6 = delay_val;
+                    _ad9510_regs.delay_fine_adjust_out6 = static_cast<uint8_t>(delay_val);
                     this->write_reg(0x38);
                     this->write_reg(0x39);
                     this->write_reg(0x3A);

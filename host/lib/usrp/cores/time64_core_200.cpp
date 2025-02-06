@@ -37,7 +37,7 @@ class time64_core_200_impl : public time64_core_200
 {
 public:
     time64_core_200_impl(wb_iface::sptr iface,
-        const size_t base,
+        const uint32_t base,
         const readback_bases_type& readback_bases,
         const size_t mimo_delay_cycles)
         : _iface(iface)
@@ -136,7 +136,7 @@ public:
 
 private:
     wb_iface::sptr _iface;
-    const size_t _base;
+    const uint32_t _base;
     const readback_bases_type _readback_bases;
     double _tick_rate;
     const size_t _mimo_delay_cycles;
@@ -144,7 +144,7 @@ private:
 };
 
 time64_core_200::sptr time64_core_200::make(wb_iface::sptr iface,
-    const size_t base,
+    const uint32_t base,
     const readback_bases_type& readback_bases,
     const size_t mimo_delay_cycles)
 {

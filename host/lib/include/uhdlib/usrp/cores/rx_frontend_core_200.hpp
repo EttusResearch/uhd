@@ -26,7 +26,7 @@ public:
 
     virtual ~rx_frontend_core_200(void) = 0;
 
-    static sptr make(uhd::wb_iface::sptr iface, const size_t base);
+    static sptr make(uhd::wb_iface::sptr iface, const uint32_t base);
 
     virtual void set_mux(const bool swap) = 0;
 

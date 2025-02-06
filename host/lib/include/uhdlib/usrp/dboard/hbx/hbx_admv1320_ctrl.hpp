@@ -17,7 +17,7 @@ class hbx_admv1320_ctrl final : public hbx_cpld_ctrl::spi_transactor
 public:
     using init_callback_t = std::function<void(const bool)>;
 
-    hbx_admv1320_ctrl(size_t start_address,
+    hbx_admv1320_ctrl(uint32_t start_address,
         hbx_cpld_ctrl::poke_fn_type&& poke_fn,
         hbx_cpld_ctrl::peek_fn_type&& peek_fn,
         hbx_cpld_ctrl::mixer_callback_t&& init_cb,
@@ -83,7 +83,7 @@ private:
     const std::string _log_id;
 
     // Compound DSA value
-    uint16_t _comp_dsa;
+    uint8_t _comp_dsa;
 };
 
 }}} // namespace uhd::usrp::hbx

@@ -739,10 +739,11 @@ private:
 
         // Iterate through and register each of the blocks in this mboard
         for (size_t portno = 0; portno < num_blocks; ++portno) {
-            const auto noc_id       = mb_cz->get_noc_id(portno + first_block_port);
-            const auto device_type  = mb_cz->get_device_type();
-            auto block_factory_info = factory::get_block_factory(noc_id, device_type);
-            auto block_info         = mb_cz->get_block_info(portno + first_block_port);
+            const uint16_t abs_portno = static_cast<uint16_t>(portno + first_block_port);
+            const auto noc_id         = mb_cz->get_noc_id(abs_portno);
+            const auto device_type    = mb_cz->get_device_type();
+            auto block_factory_info   = factory::get_block_factory(noc_id, device_type);
+            auto block_info           = mb_cz->get_block_info(abs_portno);
             block_id_t block_id(mb_idx,
                 block_factory_info.block_name,
                 block_count_map[block_factory_info.block_name]++);
@@ -766,8 +767,10 @@ private:
             if (block_factory_info.timebase_clk == CLOCK_KEY_GRAPH) {
                 tb_clk_iface->set_running(true);
             }
-            auto block_reg_iface = _gsm->get_block_register_iface(
-                ctrl_sep_addr, portno, *ctrlport_clk_iface.get(), *tb_clk_iface.get());
+            auto block_reg_iface = _gsm->get_block_register_iface(ctrl_sep_addr,
+                static_cast<uint16_t>(portno),
+                *ctrlport_clk_iface.get(),
+                *tb_clk_iface.get());
             block_reg_iface->set_log_id(block_id.to_string());
             auto make_args_uptr =
                 noc_block_base::make_args_ptr(new noc_block_base::make_args_int_t());
@@ -775,8 +778,8 @@ private:
             make_args_uptr->block_id         = block_id;
             make_args_uptr->num_input_ports  = block_info.num_inputs;
             make_args_uptr->num_output_ports = block_info.num_outputs;
-            make_args_uptr->mtu =
-                (1 << block_info.data_mtu) * chdr_w_to_bits(mb.get_chdr_w()) / 8;
+            make_args_uptr->mtu              = static_cast<size_t>(
+                (size_t(1) << block_info.data_mtu) * chdr_w_to_bits(mb.get_chdr_w()) / 8);
             make_args_uptr->chdr_w             = mb.get_chdr_w();
             make_args_uptr->reg_iface          = block_reg_iface;
             make_args_uptr->tb_clk_iface       = tb_clk_iface;
@@ -813,7 +816,8 @@ private:
                 // Register ID in _port_block_map
                 block_id_t id(mb_idx, NODE_ID_SEP, sep_idx);
                 _port_block_map.insert({{mb_idx, sep_idx + 1}, id});
-                _sep_map.insert({id.to_string(), sep_addr_t(remote_device_id, sep_idx)});
+                _sep_map.insert({id.to_string(),
+                    sep_addr_t(remote_device_id, static_cast<sep_inst_t>(sep_idx))});
             }
         }
     }
@@ -1005,7 +1009,7 @@ private:
 
         // Reset
         for (size_t portno = 0; portno < num_blocks; ++portno) {
-            auto block_portno = portno + first_block_port;
+            uint16_t block_portno = static_cast<uint16_t>(portno + first_block_port);
             mb_cz->reset_chdr(block_portno);
             mb_cz->reset_ctrl(block_portno);
         }

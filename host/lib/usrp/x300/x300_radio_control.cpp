@@ -28,6 +28,7 @@
 #include <uhdlib/usrp/cores/rx_frontend_core_3000.hpp>
 #include <uhdlib/usrp/cores/spi_core_3000.hpp>
 #include <uhdlib/usrp/cores/tx_frontend_core_200.hpp>
+#include <uhdlib/utils/narrow.hpp>
 #include <boost/algorithm/string.hpp>
 #include <algorithm>
 #include <chrono>
@@ -202,7 +203,8 @@ public:
         // RX periphs
         for (size_t i = 0; i < std::max<size_t>(get_num_output_ports(), 1); i++) {
             _rx_fe_map[i].core = rx_frontend_core_3000::make(_wb_iface,
-                x300_regs::SR_RX_FE_BASE + i * x300_regs::SR_FE_CHAN_OFFSET,
+                uhd::narrow_cast<uint32_t>(
+                    x300_regs::SR_RX_FE_BASE + i * x300_regs::SR_FE_CHAN_OFFSET),
                 x300_regs::PERIPH_REG_OFFSET);
             _rx_fe_map[i].core->set_adc_rate(
                 _x300_mb_control->get_clock_ctrl()->get_master_clock_rate());
@@ -216,7 +218,8 @@ public:
         // TX Periphs
         for (size_t i = 0; i < std::max<size_t>(get_num_input_ports(), 1); i++) {
             _tx_fe_map[i].core = tx_frontend_core_200::make(_wb_iface,
-                x300_regs::SR_TX_FE_BASE + i * x300_regs::SR_FE_CHAN_OFFSET,
+                uhd::narrow_cast<uint32_t>(
+                    x300_regs::SR_TX_FE_BASE + i * x300_regs::SR_FE_CHAN_OFFSET),
                 x300_regs::PERIPH_REG_OFFSET);
             _tx_fe_map[i].core->set_dc_offset(
                 tx_frontend_core_200::DEFAULT_DC_OFFSET_VALUE);
@@ -1161,9 +1164,9 @@ public:
 
     uint32_t get_adc_checker_error_code(const bool I) override
     {
-        return _regs->misc_ins_reg.get(
+        return uhd::narrow_cast<uint32_t>(_regs->misc_ins_reg.get(
             I ? radio_regmap_t::misc_ins_reg_t::ADC_CHECKER1_I_ERROR
-              : radio_regmap_t::misc_ins_reg_t::ADC_CHECKER1_Q_ERROR);
+              : radio_regmap_t::misc_ins_reg_t::ADC_CHECKER1_Q_ERROR));
     }
 
     // Documented in x300_radio_mbc_iface.hpp
@@ -1330,7 +1333,7 @@ private:
                 _regs->misc_outs_reg.write(
                     radio_regmap_t::misc_outs_reg_t::ADC_DATA_DLY_STB, 0);
 
-                uint32_t err_code = 0;
+                uint64_t err_code = 0;
 
                 // -- Test I Channel --
                 // Put ADC in ramp test mode. Tie the other channel to all ones.
@@ -1511,7 +1514,7 @@ private:
         for (size_t i = 0; i < EEPROM_ADDRS.size(); i++) {
             const size_t addr = EEPROM_ADDRS[i] + DB_OFFSET;
             // Load EEPROM
-            _db_eeproms[addr].load(*zpu_i2c, BASE_ADDR | addr);
+            _db_eeproms[addr].load(*zpu_i2c, uhd::narrow_cast<uint8_t>(BASE_ADDR | addr));
             // Use the RFNoC implementation for Basic/LF dboards
             uint16_t dboard_pid = _db_eeproms[addr].id.to_uint16();
             switch (dboard_pid) {
@@ -1542,7 +1545,8 @@ private:
                 .set(_db_eeproms[addr])
                 .add_coerced_subscriber([this, zpu_i2c, BASE_ADDR, addr](
                                             const uhd::usrp::dboard_eeprom_t& db_eeprom) {
-                    _set_db_eeprom(zpu_i2c, BASE_ADDR | addr, db_eeprom);
+                    _set_db_eeprom(
+                        zpu_i2c, uhd::narrow_cast<uint8_t>(BASE_ADDR | addr), db_eeprom);
                 });
 #pragma GCC diagnostic pop
         }
@@ -1797,7 +1801,7 @@ private:
     } /* _init_dboards */
 
     void _set_db_eeprom(i2c_iface::sptr i2c,
-        const size_t addr,
+        const uint8_t addr,
         const uhd::usrp::dboard_eeprom_t& db_eeprom)
     {
         db_eeprom.store(*i2c, addr);
@@ -2008,7 +2012,7 @@ private:
             misc_ins_reg_t() : uhd::soft_reg64_ro_t(x300_regs::RB_MISC_IO) {}
         } misc_ins_reg;
 
-        radio_regmap_t(int radio_num)
+        radio_regmap_t(size_t radio_num)
             : soft_regmap_t("radio" + std::to_string(radio_num) + "_regmap")
         {
             add_to_map(misc_outs_reg, "misc_outs_reg", PRIVATE);

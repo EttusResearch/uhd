@@ -115,7 +115,7 @@ BOOST_AUTO_TEST_CASE(topo_graph_add_node)
                        }).size(),
         0);
 
-    g.access_node(sep0).epid = 23;
+    g.access_node(sep0).epid = sep_id_t{23};
 
     BOOST_CHECK_EQUAL(g.get_nodes([&](const topo_node_t& node) {
                            return node.epid == sep_id_t(23);

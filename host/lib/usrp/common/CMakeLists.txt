@@ -172,6 +172,15 @@ if(ENABLE_MPMD)
             PROPERTIES COMPILE_FLAGS "-Wno-error=array-bounds"
         )
     endif()
+
+    if(MSVC)
+        set_source_files_properties(
+            ${CMAKE_CURRENT_BINARY_DIR}/mpm_client.cpp
+            ${CMAKE_CURRENT_BINARY_DIR}/mpm_server.pb.cc
+            ${CMAKE_CURRENT_BINARY_DIR}/mpm_server.grpc.pb.cc
+            PROPERTIES COMPILE_FLAGS "/wd4267"
+        )
+    endif()
 endif(ENABLE_MPMD)
 
 if(ENABLE_B300)

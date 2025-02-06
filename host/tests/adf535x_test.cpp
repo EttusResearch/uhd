@@ -34,7 +34,7 @@ public:
     }
 
     adf535x_regs_t regs;
-    std::map<uint8_t, uint16_t> mem;
+    std::map<uint8_t, uint32_t> mem;
 };
 
 

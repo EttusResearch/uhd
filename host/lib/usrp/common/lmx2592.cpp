@@ -123,10 +123,10 @@ public:
                 0 | ((addr & SPI_ADDR_MASK) << SPI_ADDR_SHIFT) | data;
             write_fn(spi_transaction);
         })
-        , _read_fn([read_fn](const uint8_t addr) {
+        , _read_fn([read_fn](const uint8_t addr) -> uint16_t {
             const uint32_t spi_transaction = SPI_READ_FLAG
                                              | ((addr & SPI_ADDR_MASK) << SPI_ADDR_SHIFT);
-            return read_fn(spi_transaction);
+            return static_cast<uint16_t>(read_fn(spi_transaction));
         })
         , _regs()
         , _rewrite_regs(true)
@@ -338,9 +338,9 @@ public:
         }
 
         if (output == RF_OUTPUT_A) {
-            _regs.outa_power = power;
+            _regs.outa_power = static_cast<uint8_t>(power);
         } else {
-            _regs.outb_power = power;
+            _regs.outb_power = static_cast<uint8_t>(power);
         }
 
         commit();
@@ -403,9 +403,9 @@ public:
             << "Storing register cache " << (_rewrite_regs ? "completely" : "selectively")
             << " to LMX via SPI...";
         const auto changed_addrs = _rewrite_regs ? _regs.get_all_addrs()
-                                                 : _regs.get_changed_addrs<size_t>();
+                                                 : _regs.get_changed_addrs<uint8_t>();
 
-        for (const auto addr : changed_addrs) {
+        for (const uint8_t addr : changed_addrs) {
             _write_fn(addr, _regs.get_reg(addr));
             UHD_LOGGER_TRACE("LMX2592")
                 << "Register " << std::setw(2) << static_cast<unsigned int>(addr)

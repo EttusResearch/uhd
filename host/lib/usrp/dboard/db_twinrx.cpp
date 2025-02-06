@@ -19,7 +19,7 @@
 #include <uhd/utils/log.hpp>
 #include <uhd/utils/static.hpp>
 #include <memory>
-//#include <fstream>    //Needed for _expert->to_dot() below
+// #include <fstream>    //Needed for _expert->to_dot() below
 
 using namespace uhd;
 using namespace uhd::usrp;

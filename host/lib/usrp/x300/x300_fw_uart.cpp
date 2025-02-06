@@ -133,7 +133,7 @@ struct x300_uart_iface : uart_iface
             // Get available characters
             for (int ch = this->getchar(); ch != -1; ch = this->getchar()) {
                 // store character to buffer
-                _rxbuff.append(1, ch);
+                _rxbuff.append(1, static_cast<char>(ch));
 
                 // newline found - return string
                 if (ch == '\n') {

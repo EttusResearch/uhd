@@ -41,7 +41,7 @@ private:
 // Factory functions
 tx_complex_gain_iface::sptr make_tx_complex_gain_iface(
     uhd::rfnoc::multichan_register_iface& regs,
-    const size_t base,
+    const uint32_t base,
     const double tick_rate,
     const size_t nipc)
 {
@@ -60,7 +60,7 @@ tx_complex_gain_iface::sptr make_tx_complex_gain_iface(
 
 rx_complex_gain_iface::sptr make_rx_complex_gain_iface(
     uhd::rfnoc::multichan_register_iface& regs,
-    const size_t base,
+    const uint32_t base,
     const double tick_rate,
     const size_t nipc)
 {

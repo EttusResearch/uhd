@@ -16,6 +16,7 @@
 #include <uhd/utils/paths.hpp>
 #include <uhd/utils/static.hpp>
 #include <uhdlib/utils/ihex.hpp>
+#include <uhdlib/utils/narrow.hpp>
 #include <stdint.h>
 #include <boost/format.hpp>
 #include <algorithm>
@@ -112,9 +113,11 @@ static void octoclock_validate_firmware_image(octoclock_session_t& session)
                 % session.image.size() % OCTOCLOCK_FIRMWARE_MAX_SIZE_BYTES));
     }
 
-    session.num_blocks = (session.image.size() % OCTOCLOCK_BLOCK_SIZE)
-                             ? ((session.image.size() / OCTOCLOCK_BLOCK_SIZE) + 1)
-                             : (session.image.size() / OCTOCLOCK_BLOCK_SIZE);
+    session.num_blocks =
+        (session.image.size() % OCTOCLOCK_BLOCK_SIZE)
+            ? uhd::narrow_cast<uint16_t>(
+                (session.image.size() / OCTOCLOCK_BLOCK_SIZE) + 1)
+            : uhd::narrow_cast<uint16_t>(session.image.size() / OCTOCLOCK_BLOCK_SIZE);
 
     octoclock_calculate_crc(session);
 }
@@ -233,10 +236,10 @@ static void octoclock_burn(octoclock_session_t& session)
         reinterpret_cast<const octoclock_packet_t*>(session.data_in);
 
     // Tell OctoClock to prepare for burn
-    pkt_out.len = htonx<uint16_t>(session.image.size());
+    pkt_out.len = htonx<uint16_t>(uhd::narrow_cast<uint16_t>(session.image.size()));
     size_t len  = 0;
     std::cout << " -- Preparing OctoClock for firmware load..." << std::flush;
-    pkt_out.len = session.image.size();
+    pkt_out.len = uhd::narrow_cast<uint16_t>(session.image.size());
     pkt_out.crc = session.crc;
     UHD_OCTOCLOCK_SEND_AND_RECV(session.fw_xport,
         OCTOCLOCK_FW_COMPAT_NUM,
@@ -254,7 +257,7 @@ static void octoclock_burn(octoclock_session_t& session)
     // Start burning
     for (size_t i = 0; i < session.num_blocks; i++) {
         pkt_out.sequence = uhd::htonx<uint32_t>(++session.sequence);
-        pkt_out.addr     = i * OCTOCLOCK_BLOCK_SIZE;
+        pkt_out.addr     = uhd::narrow_cast<uint16_t>(i * OCTOCLOCK_BLOCK_SIZE);
 
         std::cout << str(boost::format("\r -- Loading firmware: %d%% (%d/%d blocks)")
                          % int((double(i) / double(session.num_blocks)) * 100) % i
@@ -291,7 +294,7 @@ static void octoclock_verify(octoclock_session_t& session)
     uint16_t cmp_len = 0;
     for (size_t i = 0; i < session.num_blocks; i++) {
         pkt_out.sequence = uhd::htonx<uint32_t>(++session.sequence);
-        pkt_out.addr     = i * OCTOCLOCK_BLOCK_SIZE;
+        pkt_out.addr     = uhd::narrow_cast<uint16_t>(i * OCTOCLOCK_BLOCK_SIZE);
 
         std::cout << str(
             boost::format("\r -- Verifying firmware load: %d%% (%d/%d blocks)")
@@ -301,8 +304,8 @@ static void octoclock_verify(octoclock_session_t& session)
 
         memset(image_part, 0, OCTOCLOCK_BLOCK_SIZE);
         memcpy((char*)image_part, &session.image[pkt_out.addr], OCTOCLOCK_BLOCK_SIZE);
-        cmp_len = std::min<size_t>(
-            OCTOCLOCK_BLOCK_SIZE, session.image.size() - size_t(pkt_out.addr));
+        cmp_len = uhd::narrow_cast<uint16_t>(std::min<size_t>(
+            OCTOCLOCK_BLOCK_SIZE, session.image.size() - size_t(pkt_out.addr)));
 
         UHD_OCTOCLOCK_SEND_AND_RECV(session.fw_xport,
             OCTOCLOCK_FW_COMPAT_NUM,

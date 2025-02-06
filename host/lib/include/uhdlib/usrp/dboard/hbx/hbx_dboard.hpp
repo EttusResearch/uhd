@@ -48,7 +48,7 @@ public:
      * Structors
      **********************************************************************/
     hbx_dboard_impl(register_iface& reg_iface,
-        const size_t reg_base_address,
+        const uint32_t reg_base_address,
         time_accessor_fn_type&& time_accessor,
         const size_t db_idx,
         const std::string& radio_slot,
@@ -396,7 +396,7 @@ private:
 
     //! Interface to the registers
     uhd::rfnoc::register_iface& _reg_iface;
-    const size_t _reg_base_address;
+    const uint32_t _reg_base_address;
 
     //! Interface to get the command time
     time_accessor_fn_type _time_accessor;

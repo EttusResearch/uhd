@@ -14,7 +14,7 @@ class hbx_demod_ctrl final : public hbx_cpld_ctrl::spi_transactor
 {
 public:
     // Pass in our demod selection and poke/peek functions
-    hbx_demod_ctrl(size_t start_address,
+    hbx_demod_ctrl(uint32_t start_address,
         hbx_cpld_ctrl::poke_fn_type&& poke_fn,
         hbx_cpld_ctrl::peek_fn_type&& peek_fn,
         const std::string& unique_id);

@@ -29,7 +29,7 @@ time_core_3000::~time_core_3000(void)
 struct time_core_3000_impl : time_core_3000
 {
     time_core_3000_impl(wb_iface::sptr iface,
-        const size_t base,
+        const uint32_t base,
         const readback_bases_type& readback_bases)
         : _iface(iface), _base(base), _readback_bases(readback_bases)
     {
@@ -108,13 +108,13 @@ struct time_core_3000_impl : time_core_3000
     }
 
     wb_iface::sptr _iface;
-    const size_t _base;
+    const uint32_t _base;
     const readback_bases_type _readback_bases;
     double _tick_rate;
 };
 
 time_core_3000::sptr time_core_3000::make(
-    wb_iface::sptr iface, const size_t base, const readback_bases_type& readback_bases)
+    wb_iface::sptr iface, const uint32_t base, const readback_bases_type& readback_bases)
 {
     return time_core_3000::sptr(new time_core_3000_impl(iface, base, readback_bases));
 }

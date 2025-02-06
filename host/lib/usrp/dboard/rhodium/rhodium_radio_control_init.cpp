@@ -14,6 +14,7 @@
 #include <uhdlib/rfnoc/reg_iface_adapter.hpp>
 #include <uhdlib/usrp/common/mpmd_mb_controller.hpp>
 #include <uhdlib/usrp/cores/spi_core_3000.hpp>
+#include <uhdlib/utils/narrow.hpp>
 #include <string>
 #include <vector>
 
@@ -229,8 +230,8 @@ void rhodium_radio_control_impl::_init_peripherals()
         "LO distribution board is" << (_lo_dist_present ? "" : " NOT") << " present");
 
     RFNOC_LOG_TRACE("Reading EEPROM content...");
-    const size_t db_idx = get_block_id().get_block_count();
-    _db_eeprom          = _rpcc->get_db_eeprom(db_idx);
+    const uint32_t db_idx = uhd::narrow_cast<uint32_t>(get_block_id().get_block_count());
+    _db_eeprom            = _rpcc->get_db_eeprom(db_idx);
 }
 
 // Reminder: The property must not own any properties, it can only interact with
@@ -575,11 +576,8 @@ void rhodium_radio_control_impl::_init_mpm()
 {
     auto block_args = get_block_args();
     if (block_args.has_key("identify")) {
-        const std::string identify_val = block_args.get("identify");
-        int identify_duration          = std::atoi(identify_val.c_str());
-        if (identify_duration == 0) {
-            identify_duration = DEFAULT_IDENTIFY_DURATION;
-        }
+        double identify_duration =
+            block_args.cast<double>("identify_duration", DEFAULT_IDENTIFY_DURATION);
         RFNOC_LOG_INFO("Running LED identification process for " << identify_duration
                                                                  << " seconds.");
         _identify_with_leds(identify_duration);

@@ -12,7 +12,7 @@
 
 namespace uhd { namespace usrp { namespace hbx {
 
-hbx_lo_pd::hbx_lo_pd(size_t start_address,
+hbx_lo_pd::hbx_lo_pd(uint32_t start_address,
     hbx_cpld_ctrl::poke_fn_type&& poke_fn,
     hbx_cpld_ctrl::peek_fn_type&& peek_fn)
     : hbx_cpld_ctrl::spi_transactor(start_address, std::move(poke_fn), std::move(peek_fn))
@@ -42,7 +42,7 @@ hbx_lo_pd::hbx_lo_pd(size_t start_address,
 
 uint16_t hbx_lo_pd::read_data_raw()
 {
-    return this->spi_read(0x00);
+    return static_cast<uint16_t>(this->spi_read(0x00));
 }
 
 double hbx_lo_pd::read_data_dbm(const double frequency)

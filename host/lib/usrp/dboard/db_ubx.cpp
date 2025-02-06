@@ -21,6 +21,7 @@
 #include <uhd/utils/safe_call.hpp>
 #include <uhd/utils/static.hpp>
 #include <uhdlib/usrp/common/max287x.hpp>
+#include <uhdlib/utils/narrow.hpp>
 #include <boost/algorithm/string.hpp>
 #include <boost/format.hpp>
 #include <chrono>
@@ -788,7 +789,8 @@ private:
             ubx_gpio_field_info_t lo2_field_info =
                 _gpio_map.find(dir == TX_DIRECTION ? TXLO2_SYNC : RXLO2_SYNC)->second;
             uint16_t value = (1 << lo1_field_info.offset) | (1 << lo2_field_info.offset);
-            uint16_t mask  = lo1_field_info.mask | lo2_field_info.mask;
+            uint16_t mask =
+                uhd::narrow<uint16_t>(lo1_field_info.mask | lo2_field_info.mask);
             dboard_iface::unit_t unit = lo1_field_info.unit;
             UHD_ASSERT_THROW(lo1_field_info.unit == lo2_field_info.unit);
             _iface->set_atr_reg(unit, gpio_atr::ATR_REG_IDLE, value, mask);

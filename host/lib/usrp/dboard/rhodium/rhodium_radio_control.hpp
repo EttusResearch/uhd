@@ -386,7 +386,7 @@ private:
     std::string _radio_slot;
 
     //! Numerical representation of the radio we're currently using
-    int _db_idx;
+    size_t _db_idx;
 
     //! Daughterboard info from MPM
     std::map<std::string, std::string> _dboard_info;

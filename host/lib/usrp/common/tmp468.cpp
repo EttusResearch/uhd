@@ -10,14 +10,14 @@
 #include <cmath>
 #include <map>
 
-std::map<uint8_t, uint8_t> sensor_to_nfactor_addr = {{1, 0x41},
-    {2, 0x49},
-    {3, 0x51},
-    {4, 0x59},
-    {5, 0x61},
-    {6, 0x69},
-    {7, 0x71},
-    {8, 0x79}};
+std::map<uint8_t, uint8_t> sensor_to_nfactor_addr = {{uint8_t{1}, uint8_t{0x41}},
+    {uint8_t{2}, uint8_t{0x49}},
+    {uint8_t{3}, uint8_t{0x51}},
+    {uint8_t{4}, uint8_t{0x59}},
+    {uint8_t{5}, uint8_t{0x61}},
+    {uint8_t{6}, uint8_t{0x69}},
+    {uint8_t{7}, uint8_t{0x71}},
+    {uint8_t{8}, uint8_t{0x79}}};
 
 class tmp468_impl : public tmp468_iface
 {
@@ -46,9 +46,10 @@ public:
         const tmp_sensor_t sensor, const double ideality_factor) override
     {
         // Taken from equation 3 in the tmp468 datasheet
-        int ideality_setting = std::round(((1.008 * 2088) / ideality_factor) - 2088);
-        ideality_setting     = uhd::clip<int>(ideality_setting, -128, 127);
-        int8_t reg_value     = uhd::narrow_cast<int8_t>(ideality_setting);
+        int ideality_setting =
+            static_cast<int>(std::round(((1.008 * 2088) / ideality_factor) - 2088));
+        ideality_setting = uhd::clip<int>(ideality_setting, -128, 127);
+        int8_t reg_value = uhd::narrow_cast<int8_t>(ideality_setting);
         _i2c->write_i2c(_chip_addr,
             {sensor_to_nfactor_addr[sensor], static_cast<uint8_t>(reg_value), 0x00});
     }

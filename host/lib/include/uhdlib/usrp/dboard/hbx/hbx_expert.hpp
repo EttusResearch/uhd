@@ -465,7 +465,7 @@ public:
     hbx_rfdc_freq_expert(const uhd::experts::node_retriever_t& db,
         const uhd::fs_path fe_path,
         const uhd::direction_t trx,
-        int db_idx,
+        size_t db_idx,
         uhd::usrp::x400_rpc_iface::sptr rpcc)
         : uhd::experts::worker_node_t(fe_path / "hbx_rfdc_freq_expert")
         , _rfdc_freq_desired(

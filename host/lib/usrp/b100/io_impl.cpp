@@ -140,7 +140,8 @@ rx_streamer::sptr b100_impl::get_rx_stream(const uhd::stream_args_t& args_)
         ;
     const size_t bpp = _data_transport->get_recv_frame_size() - hdr_size;
     const size_t bpi = convert::get_bytes_per_item(args.otw_format);
-    const size_t spp = unsigned(args.args.cast<double>("spp", bpp / bpi));
+    const size_t spp =
+        static_cast<size_t>(args.args.cast<double>("spp", double(bpp / bpi)));
 
     // make the new streamer given the samples per packet
     std::shared_ptr<sph::recv_packet_streamer> my_streamer =
@@ -163,11 +164,11 @@ rx_streamer::sptr b100_impl::get_rx_stream(const uhd::stream_args_t& args_)
         const size_t dsp = args.channels[chan_i];
         _rx_dsps[dsp]->set_nsamps_per_packet(spp); // seems to be a good place to set this
         _rx_dsps[dsp]->setup(args);
-        _recv_demuxer->realloc_sid(B100_RX_SID_BASE + dsp);
+        _recv_demuxer->realloc_sid(static_cast<uint32_t>(B100_RX_SID_BASE + dsp));
         my_streamer->set_xport_chan_get_buff(chan_i,
             std::bind(&recv_packet_demuxer_3000::get_recv_buff,
                 _recv_demuxer,
-                B100_RX_SID_BASE + dsp,
+                B100_RX_SID_BASE + static_cast<uint32_t>(dsp),
                 std::placeholders::_1),
             true /*flush*/);
         my_streamer->set_overflow_handler(

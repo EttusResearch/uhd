@@ -11,6 +11,7 @@
 #include <uhd/utils/thread.hpp>
 #include <uhdlib/rfnoc/chdr_ctrl_endpoint.hpp>
 #include <uhdlib/rfnoc/chdr_packet_writer.hpp>
+#include <uhdlib/utils/narrow.hpp>
 #include <boost/format.hpp>
 #include <atomic>
 #include <chrono>
@@ -86,10 +87,11 @@ public:
             header.set_pkt_type(PKT_TYPE_CTRL);
             header.set_num_mdata(0);
             header.set_seq_num(_send_seqnum++);
-            header.set_dst_epid(dst_epid);
+            header.set_dst_epid(static_cast<uint16_t>(dst_epid));
             // Acquire send buffer and send the packet
             std::lock_guard<std::mutex> lock(_send_mutex);
-            auto send_buff = _xport->get_send_buff(timeout * 1000);
+            auto send_buff =
+                _xport->get_send_buff(uhd::narrow_cast<int32_t>(timeout * 1000));
             _send_pkt->refresh(
                 send_buff->data(), _xport->get_send_frame_size(), header, payload);
             send_buff->set_packet_size(header.get_length());
@@ -181,7 +183,7 @@ private:
     // Send/recv transports
     chdr_ctrl_xport::sptr _xport;
     // The curent sequence number for a send packet
-    size_t _send_seqnum = 0;
+    uint16_t _send_seqnum = 0;
     // The number of packets dropped due to misclassification. See also
     // get_num_drops()
     std::atomic<size_t> _num_drops;

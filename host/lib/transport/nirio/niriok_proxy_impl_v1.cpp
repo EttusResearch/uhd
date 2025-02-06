@@ -6,6 +6,7 @@
 //
 
 #include <uhdlib/transport/nirio/niriok_proxy_impl_v1.h>
+#include <uhdlib/utils/narrow.hpp>
 #include <cstring>
 
 // "push" and "pop" introduced in GCC 4.6; works with all clang
@@ -502,7 +503,7 @@ nirio_status niriok_proxy_impl_v1::sync_operation(const void* writeBuffer,
 {
     READER_LOCK
 
-    nirio_ioctl_packet_t out(readBuffer, readBufferLength, 0);
+    nirio_ioctl_packet_t out(readBuffer, uhd::narrow_cast<uint32_t>(readBufferLength), 0);
     nirio_status ioctl_status = nirio_driver_iface::rio_ioctl(_device_handle,
         NIRIO_IOCTL_SYNCOP,
         writeBuffer,

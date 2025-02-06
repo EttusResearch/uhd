@@ -12,6 +12,7 @@
 #include <uhdlib/usrp/dboard/hbx/hbx_cpld_ctrl.hpp>
 #include <uhdlib/usrp/dboard/hbx/hbx_expert.hpp>
 #include <uhdlib/utils/interpolation.hpp>
+#include <uhdlib/utils/narrow.hpp>
 #include <algorithm>
 #include <array>
 
@@ -129,9 +130,9 @@ void hbx_tx_gain_programming_expert::resolve()
         // In ADMV1320, the compound DSA consists of DSA1 and DSA2 which both have a
         // maximum value of ADMV_DSA_MAX_ATTENUATION. Therefore 2x this value is the upper
         // limit of the gain range.
-        _admv_dsa_out =
-            ADMV_DSA_MAX_ATTENUATION * 2
-            - _admv1320->set_compound_dsa(ADMV_DSA_MAX_ATTENUATION * 2 - _admv_dsa_in);
+        _admv_dsa_out = ADMV_DSA_MAX_ATTENUATION * 2
+                        - _admv1320->set_compound_dsa(uhd::narrow_cast<uint8_t>(
+                            ADMV_DSA_MAX_ATTENUATION * 2 - _admv_dsa_in));
         // Query the individual DSAs
         _admv_dsa1_out =
             ADMV_DSA_MAX_ATTENUATION - _admv1320->get_dsa(admv1320_iface::dsa_t::DSA1);
@@ -139,15 +140,17 @@ void hbx_tx_gain_programming_expert::resolve()
             ADMV_DSA_MAX_ATTENUATION - _admv1320->get_dsa(admv1320_iface::dsa_t::DSA2);
     }
     if (_admv_dsa1_in.is_dirty()) {
-        _admv_dsa1_out = ADMV_DSA_MAX_ATTENUATION
-                         - _admv1320->set_dsa(admv1320_iface::dsa_t::DSA1,
-                             ADMV_DSA_MAX_ATTENUATION - _admv_dsa1_in);
+        _admv_dsa1_out =
+            ADMV_DSA_MAX_ATTENUATION
+            - _admv1320->set_dsa(admv1320_iface::dsa_t::DSA1,
+                uhd::narrow_cast<uint8_t>(ADMV_DSA_MAX_ATTENUATION - _admv_dsa1_in));
         _admv_dsa_out = ADMV_DSA_MAX_ATTENUATION * 2 - _admv1320->get_compound_dsa();
     }
     if (_admv_dsa2_in.is_dirty()) {
-        _admv_dsa2_out = ADMV_DSA_MAX_ATTENUATION
-                         - _admv1320->set_dsa(admv1320_iface::dsa_t::DSA2,
-                             ADMV_DSA_MAX_ATTENUATION - _admv_dsa2_in);
+        _admv_dsa2_out =
+            ADMV_DSA_MAX_ATTENUATION
+            - _admv1320->set_dsa(admv1320_iface::dsa_t::DSA2,
+                uhd::narrow_cast<uint8_t>(ADMV_DSA_MAX_ATTENUATION - _admv_dsa2_in));
         _admv_dsa_out = ADMV_DSA_MAX_ATTENUATION * 2 - _admv1320->get_compound_dsa();
     }
 
@@ -155,25 +158,29 @@ void hbx_tx_gain_programming_expert::resolve()
     // corresponding states (TX and TRX for TX DSAs).
     if (_rf_dsa_in.is_dirty()) {
         for (const size_t idx : {ATR_ADDR_TX, ATR_ADDR_XX}) {
-            _rf_dsa_out = RF_DSA_MAX_ATTENUATION
-                          - _cpld->set_dsa(idx,
-                              hbx_cpld_ctrl::dsa_t::TX_RF_DSA,
-                              RF_DSA_MAX_ATTENUATION - _rf_dsa_in);
+            _rf_dsa_out =
+                RF_DSA_MAX_ATTENUATION
+                - _cpld->set_dsa(uhd::narrow_cast<uint8_t>(idx),
+                    hbx_cpld_ctrl::dsa_t::TX_RF_DSA,
+                    uhd::narrow_cast<uint8_t>(RF_DSA_MAX_ATTENUATION - _rf_dsa_in));
         }
     }
     if (_lo_dsa_in.is_dirty()) {
         for (const size_t idx : {ATR_ADDR_TX, ATR_ADDR_XX}) {
-            _lo_dsa_out = LO_LF_DSA_MAX_ATTENUATION
-                          - _cpld->set_dsa(idx,
-                              hbx_cpld_ctrl::dsa_t::TX_LO_DSA,
-                              LO_LF_DSA_MAX_ATTENUATION - _lo_dsa_in);
+            _lo_dsa_out =
+                LO_LF_DSA_MAX_ATTENUATION
+                - _cpld->set_dsa(uhd::narrow_cast<uint8_t>(idx),
+                    hbx_cpld_ctrl::dsa_t::TX_LO_DSA,
+                    uhd::narrow_cast<uint8_t>(LO_LF_DSA_MAX_ATTENUATION - _lo_dsa_in));
         }
     }
     if (_lo_pwr_int_in.is_dirty()) {
-        _lo_pwr_int_out = _lo_ctrl->set_lo_output_a_power(_lo_pwr_int_in);
+        _lo_pwr_int_out =
+            _lo_ctrl->set_lo_output_a_power(static_cast<uint8_t>(_lo_pwr_int_in));
     }
     if (_lo_pwr_ext_in.is_dirty()) {
-        _lo_pwr_ext_out = _lo_ctrl->set_lo_output_b_power(_lo_pwr_ext_in);
+        _lo_pwr_ext_out =
+            _lo_ctrl->set_lo_output_b_power(static_cast<uint8_t>(_lo_pwr_ext_in));
     }
 }
 
@@ -183,39 +190,47 @@ void hbx_rx_gain_programming_expert::resolve()
     if (_admv_dsa_in.is_dirty()) {
         // In ADMV1420, the compound DSA consists of different DSAs in different bands.
         // Therefore we have to query what is the current maximum value.
-        _admv_dsa_out = max_dsa - _admv1420->set_compound_dsa(max_dsa - _admv_dsa_in);
+        _admv_dsa_out = max_dsa
+                        - _admv1420->set_compound_dsa(
+                            uhd::narrow_cast<uint8_t>(max_dsa - _admv_dsa_in));
         // Query the individual DSAs
-        _admv_dsa2_out = ADMV1420_DSA2_MAX_ATTENUATION
-                         - _admv1420->get_dsa(admv1420_iface::dsa_t::DSA2);
-        _admv_dsa3_out =
-            ADMV_DSA_MAX_ATTENUATION - _admv1420->get_dsa(admv1420_iface::dsa_t::DSA3);
-        _admv_dsa4_out =
-            ADMV_DSA_MAX_ATTENUATION - _admv1420->get_dsa(admv1420_iface::dsa_t::DSA4);
-        _admv_dsa5_out =
-            ADMV_DSA_MAX_ATTENUATION - _admv1420->get_dsa(admv1420_iface::dsa_t::DSA5);
+        _admv_dsa2_out =
+            uhd::narrow_cast<uint8_t>(ADMV1420_DSA2_MAX_ATTENUATION
+                                      - _admv1420->get_dsa(admv1420_iface::dsa_t::DSA2));
+        _admv_dsa3_out = uhd::narrow_cast<uint8_t>(
+            ADMV_DSA_MAX_ATTENUATION - _admv1420->get_dsa(admv1420_iface::dsa_t::DSA3));
+        _admv_dsa4_out = uhd::narrow_cast<uint8_t>(
+            ADMV_DSA_MAX_ATTENUATION - _admv1420->get_dsa(admv1420_iface::dsa_t::DSA4));
+        _admv_dsa5_out = uhd::narrow_cast<uint8_t>(
+            ADMV_DSA_MAX_ATTENUATION - _admv1420->get_dsa(admv1420_iface::dsa_t::DSA5));
     }
     if (_admv_dsa2_in.is_dirty()) {
-        _admv_dsa2_out = ADMV1420_DSA2_MAX_ATTENUATION
-                         - _admv1420->set_dsa(admv1420_iface::dsa_t::DSA2,
-                             ADMV1420_DSA2_MAX_ATTENUATION - _admv_dsa2_in);
+        _admv_dsa2_out = uhd::narrow_cast<uint8_t>(
+            ADMV1420_DSA2_MAX_ATTENUATION
+            - _admv1420->set_dsa(admv1420_iface::dsa_t::DSA2,
+                uhd::narrow_cast<uint8_t>(
+                    ADMV1420_DSA2_MAX_ATTENUATION - _admv_dsa2_in)));
         _admv_dsa_out = max_dsa - _admv1420->get_compound_dsa();
     }
     if (_admv_dsa3_in.is_dirty()) {
-        _admv_dsa3_out = ADMV_DSA_MAX_ATTENUATION
-                         - _admv1420->set_dsa(admv1420_iface::dsa_t::DSA3,
-                             ADMV_DSA_MAX_ATTENUATION - _admv_dsa3_in);
+        _admv_dsa3_out = uhd::narrow_cast<uint8_t>(
+            ADMV_DSA_MAX_ATTENUATION
+            - _admv1420->set_dsa(admv1420_iface::dsa_t::DSA3,
+                uhd::narrow_cast<uint8_t>(ADMV_DSA_MAX_ATTENUATION - _admv_dsa3_in)));
         _admv_dsa_out = max_dsa - _admv1420->get_compound_dsa();
     }
     if (_admv_dsa4_in.is_dirty()) {
-        _admv_dsa4_out = ADMV_DSA_MAX_ATTENUATION
-                         - _admv1420->set_dsa(admv1420_iface::dsa_t::DSA4,
-                             ADMV_DSA_MAX_ATTENUATION - _admv_dsa4_in);
+        _admv_dsa4_out = uhd::narrow_cast<uint8_t>(
+            ADMV_DSA_MAX_ATTENUATION
+            - _admv1420->set_dsa(admv1420_iface::dsa_t::DSA4,
+                uhd::narrow_cast<uint8_t>(ADMV_DSA_MAX_ATTENUATION - _admv_dsa4_in)));
         _admv_dsa_out = max_dsa - _admv1420->get_compound_dsa();
     }
     if (_admv_dsa5_in.is_dirty()) {
-        _admv_dsa5_out = ADMV_DSA_MAX_ATTENUATION
-                         - _admv1420->set_dsa(admv1420_iface::dsa_t::DSA5,
-                             ADMV_DSA_MAX_ATTENUATION - _admv_dsa5_in);
+        _admv_dsa5_out = uhd::narrow_cast<uint8_t>(
+            ADMV_DSA_MAX_ATTENUATION
+            - _admv1420->set_dsa(admv1420_iface::dsa_t::DSA5,
+                uhd::narrow_cast<uint8_t>(ADMV_DSA_MAX_ATTENUATION - _admv_dsa5_in)));
         _admv_dsa_out = max_dsa - _admv1420->get_compound_dsa();
     }
 
@@ -223,40 +238,46 @@ void hbx_rx_gain_programming_expert::resolve()
     // corresponding states (RX and TRX for RX DSAs).
     if (_rf_dsa_in.is_dirty()) {
         for (const size_t idx : {ATR_ADDR_RX, ATR_ADDR_XX}) {
-            _rf_dsa_out = RF_DSA_MAX_ATTENUATION
-                          - _cpld->set_dsa(idx,
-                              hbx_cpld_ctrl::dsa_t::RX_RF_DSA,
-                              RF_DSA_MAX_ATTENUATION - _rf_dsa_in);
+            _rf_dsa_out =
+                RF_DSA_MAX_ATTENUATION
+                - _cpld->set_dsa(uhd::narrow_cast<uint8_t>(idx),
+                    hbx_cpld_ctrl::dsa_t::RX_RF_DSA,
+                    uhd::narrow_cast<uint8_t>(RF_DSA_MAX_ATTENUATION - _rf_dsa_in));
         }
     }
     if (_lo_dsa_in.is_dirty()) {
         for (const size_t idx : {ATR_ADDR_RX, ATR_ADDR_XX}) {
-            _lo_dsa_out = LO_LF_DSA_MAX_ATTENUATION
-                          - _cpld->set_dsa(idx,
-                              hbx_cpld_ctrl::dsa_t::RX_LO_DSA,
-                              LO_LF_DSA_MAX_ATTENUATION - _lo_dsa_in);
+            _lo_dsa_out =
+                LO_LF_DSA_MAX_ATTENUATION
+                - _cpld->set_dsa(uhd::narrow_cast<uint8_t>(idx),
+                    hbx_cpld_ctrl::dsa_t::RX_LO_DSA,
+                    uhd::narrow_cast<uint8_t>(LO_LF_DSA_MAX_ATTENUATION - _lo_dsa_in));
         }
     }
     if (_lo_pwr_int_in.is_dirty()) {
-        _lo_pwr_int_out = _lo_ctrl->set_lo_output_a_power(_lo_pwr_int_in);
+        _lo_pwr_int_out =
+            _lo_ctrl->set_lo_output_a_power(static_cast<uint8_t>(_lo_pwr_int_in));
     }
     if (_lo_pwr_ext_in.is_dirty()) {
-        _lo_pwr_ext_out = _lo_ctrl->set_lo_output_b_power(_lo_pwr_ext_in);
+        _lo_pwr_ext_out =
+            _lo_ctrl->set_lo_output_b_power(static_cast<uint8_t>(_lo_pwr_ext_in));
     }
     if (_lf_dsa1.is_dirty()) {
         for (const size_t idx : {ATR_ADDR_RX, ATR_ADDR_XX}) {
-            _lf_dsa1_out = LO_LF_DSA_MAX_ATTENUATION
-                           - _cpld->set_dsa(idx,
-                               hbx_cpld_ctrl::dsa_t::RX_LF_DSA1,
-                               LO_LF_DSA_MAX_ATTENUATION - _lf_dsa1);
+            _lf_dsa1_out =
+                LO_LF_DSA_MAX_ATTENUATION
+                - _cpld->set_dsa(uhd::narrow_cast<uint8_t>(idx),
+                    hbx_cpld_ctrl::dsa_t::RX_LF_DSA1,
+                    uhd::narrow_cast<uint8_t>(LO_LF_DSA_MAX_ATTENUATION - _lf_dsa1));
         }
     }
     if (_lf_dsa2.is_dirty()) {
         for (const size_t idx : {ATR_ADDR_RX, ATR_ADDR_XX}) {
-            _lf_dsa2_out = LO_LF_DSA_MAX_ATTENUATION
-                           - _cpld->set_dsa(idx,
-                               hbx_cpld_ctrl::dsa_t::RX_LF_DSA2,
-                               LO_LF_DSA_MAX_ATTENUATION - _lf_dsa2);
+            _lf_dsa2_out =
+                LO_LF_DSA_MAX_ATTENUATION
+                - _cpld->set_dsa(uhd::narrow_cast<uint8_t>(idx),
+                    hbx_cpld_ctrl::dsa_t::RX_LF_DSA2,
+                    uhd::narrow_cast<uint8_t>(LO_LF_DSA_MAX_ATTENUATION - _lf_dsa2));
         }
     }
 }

@@ -71,9 +71,9 @@ xport_adapter_ctrl::xport_adapter_ctrl(poke_fn_type&& poke_fn,
     : _poke32(std::move(poke_fn))
     , _peek32(std::move(peek_fn))
     , _log_id(log_id)
-    , _compat_num(_peek32(XPORT_ADAPTER_COMPAT_NUM))
-    , _ta_inst(
-          _compat_num >= MIN_COMPAT_REMOTE_STRM ? _peek32(XPORT_ADAPTER_NODE_INST) : 0)
+    , _compat_num(static_cast<uint16_t>(_peek32(XPORT_ADAPTER_COMPAT_NUM)))
+    , _ta_inst(static_cast<rfnoc::sep_inst_t>(
+          _compat_num >= MIN_COMPAT_REMOTE_STRM ? _peek32(XPORT_ADAPTER_NODE_INST) : 0))
 {
     if (_compat_num >= MIN_COMPAT_REMOTE_STRM) {
         const uint32_t capabilities = _peek32(XPORT_ADAPTER_INFO);

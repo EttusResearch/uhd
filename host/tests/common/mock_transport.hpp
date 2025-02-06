@@ -132,7 +132,7 @@ public:
             return;
         }
         uint32_t* data   = (uint32_t*)buff->data();
-        data[LEN_OFFSET] = len;
+        data[LEN_OFFSET] = static_cast<uint32_t>(len);
         buff->set_packet_size((len + DATA_OFFSET) * sizeof(uint32_t));
         _send_if->release_send_buff(std::move(buff));
     }

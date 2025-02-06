@@ -7,6 +7,7 @@
 #include <uhd/types/dict.hpp>
 #include <uhdlib/utils/eeprom_utils.hpp>
 #include <boost/test/unit_test.hpp>
+#include <cctype>
 
 class upper_case_char
 {
@@ -17,7 +18,8 @@ public:
     }
     static upper_case_char from_string(std::string str)
     {
-        return upper_case_char(toupper(str[0]));
+        return upper_case_char(
+            static_cast<char>(std::toupper(static_cast<unsigned char>(str[0]))));
     }
     std::string to_string()
     {

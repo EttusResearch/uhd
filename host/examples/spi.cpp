@@ -94,10 +94,10 @@ int UHD_SAFE_MAIN(int argc, char* argv[])
 
     // Create peripheral configuration per peripheral
     uhd::features::spi_periph_config_t periph_cfg;
-    periph_cfg.periph_clk = clk;
-    periph_cfg.periph_sdi = sdi;
-    periph_cfg.periph_sdo = sdo;
-    periph_cfg.periph_cs  = cs;
+    periph_cfg.periph_clk = static_cast<uint8_t>(clk);
+    periph_cfg.periph_sdi = static_cast<uint8_t>(sdi);
+    periph_cfg.periph_sdo = static_cast<uint8_t>(sdo);
+    periph_cfg.periph_cs  = static_cast<uint8_t>(cs);
 
     // The vector holds the peripheral configs with index=peripheral number
     std::vector<uhd::features::spi_periph_config_t> periph_cfgs;

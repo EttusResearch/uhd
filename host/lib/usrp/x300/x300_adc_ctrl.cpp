@@ -26,7 +26,7 @@ class x300_adc_ctrl_impl : public x300_adc_ctrl
 {
 public:
     x300_adc_ctrl_impl(uhd::spi_iface::sptr iface, const size_t slaveno)
-        : _iface(iface), _slaveno(slaveno)
+        : _iface(iface), _slaveno(static_cast<int>(slaveno))
     {
         init();
     }
@@ -79,8 +79,8 @@ public:
     {
         const meta_range_t gain_range = meta_range_t(0, 6.0, 0.5);
         const int gain_bits           = int((gain_range.clip(gain) * 2.0) + 0.5);
-        _ads62p48_regs.gain_chA       = gain_bits;
-        _ads62p48_regs.gain_chB       = gain_bits;
+        _ads62p48_regs.gain_chA       = static_cast<uint8_t>(gain_bits);
+        _ads62p48_regs.gain_chB       = static_cast<uint8_t>(gain_bits);
         this->send_ads62p48_reg(0x55);
         this->send_ads62p48_reg(0x68);
         return gain_bits / 2;
@@ -91,7 +91,7 @@ public:
         const uint32_t num) override
     {
         _ads62p48_regs.custom_pattern_low  = num & 0xff;
-        _ads62p48_regs.custom_pattern_high = num >> 8;
+        _ads62p48_regs.custom_pattern_high = static_cast<uint8_t>(num >> 8);
         if (patterna == "ones")
             _ads62p48_regs.test_patterns_chA = ads62p48_regs_t::TEST_PATTERNS_CHA_ONES;
         if (patterna == "zeros")
@@ -127,7 +127,7 @@ public:
 private:
     ads62p48_regs_t _ads62p48_regs;
     uhd::spi_iface::sptr _iface;
-    const size_t _slaveno;
+    const int _slaveno;
 
     void send_ads62p48_reg(uint8_t addr)
     {

@@ -124,7 +124,7 @@ protected:
     uint32_t _interpolation;
     uint32_t _decimation;
     tap_t _tap_full_scale;
-    uint32_t _max_num_taps;
+    size_t _max_num_taps;
     std::vector<tap_t> _taps;
 
 public:
@@ -136,7 +136,7 @@ public:
         uint32_t interpolation,
         uint32_t decimation,
         tap_t tap_full_scale,
-        uint32_t max_num_taps,
+        size_t max_num_taps,
         const std::vector<tap_t>& taps)
         : filter_info_base(type, bypass, position_index)
         , _rate(rate)
@@ -215,7 +215,7 @@ public:
         uint32_t interpolation,
         uint32_t decimation,
         tap_t tap_bit_width,
-        uint32_t max_num_taps,
+        size_t max_num_taps,
         const std::vector<tap_t>& taps)
         : digital_filter_base<tap_t>(type,
             bypass,

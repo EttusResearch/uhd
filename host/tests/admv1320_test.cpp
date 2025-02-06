@@ -17,7 +17,7 @@ public:
     {
         // Copy default values on the HW into mock memory object
         for (const uint16_t addr : regs.get_all_addrs<uint16_t>(true)) {
-            mem[addr] = regs.get_reg(addr);
+            mem[addr] = static_cast<uint16_t>(regs.get_reg(addr));
         }
     }
 
@@ -59,8 +59,12 @@ BOOST_AUTO_TEST_CASE(admv1320_init_test)
 {
     auto mem      = admv1320_mem{}; // Mock memory for the ADMV1320
     auto admv1320 = admv1320_iface::make(
-        [&](const uint16_t addr, const uint16_t data) { mem.poke16(addr, data); },
-        [&](const uint16_t addr) -> uint16_t { return mem.peek16(addr); },
+        [&](const uint32_t addr, const uint16_t data) {
+            mem.poke16(static_cast<uint16_t>(addr), data);
+        },
+        [&](const uint32_t addr) -> uint16_t {
+            return mem.peek16(static_cast<uint16_t>(addr));
+        },
         "ADMV1320_TEST");
 
     // Check against default register values
@@ -70,7 +74,7 @@ BOOST_AUTO_TEST_CASE(admv1320_init_test)
     // 0x0.
     UHD_CHECK_REGMAP(
         std::map<uint16_t, uint16_t>{
-            {0x0, 0x18},
+            {uint16_t{0x0}, uint16_t{0x18}},
         },
         mem.mem);
 }
@@ -80,8 +84,12 @@ BOOST_AUTO_TEST_CASE(admv1320_set_rf_band_test)
 {
     auto mem      = admv1320_mem{}; // Mock memory for the ADMV1320
     auto admv1320 = admv1320_iface::make(
-        [&](const uint16_t addr, const uint16_t data) { mem.poke16(addr, data); },
-        [&](const uint16_t addr) -> uint16_t { return mem.peek16(addr); },
+        [&](const uint32_t addr, const uint16_t data) {
+            mem.poke16(static_cast<uint16_t>(addr), data);
+        },
+        [&](const uint32_t addr) -> uint16_t {
+            return mem.peek16(static_cast<uint16_t>(addr));
+        },
         "ADMV1320_TEST");
 
     admv1320->set_rf_band(admv1320_iface::rf_band_t::BAND_2);
@@ -90,7 +98,8 @@ BOOST_AUTO_TEST_CASE(admv1320_set_rf_band_test)
     // Verify that the correct register values were written
     UHD_CHECK_REGMAP(
         std::map<uint16_t, uint16_t>{
-            {0x800, 0x40}, // Register 0x800 should hold the RF band value
+            {uint16_t{0x800},
+                uint16_t{0x40}}, // Register 0x800 should hold the RF band value
         },
         mem.mem);
 
@@ -101,7 +110,8 @@ BOOST_AUTO_TEST_CASE(admv1320_set_rf_band_test)
     // Verify the updated register values
     UHD_CHECK_REGMAP(
         std::map<uint16_t, uint16_t>{
-            {0x800, 0x60}, // Register 0x800 should now hold the new RF band value
+            {uint16_t{0x800},
+                uint16_t{0x60}}, // Register 0x800 should now hold the new RF band value
         },
         mem.mem);
 }
@@ -110,8 +120,12 @@ BOOST_AUTO_TEST_CASE(admv1320_set_dsa_test)
 {
     auto mem      = admv1320_mem{}; // Mock memory for the ADMV1320
     auto admv1320 = admv1320_iface::make(
-        [&](const uint16_t addr, const uint16_t data) { mem.poke16(addr, data); },
-        [&](const uint16_t addr) -> uint16_t { return mem.peek16(addr); },
+        [&](const uint32_t addr, const uint16_t data) {
+            mem.poke16(static_cast<uint16_t>(addr), data);
+        },
+        [&](const uint32_t addr) -> uint16_t {
+            return mem.peek16(static_cast<uint16_t>(addr));
+        },
         "ADMV1320_TEST");
 
     // Test setting DSA1 to a valid value
@@ -121,7 +135,7 @@ BOOST_AUTO_TEST_CASE(admv1320_set_dsa_test)
     // Verify the correct register values were written
     UHD_CHECK_REGMAP(
         std::map<uint16_t, uint16_t>{
-            {0x28B, 0x0A}, // Register 0x28B holds the DSA1 value
+            {uint16_t{0x28B}, uint16_t{0x0A}}, // Register 0x28B holds the DSA1 value
         },
         mem.mem);
     BOOST_CHECK_EQUAL(result, 10); // Ensure the returned value matches the input
@@ -133,7 +147,7 @@ BOOST_AUTO_TEST_CASE(admv1320_set_dsa_test)
     // Verify the correct register values were written
     UHD_CHECK_REGMAP(
         std::map<uint16_t, uint16_t>{
-            {0x28B, 0x7A},
+            {uint16_t{0x28B}, uint16_t{0x7A}},
         },
         mem.mem);
     BOOST_CHECK_EQUAL(result, 7);
@@ -146,7 +160,8 @@ BOOST_AUTO_TEST_CASE(admv1320_set_dsa_test)
     // Verify the register value is clamped to 15
     UHD_CHECK_REGMAP(
         std::map<uint16_t, uint16_t>{
-            {0x28B, 0x7F}, // Register 0x28B should hold the clamped DSA1 value
+            {uint16_t{0x28B},
+                uint16_t{0x7F}}, // Register 0x28B should hold the clamped DSA1 value
         },
         mem.mem);
     BOOST_CHECK_EQUAL(result, 15); // Ensure the returned value is clamped to 15

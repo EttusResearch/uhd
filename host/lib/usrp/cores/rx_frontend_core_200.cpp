@@ -46,7 +46,7 @@ const std::complex<double> rx_frontend_core_200::DEFAULT_IQ_BALANCE_VALUE =
 class rx_frontend_core_200_impl : public rx_frontend_core_200
 {
 public:
-    rx_frontend_core_200_impl(wb_iface::sptr iface, const size_t base)
+    rx_frontend_core_200_impl(wb_iface::sptr iface, const uint32_t base)
         : _i_dc_off(0), _q_dc_off(0), _iface(iface), _base(base)
     {
         // NOP
@@ -106,11 +106,11 @@ public:
 private:
     int32_t _i_dc_off, _q_dc_off;
     wb_iface::sptr _iface;
-    const size_t _base;
+    const uint32_t _base;
 };
 
 rx_frontend_core_200::sptr rx_frontend_core_200::make(
-    wb_iface::sptr iface, const size_t base)
+    wb_iface::sptr iface, const uint32_t base)
 {
     return sptr(new rx_frontend_core_200_impl(iface, base));
 }

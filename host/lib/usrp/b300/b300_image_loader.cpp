@@ -16,6 +16,7 @@
 #include <uhd/utils/paths.hpp>
 #include <uhd/utils/static.hpp>
 #include <uhdlib/usrp/cores/i2c_core_100_wb32.hpp>
+#include <uhdlib/utils/narrow.hpp>
 #include <algorithm>
 #include <cctype>
 #include <chrono>
@@ -407,7 +408,7 @@ std::vector<uint8_t> b300_image_loader_helper::writeBinToFlash(
     file.close();
     uint32_t flash_offset = _writeUserBitstream(write_bytes);
     std::vector<uint8_t> read_bytes =
-        _readBlock8Internal(flash_offset, write_bytes.size());
+        _readBlock8Internal(flash_offset, uhd::narrow_cast<uint32_t>(write_bytes.size()));
 
     if (write_bytes == read_bytes) {
         _sendCommandGetData(READ_RST_CTRL);
@@ -439,7 +440,7 @@ std::vector<uint8_t> b300_image_loader_helper::writeBinToFlash(
 bool b300_image_loader_helper::_writeToFlash(
     uint32_t offset, const std::vector<uint8_t>& u8_data)
 {
-    uint32_t byte_count = u8_data.size();
+    uint32_t byte_count = uhd::narrow_cast<uint32_t>(u8_data.size());
     if (byte_count == 0) {
         throw uhd::runtime_error("Attempted to write empty data to flash!");
     }
@@ -576,7 +577,7 @@ void b300_image_loader_helper::_eraseBlock(uint32_t offset, uint8_t command)
 uint32_t b300_image_loader_helper::_writeDataBlock(
     uint32_t address, const std::vector<uint16_t>& u16_array)
 {
-    uint32_t words_to_write = u16_array.size();
+    uint32_t words_to_write = uhd::narrow_cast<uint32_t>(u16_array.size());
     if (words_to_write == 0) {
         return 0;
     }

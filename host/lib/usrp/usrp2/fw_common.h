@@ -39,7 +39,7 @@ typedef struct
 // udp ports for the usrp2 communication
 // Dynamic and/or private ports: 49152-65535
 #define USRP2_UDP_CTRL_PORT 49152
-//#define USRP2_UDP_UPDATE_PORT 49154
+// #define USRP2_UDP_UPDATE_PORT 49154
 #define USRP2_UDP_RX_DSP0_PORT   49156
 #define USRP2_UDP_TX_DSP0_PORT   49157
 #define USRP2_UDP_RX_DSP1_PORT   49158

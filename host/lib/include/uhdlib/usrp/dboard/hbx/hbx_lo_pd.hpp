@@ -22,7 +22,7 @@ class hbx_lo_pd final : public hbx_cpld_ctrl::spi_transactor
 {
 public:
     // Pass in our power detector address and poke/peek functions
-    hbx_lo_pd(size_t start_address,
+    hbx_lo_pd(uint32_t start_address,
         hbx_cpld_ctrl::poke_fn_type&& poke_fn,
         hbx_cpld_ctrl::peek_fn_type&& peek_fn);
 

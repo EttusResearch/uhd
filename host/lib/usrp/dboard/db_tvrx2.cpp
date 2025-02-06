@@ -83,7 +83,7 @@ struct tvrx2_tda18272_rfcal_coeffs_t
     tvrx2_tda18272_rfcal_coeffs_t(void) : cal_number(0), RF_A1(0), RF_B1(0) {}
     tvrx2_tda18272_rfcal_coeffs_t(uint32_t num) : RF_A1(0), RF_B1(0)
     {
-        cal_number = num;
+        cal_number = static_cast<uint8_t>(num);
     }
 };
 
@@ -741,13 +741,13 @@ static const uhd::dict<std::string, std::string> tvrx2_sd_name_to_conn{
 };
 
 static const uhd::dict<std::string, uint8_t> tvrx2_sd_name_to_i2c_addr{
-    {"RX1", 0x63},
-    {"RX2", 0x60}
+    {"RX1", uint8_t{0x63}},
+    {"RX2", uint8_t{0x60}}
 };
 
 static const uhd::dict<std::string, uint8_t> tvrx2_sd_name_to_irq_io{
-    {"RX1", (RX1_IRQ)},
-    {"RX2", (RX2_IRQ)}
+    {"RX1", uint8_t{RX1_IRQ}},
+    {"RX2", uint8_t{RX2_IRQ}}
 };
 
 static const uhd::dict<std::string, dboard_iface::aux_dac_t> tvrx2_sd_name_to_dac{
@@ -1166,7 +1166,8 @@ double tvrx2::get_scaled_rf_freq(void)
 
 void tvrx2::set_scaled_if_freq(double if_freq)
 {
-    _tda18272hnm_regs.if_freq = int(_freq_scalar * if_freq / (50e3)); // max 12.8MHz??
+    _tda18272hnm_regs.if_freq =
+        static_cast<uint8_t>(int(_freq_scalar * if_freq / (50e3))); // max 12.8MHz??
 }
 
 double tvrx2::get_scaled_if_freq(void)
@@ -1193,7 +1194,8 @@ void tvrx2::send_reg(uint8_t start_reg, uint8_t stop_reg)
 
         // get the register data
         for (int i = 0; i < num_bytes; i++) {
-            regs_vector[1 + i] = _tda18272hnm_regs.get_reg(start_addr + i);
+            regs_vector[1 + i] =
+                _tda18272hnm_regs.get_reg(static_cast<uint8_t>(start_addr + i));
             UHD_LOGGER_TRACE("TVRX")
                 << boost::format("TVRX2 (%s, 0x%02x): send reg 0x%02x, value 0x%04x, "
                                  "start_addr = 0x%04x, num_bytes %d")
@@ -1562,14 +1564,14 @@ void tvrx2::test_rf_filter_robustness(void)
 
     read_reg(0x38, 0x43);
 
-    uhd::dict<std::string, uint8_t> filter_cal_regs{{"VHFLow_0", 0x38},
-        {"VHFLow_1", 0x3a},
-        {"VHFHigh_0", 0x3b},
-        {"VHFHigh_1", 0x3d},
-        {"UHFLow_0", 0x3e},
-        {"UHFLow_1", 0x40},
-        {"UHFHigh_0", 0x41},
-        {"UHFHigh_1", 0x43}};
+    uhd::dict<std::string, uint8_t> filter_cal_regs{{"VHFLow_0", uint8_t{0x38}},
+        {"VHFLow_1", uint8_t{0x3a}},
+        {"VHFHigh_0", uint8_t{0x3b}},
+        {"VHFHigh_1", uint8_t{0x3d}},
+        {"UHFLow_0", uint8_t{0x3e}},
+        {"UHFLow_1", uint8_t{0x40}},
+        {"UHFHigh_0", uint8_t{0x41}},
+        {"UHFHigh_1", uint8_t{0x43}}};
 
     for (const std::string& name : filter_cal_regs.keys()) {
         uint8_t cal_result = _tda18272hnm_regs.get_reg(filter_cal_regs[name]);

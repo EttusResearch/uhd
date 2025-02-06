@@ -18,8 +18,8 @@ constexpr auto LOG_ID = "B2xx_EEPROM";
 
 struct eeprom_field_t
 {
-    size_t offset;
-    size_t length;
+    uint16_t offset;
+    uint16_t length;
 };
 
 // EEPROM map information is duplicated in common_const.h for the

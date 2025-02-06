@@ -200,14 +200,15 @@ public:
         for (size_t port = 0; port < _num_output_ports; port++) {
             _register_output_props(port);
             _replay_reg_iface.poke32(REG_PLAY_ITEM_SIZE_ADDR,
-                uhd::convert::get_bytes_per_item(_play_type.at(port).get()),
+                static_cast<uint32_t>(
+                    uhd::convert::get_bytes_per_item(_play_type.at(port).get())),
                 port);
             _replay_reg_iface.poke64(
                 REG_PLAY_BASE_ADDR_LO_ADDR, _play_offset.at(port).get(), port);
             _replay_reg_iface.poke64(
                 REG_PLAY_BUFFER_SIZE_LO_ADDR, _play_size.at(port).get(), port);
             _replay_reg_iface.poke32(REG_PLAY_WORDS_PER_PKT_ADDR,
-                (_payload_size.at(port).get()) / _word_size,
+                static_cast<uint32_t>((_payload_size.at(port).get()) / _word_size),
                 port);
             // The register to get the command FIFO space was added in v1.1
             if (_fpga_compat >= 0x00010001) {
@@ -357,12 +358,13 @@ public:
 
     uint32_t get_max_items_per_packet(const size_t port) const override
     {
-        return _payload_size.at(port).get() / get_play_item_size(port);
+        return _payload_size.at(port).get()
+               / static_cast<uint32_t>(get_play_item_size(port));
     }
 
     uint32_t get_max_packet_size(const size_t port) const override
     {
-        return _payload_size.at(port).get() + get_chdr_hdr_len();
+        return static_cast<uint32_t>(_payload_size.at(port).get() + get_chdr_hdr_len());
     }
 
     io_type_t get_play_type(const size_t port) const override
@@ -414,15 +416,16 @@ public:
 
     void set_max_items_per_packet(const uint32_t ipp, const size_t port) override
     {
-        const uint32_t item_size = get_play_item_size(port);
+        const uint32_t item_size = static_cast<uint32_t>(get_play_item_size(port));
         set_property<uint32_t>(
             PROP_KEY_PYLD_SIZE, ipp * item_size, {res_source_info::USER, port});
     }
 
     void set_max_packet_size(const uint32_t size, const size_t port) override
     {
-        set_property<uint32_t>(
-            PROP_KEY_PYLD_SIZE, size - get_chdr_hdr_len(), {res_source_info::USER, port});
+        set_property<uint32_t>(PROP_KEY_PYLD_SIZE,
+            size - static_cast<uint32_t>(get_chdr_hdr_len()),
+            {res_source_info::USER, port});
     }
 
     void issue_stream_cmd(const uhd::stream_cmd_t& stream_cmd, const size_t port) override
@@ -597,9 +600,10 @@ private:
         const uint64_t play_offset   = 0;
         const uint64_t play_size     = _mem_size;
         const bool play_follow_mode  = false;
-        const uint32_t max_payload =
+        const size_t max_payload =
             get_max_payload_size({res_source_info::OUTPUT_EDGE, port});
-        const uint32_t payload_size = max_payload - (max_payload % DEFAULT_MULT);
+        const uint32_t payload_size =
+            static_cast<uint32_t>(max_payload - (max_payload % DEFAULT_MULT));
 
         // Initialize properties
         _play_type.emplace_back(property_t<std::string>(
@@ -660,7 +664,8 @@ private:
 
     void _set_play_type(const io_type_t type, const size_t port)
     {
-        uint32_t play_item_size = uhd::convert::get_bytes_per_item(type);
+        uint32_t play_item_size =
+            static_cast<uint32_t>(uhd::convert::get_bytes_per_item(type));
         _replay_reg_iface.poke32(REG_PLAY_ITEM_SIZE_ADDR, play_item_size, port);
     }
 
@@ -712,8 +717,8 @@ private:
     // property value to a legal value if necessary.
     void _set_payload_size(const uint32_t payload_size, const size_t port)
     {
-        const size_t max_pyld_size =
-            get_max_payload_size({res_source_info::OUTPUT_EDGE, port}, true);
+        const uint32_t max_pyld_size = static_cast<uint32_t>(
+            get_max_payload_size({res_source_info::OUTPUT_EDGE, port}, true));
         uint32_t new_pyld_size = payload_size;
         if (new_pyld_size > max_pyld_size) {
             new_pyld_size = max_pyld_size;
@@ -727,10 +732,10 @@ private:
         //   - Replay word size (_word_size)
         //   - Atomic item size (e.g., the radio word size)
         //   - Configured item size (e.g., sample size)
-        const uint32_t item_size        = get_play_item_size(port);
-        const uint32_t atomic_item_size = _atomic_item_size_out.at(port).get();
-        const uint32_t min_chunk        = std::lcm<uint32_t>(
-            std::lcm<uint32_t>(item_size, atomic_item_size), _word_size);
+        const size_t item_size        = get_play_item_size(port);
+        const size_t atomic_item_size = _atomic_item_size_out.at(port).get();
+        const uint32_t min_chunk      = static_cast<uint32_t>(
+            std::lcm<size_t>(std::lcm<size_t>(item_size, atomic_item_size), _word_size));
 
         if (new_pyld_size % min_chunk != 0) {
             const uint32_t coerced_size = new_pyld_size - (new_pyld_size % min_chunk);

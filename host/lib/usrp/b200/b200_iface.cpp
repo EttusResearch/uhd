@@ -182,7 +182,7 @@ public:
             0,
             offset | (uint16_t(addr) << 8),
             (unsigned char*)&bytes[0],
-            bytes.size());
+            static_cast<uint16_t>(bytes.size()));
 
         if (ret < 0)
             throw uhd::io_error((boost::format("Failed to write EEPROM (%d: %s)") % ret
@@ -202,7 +202,7 @@ public:
             0,
             offset | (uint16_t(addr) << 8),
             (unsigned char*)&recv_bytes[0],
-            num_bytes);
+            static_cast<uint16_t>(num_bytes));
 
         if (bytes_read < 0)
             throw uhd::io_error((boost::format("Failed to read EEPROM (%d: %s)")
@@ -510,7 +510,8 @@ public:
 
         // Request loopback read, which will indicate the firmware's current control
         // request buffer size
-        int nread = fx3_control_read(B200_VREQ_LOOP, 0, 0, out_buff, transfer_size, 1000);
+        int nread = fx3_control_read(
+            B200_VREQ_LOOP, 0, 0, out_buff, static_cast<uint16_t>(transfer_size), 1000);
         if (nread < 0)
             throw uhd::io_error(
                 (boost::format(
@@ -539,8 +540,12 @@ public:
 
         memset(out_buff, 0x00, sizeof(out_buff));
         bytes_to_xfer = 1;
-        ret =
-            fx3_control_write(B200_VREQ_FPGA_CONFIG, 0, 0, out_buff, bytes_to_xfer, 1000);
+        ret           = fx3_control_write(B200_VREQ_FPGA_CONFIG,
+            0,
+            0,
+            out_buff,
+            static_cast<uint16_t>(bytes_to_xfer),
+            1000);
         if (ret < 0)
             throw uhd::io_error((boost::format("Failed to start FPGA config (%d: %s)")
                                  % ret % libusb_error_name(ret))
@@ -571,8 +576,12 @@ public:
         }
 
         bytes_to_xfer = 1;
-        ret =
-            fx3_control_write(B200_VREQ_FPGA_START, 0, 0, out_buff, bytes_to_xfer, 1000);
+        ret           = fx3_control_write(B200_VREQ_FPGA_START,
+            0,
+            0,
+            out_buff,
+            static_cast<uint16_t>(bytes_to_xfer),
+            1000);
         if (ret < 0)
             throw uhd::io_error((boost::format("Failed to start FPGA bitstream (%d: %s)")
                                  % ret % libusb_error_name(ret))
@@ -693,8 +702,12 @@ public:
 
         // Request loopback read, which will indicate the firmware's current control
         // request buffer size
-        int nread =
-            fx3_control_read(B200_VREQ_LOOP, 0, 0, out_buff.data(), transfer_size, 1000);
+        int nread = fx3_control_read(B200_VREQ_LOOP,
+            0,
+            0,
+            out_buff.data(),
+            static_cast<uint16_t>(transfer_size),
+            1000);
         if (nread < 0) {
             throw uhd::io_error((boost::format("load_bootloader: unable to complete "
                                                "firmware loopback request (%d: %s)")
@@ -730,7 +743,7 @@ public:
             // Send the data to the device
             int nwritten = fx3_control_write(B200_VREQ_EEPROM_WRITE,
                 0,
-                bytes_sent,
+                static_cast<uint16_t>(bytes_sent),
                 out_buff.data(),
                 transfer_count,
                 5000);

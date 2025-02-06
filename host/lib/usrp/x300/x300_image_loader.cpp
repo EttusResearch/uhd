@@ -18,6 +18,7 @@
 #include <uhd/utils/static.hpp>
 #include <uhdlib/transport/nirio/niusrprio_session.h>
 #include <uhdlib/transport/nirio/status.h>
+#include <uhdlib/utils/narrow.hpp>
 #include <boost/algorithm/string.hpp>
 #include <boost/property_tree/ptree.hpp>
 #include <boost/property_tree/xml_parser.hpp>
@@ -37,12 +38,10 @@ using namespace uhd::transport;
 #define X300_FPGA_BIN_SIZE_BYTES 15877916
 #define X300_FPGA_BIT_SIZE_BYTES 15878042
 #define X300_FPGA_PROG_UDP_PORT  49157
-#define X300_FLASH_SECTOR_SIZE   131072
-#define X300_PACKET_SIZE_BYTES   256
-#define X300_FPGA_SECTOR_START   32
-#define X300_MAX_RESPONSE_BYTES  128
-#define UDP_TIMEOUT              3
-#define FPGA_LOAD_TIMEOUT        15
+constexpr uint32_t X300_FLASH_SECTOR_SIZE = 131072;
+constexpr uint32_t X300_PACKET_SIZE_BYTES = 256;
+constexpr uint32_t X300_FPGA_SECTOR_START = 32;
+constexpr double UDP_TIMEOUT              = 3.0; // seconds
 
 /*
  * Bitstream header pattern
@@ -354,9 +353,11 @@ static void x300_ethernet_load(x300_session_t& session)
 
             // Set burn location
             pkt_out.sector =
-                htonx<uint32_t>(X300_FPGA_SECTOR_START + (i / X300_FLASH_SECTOR_SIZE));
-            pkt_out.index = htonx<uint32_t>((j % X300_FLASH_SECTOR_SIZE) / 2);
-            pkt_out.size  = htonx<uint32_t>(X300_PACKET_SIZE_BYTES / 2);
+                htonx<uint32_t>(X300_FPGA_SECTOR_START
+                                + (static_cast<uint32_t>(i) / X300_FLASH_SECTOR_SIZE));
+            pkt_out.index =
+                htonx<uint32_t>((static_cast<uint32_t>(j) % X300_FLASH_SECTOR_SIZE) / 2);
+            pkt_out.size = htonx<uint32_t>(X300_PACKET_SIZE_BYTES / 2);
 
             // Read next piece of image
             memset(pkt_out.data8, 0, X300_PACKET_SIZE_BYTES);
@@ -526,9 +527,10 @@ static void x300_ethernet_read(x300_session_t& session)
         // Each packet
         while (pkt_count < image_size and pkt_count < (i + X300_FLASH_SECTOR_SIZE)) {
             // Set burn location
-            pkt_out.sector =
-                htonx<uint32_t>(X300_FPGA_SECTOR_START + (i / X300_FLASH_SECTOR_SIZE));
-            pkt_out.index = htonx<uint32_t>((pkt_count % X300_FLASH_SECTOR_SIZE) / 2);
+            pkt_out.sector = htonx<uint32_t>(uhd::narrow_cast<uint32_t>(
+                X300_FPGA_SECTOR_START + (i / X300_FLASH_SECTOR_SIZE)));
+            pkt_out.index  = htonx<uint32_t>(
+                uhd::narrow_cast<uint32_t>((pkt_count % X300_FLASH_SECTOR_SIZE) / 2));
 
             len =
                 x300_send_and_recv(session.read_xport, flags, &pkt_out, session.data_in);

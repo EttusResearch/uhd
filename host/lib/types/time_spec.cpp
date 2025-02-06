@@ -47,6 +47,12 @@ time_spec_t::time_spec_t(int64_t full_secs, long tick_count, double tick_rate)
     time_spec_init(full_secs, frac_secs);
 }
 
+time_spec_t::time_spec_t(int64_t full_secs, long long tick_count, double tick_rate)
+{
+    const double frac_secs = tick_count / tick_rate;
+    time_spec_init(full_secs, frac_secs);
+}
+
 time_spec_t time_spec_t::from_ticks(long long ticks, double tick_rate)
 {
     const long long rate_i      = (long long)(tick_rate);

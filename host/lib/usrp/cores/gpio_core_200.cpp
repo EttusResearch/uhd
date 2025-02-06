@@ -32,7 +32,7 @@ gpio_core_200::~gpio_core_200(void)
 class gpio_core_200_impl : public gpio_core_200
 {
 public:
-    gpio_core_200_impl(wb_iface::sptr iface, const size_t base, const size_t rb_addr)
+    gpio_core_200_impl(wb_iface::sptr iface, const uint32_t base, const uint32_t rb_addr)
         : _iface(iface), _base(base), _rb_addr(rb_addr), _first_atr(true)
     { /* NOP */
     }
@@ -121,10 +121,10 @@ public:
 
 private:
     wb_iface::sptr _iface;
-    const size_t _base;
-    const size_t _rb_addr;
+    const uint32_t _base;
+    const uint32_t _rb_addr;
     bool _first_atr;
-    uhd::dict<size_t, uint32_t> _update_cache;
+    uhd::dict<uint32_t, uint32_t> _update_cache;
 
     uhd::dict<unit_t, uint16_t> _pin_ctrl, _gpio_out, _gpio_ddr;
     uhd::dict<unit_t, uhd::dict<atr_reg_t, uint16_t>> _atr_regs;
@@ -144,7 +144,7 @@ private:
 
     void update(const atr_reg_t atr)
     {
-        size_t addr;
+        uint32_t addr;
         switch (atr) {
             case gpio_atr::ATR_REG_IDLE:
                 addr = REG_GPIO_IDLE;
@@ -184,7 +184,7 @@ private:
 };
 
 gpio_core_200::sptr gpio_core_200::make(
-    wb_iface::sptr iface, const size_t base, const size_t rb_addr)
+    wb_iface::sptr iface, const uint32_t base, const uint32_t rb_addr)
 {
     return sptr(new gpio_core_200_impl(iface, base, rb_addr));
 }
@@ -197,7 +197,7 @@ gpio_core_200_32wo::~gpio_core_200_32wo(void)
 class gpio_core_200_32wo_impl : public gpio_core_200_32wo
 {
 public:
-    gpio_core_200_32wo_impl(wb_iface::sptr iface, const size_t base)
+    gpio_core_200_32wo_impl(wb_iface::sptr iface, const uint32_t base)
         : _iface(iface), _base(base)
     {
         set_ddr_reg();
@@ -233,10 +233,11 @@ public:
 
 private:
     wb_iface::sptr _iface;
-    const size_t _base;
+    const uint32_t _base;
 };
 
-gpio_core_200_32wo::sptr gpio_core_200_32wo::make(wb_iface::sptr iface, const size_t base)
+gpio_core_200_32wo::sptr gpio_core_200_32wo::make(
+    wb_iface::sptr iface, const uint32_t base)
 {
     return sptr(new gpio_core_200_32wo_impl(iface, base));
 }

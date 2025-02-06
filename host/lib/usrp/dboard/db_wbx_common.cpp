@@ -159,7 +159,7 @@ double wbx_base::set_rx_gain(double gain, const std::string& name)
 {
     assert_has(wbx_rx_gain_ranges.keys(), name, "wbx rx gain name");
     if (name == "PGA0") {
-        uint16_t io_bits = rx_pga0_gain_to_iobits(gain);
+        uint16_t io_bits = static_cast<uint16_t>(rx_pga0_gain_to_iobits(gain));
         _rx_gains[name]  = gain;
 
         // write the new gain to rx gpio outputs

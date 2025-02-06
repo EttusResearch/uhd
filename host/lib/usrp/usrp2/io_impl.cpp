@@ -49,7 +49,8 @@ public:
      * Make a new flow control monitor.
      * \param max_seqs_out num seqs before throttling
      */
-    flow_control_monitor(seq_type max_seqs_out) : _max_seqs_out(max_seqs_out)
+    flow_control_monitor(size_t max_seqs_out)
+        : _max_seqs_out(static_cast<seq_type>(max_seqs_out))
     {
         this->clear();
         _ready_fcn = std::bind(&flow_control_monitor::ready, this);

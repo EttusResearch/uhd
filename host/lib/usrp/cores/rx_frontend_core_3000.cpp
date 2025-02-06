@@ -27,8 +27,8 @@ using namespace uhd;
 #define FLAG_DSP_RX_MAPPING_INVERT_Q    (1 << 2)
 #define FLAG_DSP_RX_MAPPING_INVERT_I    (1 << 3)
 #define FLAG_DSP_RX_MAPPING_DOWNCONVERT (1 << 4)
-//#define FLAG_DSP_RX_MAPPING_RESERVED    (1 << 5)
-//#define FLAG_DSP_RX_MAPPING_RESERVED    (1 << 6)
+// #define FLAG_DSP_RX_MAPPING_RESERVED    (1 << 5)
+// #define FLAG_DSP_RX_MAPPING_RESERVED    (1 << 6)
 #define FLAG_DSP_RX_MAPPING_BYPASS_ALL (1 << 7)
 
 #define OFFSET_FIXED (1ul << 31)
@@ -62,7 +62,7 @@ class rx_frontend_core_3000_impl : public rx_frontend_core_3000
 {
 public:
     rx_frontend_core_3000_impl(
-        wb_iface::sptr iface, const size_t base, const size_t reg_offset)
+        wb_iface::sptr iface, const uint32_t base, const uint32_t reg_offset)
         : _i_dc_off(0)
         , _q_dc_off(0)
         , _adc_rate(0.0)
@@ -195,16 +195,16 @@ private:
     double _adc_rate;
     fe_connection_t _fe_conn;
     wb_iface::sptr _iface;
-    const size_t _rx_fe_mag_corr_reg;
-    const size_t _rx_fe_phase_corr_reg;
-    const size_t _rx_fe_offset_i_reg;
-    const size_t _rx_fe_offset_q_reg;
-    const size_t _rx_fe_mapping_reg;
-    const size_t _rx_fe_het_cordic_phase_reg;
+    const uint32_t _rx_fe_mag_corr_reg;
+    const uint32_t _rx_fe_phase_corr_reg;
+    const uint32_t _rx_fe_offset_i_reg;
+    const uint32_t _rx_fe_offset_q_reg;
+    const uint32_t _rx_fe_mapping_reg;
+    const uint32_t _rx_fe_het_cordic_phase_reg;
 };
 
 rx_frontend_core_3000::sptr rx_frontend_core_3000::make(
-    wb_iface::sptr iface, const size_t base, const size_t reg_offset)
+    wb_iface::sptr iface, const uint32_t base, const uint32_t reg_offset)
 {
     return sptr(new rx_frontend_core_3000_impl(iface, base, reg_offset));
 }

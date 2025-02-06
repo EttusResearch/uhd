@@ -185,8 +185,8 @@ std::optional<device_addr_t> mpmd_mboard_impl::is_device_reachable(
         "MPMD", "Checking accessibility of device `" << device_addr.to_string() << "'");
     UHD_ASSERT_THROW(device_addr.has_key(MGMT_ADDR_KEY));
     const std::string rpc_addr = device_addr.get(MGMT_ADDR_KEY);
-    const size_t rpc_port =
-        device_addr.cast<size_t>(mpmd_impl::MPM_RPC_PORT_KEY, mpmd_impl::MPM_RPC_PORT);
+    const uint16_t rpc_port =
+        device_addr.cast<uint16_t>(mpmd_impl::MPM_RPC_PORT_KEY, mpmd_impl::MPM_RPC_PORT);
     // 1) Read back device info
     dev_info device_info_dict;
     try {

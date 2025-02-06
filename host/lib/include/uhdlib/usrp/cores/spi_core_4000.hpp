@@ -34,20 +34,21 @@ public:
     virtual ~spi_core_4000(void) = default;
 
     //! makes a new spi core from iface and peripheral base
-    static sptr make(uhd::wb_iface::sptr iface, const size_t base, const size_t readback);
+    static sptr make(
+        uhd::wb_iface::sptr iface, const uint32_t base, const uint32_t readback);
 
     //! makes a new spi core from register iface and peripheral
     static sptr make(poke32_fn_t&& poke32_fn,
         poke64_fn_t&& poke64_fn,
         peek32_fn_t&& peek32_fn,
         poll32_fn_t&& poll32_fn,
-        const size_t spi_periph_cfg,
-        const size_t spi_transaction_cfg,
-        const size_t spi_transaction_go,
-        const size_t spi_transaction_lsb,
-        const size_t spi_status,
-        const size_t spi_full_response_msb,
-        const size_t spi_controller_info);
+        const uint32_t spi_periph_cfg,
+        const uint32_t spi_transaction_cfg,
+        const uint32_t spi_transaction_go,
+        const uint32_t spi_transaction_lsb,
+        const uint32_t spi_status,
+        const uint32_t spi_full_response_msb,
+        const uint32_t spi_controller_info);
 
     //! Configures the SPI transaction. The vector index refers to the peripheral number.
     virtual void set_spi_periph_config(

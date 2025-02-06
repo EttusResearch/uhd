@@ -13,6 +13,7 @@
 #include <uhd/utils/log.hpp>
 #include <uhdlib/utils/narrow.hpp>
 #include <boost/format.hpp>
+#include <cmath>
 
 using namespace uhd;
 using namespace uhd::usrp;
@@ -421,7 +422,8 @@ void rhodium_radio_control_impl::_set_lo_output_enabled(
     auto direction = (dir == RX_DIRECTION) ? "RX" : "TX";
     auto name_iter =
         std::find(LO_OUTPUT_PORT_NAMES.begin(), LO_OUTPUT_PORT_NAMES.end(), port_name);
-    auto index = std::distance(LO_OUTPUT_PORT_NAMES.begin(), name_iter);
+    const uint32_t index = uhd::narrow_cast<uint32_t>(
+        std::distance(LO_OUTPUT_PORT_NAMES.begin(), name_iter));
 
     db_rpc().enable_lo_output(direction, index, enabled);
     auto out_enabled   = (dir == RX_DIRECTION) ? _lo_dist_rx_out_enabled
@@ -509,7 +511,7 @@ double rhodium_radio_control_impl::set_tx_lo_gain(
 
     auto index = _get_lo_gain_range().clip(gain);
 
-    _cpld->set_lo_gain(index, TX_DIRECTION);
+    _cpld->set_lo_gain(static_cast<uint32_t>(std::lround(index)), TX_DIRECTION);
     _lo_tx_gain = index;
     return _lo_tx_gain;
 }
@@ -532,7 +534,7 @@ double rhodium_radio_control_impl::set_rx_lo_gain(
 
     auto index = _get_lo_gain_range().clip(gain);
 
-    _cpld->set_lo_gain(index, RX_DIRECTION);
+    _cpld->set_lo_gain(static_cast<uint32_t>(std::lround(index)), RX_DIRECTION);
     _lo_rx_gain = index;
     return _lo_rx_gain;
 }

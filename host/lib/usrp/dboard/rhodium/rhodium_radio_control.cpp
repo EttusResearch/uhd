@@ -310,8 +310,8 @@ double rhodium_radio_control_impl::set_tx_gain(const double gain, const size_t c
     RFNOC_LOG_TRACE("set_tx_gain(gain=" << gain << ", chan=" << chan << ")");
     UHD_ASSERT_THROW(chan == 0);
 
-    auto freq  = this->get_tx_frequency(chan);
-    auto index = get_tx_gain_range(chan).clip(gain);
+    auto freq          = this->get_tx_frequency(chan);
+    const double index = get_tx_gain_range(chan).clip(gain);
 
     auto old_band = _is_tx_lowband(_tx_frequency_at_last_gain_write)
                         ? rhodium_cpld_ctrl::gain_band_t::LOW
@@ -322,8 +322,11 @@ double rhodium_radio_control_impl::set_tx_gain(const double gain, const size_t c
     // The CPLD requires a rewrite of the gain control command on a change of lowband or
     // highband
     if (radio_control_impl::get_tx_gain(chan) != index or old_band != new_band) {
-        RFNOC_LOG_TRACE("Writing new TX gain index: " << index);
-        _cpld->set_gain_index(index, new_band, TX_DIRECTION);
+        // index should already be an integer, but we use lround() to make sure no
+        // floating point shenanigans creep in
+        const uint32_t iindex = static_cast<uint32_t>(std::lround(index));
+        RFNOC_LOG_TRACE("Writing new TX gain index: " << iindex);
+        _cpld->set_gain_index(iindex, new_band, TX_DIRECTION);
         _tx_frequency_at_last_gain_write = freq;
         radio_control_impl::set_tx_gain(index, chan);
     } else {
@@ -339,8 +342,8 @@ double rhodium_radio_control_impl::set_rx_gain(const double gain, const size_t c
     RFNOC_LOG_TRACE("set_rx_gain(gain=" << gain << ", chan=" << chan << ")");
     UHD_ASSERT_THROW(chan == 0);
 
-    auto freq  = this->get_rx_frequency(chan);
-    auto index = get_rx_gain_range(chan).clip(gain);
+    auto freq      = this->get_rx_frequency(chan);
+    uint32_t index = uhd::narrow_cast<uint32_t>(get_rx_gain_range(chan).clip(gain));
 
     auto old_band = _is_rx_lowband(_rx_frequency_at_last_gain_write)
                         ? rhodium_cpld_ctrl::gain_band_t::LOW
@@ -690,7 +693,7 @@ uint32_t rhodium_radio_control_impl::get_gpio_attr(
  *****************************************************************************/
 void rhodium_radio_control_impl::set_db_eeprom(const eeprom_map_t& db_eeprom)
 {
-    const size_t db_idx = get_block_id().get_block_count();
+    const uint32_t db_idx = uhd::narrow_cast<uint32_t>(get_block_id().get_block_count());
     _rpcc->set_db_eeprom(db_idx, db_eeprom);
     _db_eeprom = this->_rpcc->get_db_eeprom(db_idx);
 }
@@ -719,7 +722,8 @@ sensor_value_t rhodium_radio_control_impl::get_rx_sensor(
         return sensor_value_t(
             "all_los", this->get_lo_lock_status(RX_DIRECTION), "locked", "unlocked");
     }
-    return sensor_value_t(db_rpc().get_sensor("RX", name, chan));
+    return sensor_value_t(
+        db_rpc().get_sensor("RX", name, uhd::narrow_cast<uint32_t>(chan)));
 }
 
 std::vector<std::string> rhodium_radio_control_impl::get_tx_sensor_names(size_t) const
@@ -738,7 +742,8 @@ sensor_value_t rhodium_radio_control_impl::get_tx_sensor(
         return sensor_value_t(
             "all_los", this->get_lo_lock_status(TX_DIRECTION), "locked", "unlocked");
     }
-    return sensor_value_t(db_rpc().get_sensor("TX", name, chan));
+    return sensor_value_t(
+        db_rpc().get_sensor("TX", name, uhd::narrow_cast<uint32_t>(chan)));
 }
 
 bool rhodium_radio_control_impl::get_lo_lock_status(const direction_t dir) const

@@ -61,7 +61,7 @@ void transmit_worker(std::vector<std::complex<float>>& buff,
     uhd::tx_metadata_t metadata,
     size_t step,
     size_t index,
-    int num_channels)
+    size_t num_channels)
 {
     std::vector<std::complex<float>*> buffs(num_channels, &buff.front());
 
@@ -112,11 +112,11 @@ void recv_to_file(uhd::usrp::multi_usrp::sptr usrp,
     const std::string& wire_format,
     const std::string& file,
     size_t samps_per_buff,
-    int num_requested_samples,
+    size_t num_requested_samples,
     double receive_time,
     std::vector<size_t> rx_channel_nums)
 {
-    int num_total_samps = 0;
+    size_t num_total_samps = 0;
     // create a receive streamer
     uhd::stream_args_t stream_args(cpu_format, wire_format);
     stream_args.channels             = rx_channel_nums;

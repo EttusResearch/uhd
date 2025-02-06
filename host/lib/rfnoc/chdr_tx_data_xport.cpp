@@ -12,6 +12,7 @@
 #include <uhdlib/rfnoc/rfnoc_common.hpp>
 #include <uhdlib/transport/io_service.hpp>
 #include <uhdlib/transport/link_if.hpp>
+#include <uhdlib/utils/narrow.hpp>
 #include <string>
 
 using namespace uhd;
@@ -262,9 +263,9 @@ static std::pair<chdr_tx_data_xport::fc_params_t, chdr::strc_payload> configure_
             static_cast<uint64_t>(std::ceil(double(capacity.bytes) * fc_freq_ratio)),
             static_cast<uint32_t>(std::ceil(double(capacity.packets) * fc_freq_ratio))};
 
-        const size_t headroom_bytes =
+        const uint64_t headroom_bytes =
             static_cast<uint64_t>(std::ceil(double(capacity.bytes) * fc_headroom_ratio));
-        const size_t headroom_packets = static_cast<uint32_t>(
+        const uint32_t headroom_packets = static_cast<uint32_t>(
             std::ceil(double(capacity.packets) * fc_headroom_ratio));
 
         fc_freq.bytes -= headroom_bytes;

@@ -20,15 +20,15 @@ public:
 
     struct readback_bases_type
     {
-        size_t rb_now;
-        size_t rb_pps;
+        uint32_t rb_now;
+        uint32_t rb_pps;
     };
 
     virtual ~time_core_3000(void) = 0;
 
     //! makes a new time core from iface and slave base
     static sptr make(uhd::wb_iface::sptr iface,
-        const size_t base,
+        const uint32_t base,
         const readback_bases_type& readback_bases);
 
     virtual void self_test(void) = 0;

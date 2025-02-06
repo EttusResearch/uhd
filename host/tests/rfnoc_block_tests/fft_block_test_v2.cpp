@@ -87,9 +87,9 @@ public:
             || (fft_block_control::REG_CAPABILITIES2_ADDR == addr)) {
             // the value in read_memory was set during initialization
         } else if (fft_block_control::REG_CP_INS_LIST_OCC_ADDR == addr) {
-            read_memory[addr] = cp_insertion_list.size();
+            read_memory[addr] = static_cast<uint32_t>(cp_insertion_list.size());
         } else if (fft_block_control::REG_CP_REM_LIST_OCC_ADDR == addr) {
-            read_memory[addr] = cp_removal_list.size();
+            read_memory[addr] = static_cast<uint32_t>(cp_removal_list.size());
         } else {
             read_memory[addr] = write_memory[addr];
         }

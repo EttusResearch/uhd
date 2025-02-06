@@ -22,8 +22,8 @@ public:
     virtual ~tx_dsp_core_200(void) = 0;
 
     static sptr make(uhd::wb_iface::sptr iface,
-        const size_t dsp_base,
-        const size_t ctrl_base,
+        const uint32_t dsp_base,
+        const uint32_t ctrl_base,
         const uint32_t sid);
 
     virtual void clear(void) = 0;

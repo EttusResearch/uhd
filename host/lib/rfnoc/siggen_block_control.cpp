@@ -154,10 +154,9 @@ private:
                 PROP_KEY_CONSTANT_Q, 1.0, {res_source_info::USER, port}});
             _prop_phase_inc.emplace_back(property_t<double>{
                 PROP_KEY_SINE_PHASE_INC, 1.0, {res_source_info::USER, port}});
-            const int default_spp =
-                static_cast<int>(
-                    get_max_payload_size({res_source_info::OUTPUT_EDGE, port}))
-                / uhd::convert::get_bytes_per_item(_prop_type_out.at(port).get());
+            const int default_spp = static_cast<int>(
+                get_max_payload_size({res_source_info::OUTPUT_EDGE, port})
+                / uhd::convert::get_bytes_per_item(_prop_type_out.at(port).get()));
             _prop_spp.emplace_back(property_t<int>{
                 PROP_KEY_SPP, default_spp, {res_source_info::USER, port}});
             register_property(&_prop_enable.back(), [this, port]() {
@@ -263,7 +262,8 @@ private:
                         get_max_payload_size({res_source_info::OUTPUT_EDGE, port}));
                     const int max_samps =
                         max_payload
-                        / uhd::convert::get_bytes_per_item(_prop_type_out.at(port).get());
+                        / static_cast<int>(uhd::convert::get_bytes_per_item(
+                            _prop_type_out.at(port).get()));
                     if (spp > max_samps) {
                         RFNOC_LOG_WARNING("spp value " << spp << " exceeds MTU of "
                                                        << max_payload << "! Coercing to "

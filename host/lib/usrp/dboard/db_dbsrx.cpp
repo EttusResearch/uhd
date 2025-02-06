@@ -89,7 +89,8 @@ private:
 
             // get the register data
             for (int i = 0; i < num_bytes; i++) {
-                regs_vector[1 + i] = _max2118_write_regs.get_reg(start_addr + i);
+                regs_vector[1 + i] =
+                    _max2118_write_regs.get_reg(static_cast<uint8_t>(start_addr + i));
                 UHD_LOGGER_TRACE("DBSRX")
                     << boost::format("DBSRX: send reg 0x%02x, value 0x%04x, start_addr = "
                                      "0x%04x, num_bytes %d")
@@ -347,9 +348,9 @@ done_loop:
     // apply ref_clock, R, and N settings
     this->get_iface()->set_clock_rate(dboard_iface::UNIT_RX, ref_clock);
     ref_clock = this->get_iface()->get_clock_rate(dboard_iface::UNIT_RX);
-    _max2118_write_regs.m_divider = m;
+    _max2118_write_regs.m_divider = static_cast<uint8_t>(m);
     _max2118_write_regs.r_divider = (max2118_write_regs_t::r_divider_t)r;
-    _max2118_write_regs.set_n_divider(N);
+    _max2118_write_regs.set_n_divider(static_cast<uint16_t>(N));
     _max2118_write_regs.ade_vco_ade_read = max2118_write_regs_t::ADE_VCO_ADE_READ_ENABLED;
 
     // compute prescaler variables
@@ -533,7 +534,7 @@ double dbsrx::set_gain(double gain, const std::string& name)
 {
     assert_has(dbsrx_gain_ranges.keys(), name, "dbsrx gain name");
     if (name == "GC2") {
-        _max2118_write_regs.gc2 = gain_to_gc2_vga_reg(gain);
+        _max2118_write_regs.gc2 = static_cast<uint8_t>(gain_to_gc2_vga_reg(gain));
         send_reg(0x5, 0x5);
     } else if (name == "GC1") {
         // write the new voltage to the aux dac
@@ -562,10 +563,10 @@ double dbsrx::set_bandwidth(double bandwidth)
     // NOTE: _max2118_write_regs.m_divider set in set_lo_freq
 
     // compute f_dac setting
-    _max2118_write_regs.f_dac = uhd::clip<int>(
+    _max2118_write_regs.f_dac = static_cast<uint8_t>(uhd::clip<int>(
         int((((bandwidth * _max2118_write_regs.m_divider) / ref_clock) - 4) / 0.145),
         0,
-        127);
+        127));
 
     // determine actual bandwidth
     _bandwidth = double((ref_clock / (_max2118_write_regs.m_divider))

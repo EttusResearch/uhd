@@ -206,7 +206,7 @@ private:
 
         // get the register data
         for (int i = 0; i < 4; i++) {
-            regs_vector[i] = _tuner_4937di5_regs.get_reg(i);
+            regs_vector[i] = _tuner_4937di5_regs.get_reg(static_cast<uint8_t>(i));
             UHD_LOGGER_TRACE("TVRX")
                 << boost::format("tvrx: send reg 0x%02x, value 0x%04x") % int(i)
                        % int(regs_vector[i]);

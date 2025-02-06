@@ -9,6 +9,7 @@
 #include <uhd/utils/log.hpp>
 #include <uhd/utils/math.hpp>
 #include <uhdlib/usrp/dboard/fbx/fbx_dboard.hpp>
+#include <uhdlib/utils/narrow.hpp>
 #include <cstdlib>
 #include <sstream>
 
@@ -18,7 +19,7 @@ namespace uhd { namespace usrp { namespace fbx {
  * Structors
  *****************************************************************************/
 fbx_dboard_impl::fbx_dboard_impl(register_iface& reg_iface,
-    const size_t reg_base_address,
+    const uint32_t reg_base_address,
     time_accessor_fn_type&& time_accessor,
     const size_t db_idx,
     const std::string& radio_slot,
@@ -252,7 +253,7 @@ void fbx_dboard_impl::_validate_lo_name(
  *****************************************************************************/
 eeprom_map_t fbx_dboard_impl::get_db_eeprom()
 {
-    return _mb_rpcc->get_db_eeprom(_db_idx);
+    return _mb_rpcc->get_db_eeprom(uhd::narrow_cast<uint32_t>(_db_idx));
 }
 
 size_t fbx_dboard_impl::get_chan_from_dboard_fe(
@@ -287,7 +288,8 @@ std::string fbx_dboard_impl::get_dboard_fe_from_chan(
  **********************************************************************/
 bool fbx_dboard_impl::select_adc_self_cal_gain(size_t chan, size_t mode)
 {
-    return _mb_rpcc->get_dboard(_db_idx).get_threshold_status(chan, mode, 0);
+    return _mb_rpcc->get_dboard(_db_idx).get_threshold_status(
+        uhd::narrow_cast<uint32_t>(chan), uhd::narrow_cast<uint32_t>(mode), 0);
 }
 
 }}} // namespace uhd::usrp::fbx

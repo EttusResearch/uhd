@@ -30,7 +30,7 @@ public:
     virtual ~rx_dsp_core_3000(void) = 0;
 
     static sptr make(uhd::wb_iface::sptr iface,
-        const size_t dsp_base,
+        const uint32_t dsp_base,
         const bool is_b200 =
             false // TODO: Obsolete this when we switch to the new DDC on the B200
     );

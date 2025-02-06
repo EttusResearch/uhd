@@ -12,6 +12,7 @@
 #include <uhd/utils/compat_check.hpp>
 #include <uhd/utils/log.hpp>
 #include <uhdlib/rfnoc/radio_control_impl.hpp>
+#include <uhdlib/utils/narrow.hpp>
 #include <map>
 #include <numeric>
 #include <tuple>
@@ -22,13 +23,13 @@ namespace uhd { namespace features {
 
 tx_complex_gain_iface::sptr make_tx_complex_gain_iface(
     uhd::rfnoc::multichan_register_iface& regs,
-    const size_t base,
+    const uint32_t base,
     const double tick_rate,
     const size_t nipc);
 
 rx_complex_gain_iface::sptr make_rx_complex_gain_iface(
     uhd::rfnoc::multichan_register_iface& regs,
-    const size_t base,
+    const uint32_t base,
     const double tick_rate,
     const size_t nipc);
 
@@ -151,7 +152,7 @@ radio_control_impl::radio_control_impl(make_args_ptr make_args)
     _type_in.reserve(get_num_input_ports());
     _type_out.reserve(get_num_output_ports());
     for (size_t chan = 0; chan < get_num_output_ports(); ++chan) {
-        const uint32_t max_payload_size =
+        const size_t max_payload_size =
             get_max_payload_size({res_source_info::OUTPUT_EDGE, chan});
         // Default SPP is the maximum value we can fit through the edge, given
         // our MTU, rounded down to the nearest CHDR word.
@@ -242,7 +243,8 @@ radio_control_impl::radio_control_impl(make_args_ptr make_args)
 
                 // spp must be a multiple of the output atomic item size divided
                 // by bytes-per-sample
-                const int spp_multiple = ais_out.get() / (_samp_width / 8);
+                const int spp_multiple =
+                    static_cast<int>(ais_out.get() / (_samp_width / 8));
                 if (spp_multiple > max_spp) {
                     RFNOC_LOG_ERROR("Cannot resolve spp! Must be a multiple of "
                                     << spp_multiple << " but max value is " << max_spp);
@@ -297,7 +299,8 @@ radio_control_impl::radio_control_impl(make_args_ptr make_args)
         _radio_reg_iface.poke32(regmap::REG_TX_ERR_PORT, xbar_port, tx_chan);
         // Set the async message address
         _radio_reg_iface.poke32(regmap::REG_TX_ERR_ADDR,
-            regmap::SWREG_TX_ERR + regmap::SWREG_CHAN_OFFSET * tx_chan,
+            uhd::narrow_cast<uint32_t>(
+                regmap::SWREG_TX_ERR + regmap::SWREG_CHAN_OFFSET * tx_chan),
             tx_chan);
     }
     for (size_t rx_chan = 0; rx_chan < get_num_output_ports(); rx_chan++) {
@@ -311,7 +314,8 @@ radio_control_impl::radio_control_impl(make_args_ptr make_args)
         _radio_reg_iface.poke32(regmap::REG_RX_ERR_PORT, xbar_port, rx_chan);
         // Set the async message address
         _radio_reg_iface.poke32(regmap::REG_RX_ERR_ADDR,
-            regmap::SWREG_RX_ERR + regmap::SWREG_CHAN_OFFSET * rx_chan,
+            uhd::narrow_cast<uint32_t>(
+                regmap::SWREG_RX_ERR + regmap::SWREG_CHAN_OFFSET * rx_chan),
             rx_chan);
     }
     // Now register a function to receive the async messages
@@ -1361,6 +1365,6 @@ void radio_control_impl::async_message_handler(
 
 int radio_control_impl::get_max_spp(const size_t bytes)
 {
-    const int packet_samps = bytes / (_samp_width / 8);
+    const int packet_samps = static_cast<int>(bytes / (_samp_width / 8));
     return packet_samps - (packet_samps % _spc);
 }

@@ -10,6 +10,7 @@
 #include <uhd/utils/log.hpp>
 #include <uhd/utils/math.hpp>
 #include <uhdlib/utils/interpolation.hpp>
+#include <uhdlib/utils/narrow.hpp>
 #include <map>
 #include <string>
 
@@ -111,7 +112,7 @@ public:
         }
         const double f1       = static_cast<double>(f1i);
         const double f2       = static_cast<double>(f2i);
-        const auto gain_iters = get_bounding_iterators(table.at(f1).g2p, gain);
+        const auto gain_iters = get_bounding_iterators(table.at(f1i).g2p, gain);
         const double gain1    = gain_iters.first->first;
         const double gain2    = gain_iters.second->first;
         // Gain is out of bounds
@@ -249,14 +250,14 @@ public:
         }
 
         // Now load it all into the FlatBuffer
-        auto metadata = CreateMetadataDirect(builder,
+        auto metadata  = CreateMetadataDirect(builder,
             _name.c_str(),
             _serial.c_str(),
             _timestamp,
             VERSION_MAJOR,
             VERSION_MINOR);
-        auto power_cal =
-            CreatePowerCalDirect(builder, metadata, &temp_freq_map, get_ref_gain());
+        auto power_cal = CreatePowerCalDirect(
+            builder, metadata, &temp_freq_map, uhd::narrow_cast<int32_t>(get_ref_gain()));
         FinishPowerCalBuffer(builder, power_cal);
         const size_t table_size = builder.GetSize();
         const uint8_t* table    = builder.GetBufferPointer();
@@ -303,7 +304,7 @@ public:
                 add_power_table(power,
                     f_it->min_power(),
                     f_it->max_power(),
-                    f_it->freq(),
+                    static_cast<double>(f_it->freq()),
                     temperature);
             }
         }

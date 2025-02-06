@@ -26,11 +26,11 @@ static void warn_if_old_rfx(const dboard_id_t& dboard_id, const std::string& xx)
     typedef std::tuple<std::string, dboard_id_t, dboard_id_t>
         old_ids_t; // name, rx_id, tx_id
     static const std::vector<old_ids_t> old_rfx_ids{
-        old_ids_t("Flex 400 Classic", 0x0004, 0x0008),
-        old_ids_t("Flex 900 Classic", 0x0005, 0x0009),
-        old_ids_t("Flex 1200 Classic", 0x0006, 0x000a),
-        old_ids_t("Flex 1800 Classic", 0x0030, 0x0031),
-        old_ids_t("Flex 2400 Classic", 0x0007, 0x000b)};
+        old_ids_t("Flex 400 Classic", uint16_t{0x0004}, uint16_t{0x0008}),
+        old_ids_t("Flex 900 Classic", uint16_t{0x0005}, uint16_t{0x0009}),
+        old_ids_t("Flex 1200 Classic", uint16_t{0x0006}, uint16_t{0x000a}),
+        old_ids_t("Flex 1800 Classic", uint16_t{0x0030}, uint16_t{0x0031}),
+        old_ids_t("Flex 2400 Classic", uint16_t{0x0007}, uint16_t{0x000b})};
     for (const old_ids_t& old_id : old_rfx_ids) {
         std::string name;
         dboard_id_t rx_id, tx_id;

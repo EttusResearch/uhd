@@ -14,6 +14,7 @@
 #include <uhd/exception.hpp>
 #include <uhd/utils/log.hpp>
 #include <uhd/utils/scope_exit.hpp>
+#include <uhdlib/utils/narrow.hpp>
 #include <stdint.h>
 #include <boost/format.hpp>
 #include <boost/scoped_array.hpp>
@@ -60,12 +61,11 @@ int freq_is_nearly_equal(double a, double b)
 
 /* This function takes in the calculated maximum number of FIR taps, and
  * returns a number of taps that makes AD9361 happy. */
-int get_num_taps(int max_num_taps)
+size_t get_num_taps(size_t max_num_taps)
 {
-    int num_taps        = 0;
-    int num_taps_list[] = {16, 32, 48, 64, 80, 96, 112, 128};
-    int i;
-    for (i = 1; i < 8; i++) {
+    size_t num_taps        = 0;
+    size_t num_taps_list[] = {16, 32, 48, 64, 80, 96, 112, 128};
+    for (size_t i = 1; i < 8; i++) {
         if (max_num_taps >= num_taps_list[i]) {
             continue;
         } else {
@@ -99,7 +99,7 @@ const double ad9361_device_t::DEFAULT_TX_FREQ = 850e6;
  * themselves.  */
 
 void ad9361_device_t::_program_fir_filter(
-    direction_t direction, chain_t chain, int num_taps, uint16_t* coeffs)
+    direction_t direction, chain_t chain, const size_t num_taps, uint16_t* coeffs)
 {
     uint16_t base;
 
@@ -112,7 +112,7 @@ void ad9361_device_t::_program_fir_filter(
     }
 
     /* Encode number of filter taps for programming register */
-    uint8_t reg_numtaps = (((num_taps / 16) - 1) & 0x07) << 5;
+    uint8_t reg_numtaps = uhd::narrow<uint8_t>((((num_taps / 16) - 1) & 0x07) << 5);
 
     uint8_t reg_chain = 0;
     switch (chain) {
@@ -131,8 +131,8 @@ void ad9361_device_t::_program_fir_filter(
     std::this_thread::sleep_for(std::chrono::milliseconds(1));
 
     /* Zero the unused taps just in case they have stale data */
-    int addr;
-    for (addr = num_taps; addr < 128; addr++) {
+    uint8_t addr;
+    for (addr = static_cast<uint8_t>(num_taps); addr < 128; addr++) {
         _io_iface->poke8(base + 0, addr);
         _io_iface->poke8(base + 1, 0x0);
         _io_iface->poke8(base + 2, 0x0);
@@ -143,7 +143,7 @@ void ad9361_device_t::_program_fir_filter(
 
     /* Iterate through indirect programming of filter coeffs using ADI recomended
      * procedure */
-    for (addr = 0; addr < num_taps; addr++) {
+    for (addr = 0; addr < static_cast<uint8_t>(num_taps); addr++) {
         _io_iface->poke8(base + 0, addr);
         _io_iface->poke8(base + 1, (coeffs[addr]) & 0xff);
         _io_iface->poke8(base + 2, (coeffs[addr] >> 8) & 0xff);
@@ -520,7 +520,7 @@ double ad9361_device_t::_calibrate_secondary_tx_filter(double req_rfbw)
         reg0d1 = 0x0c;
     }
 
-    reg0d2 = cap;
+    reg0d2 = static_cast<uint8_t>(cap);
 
     /* Program the above-calculated values. Sweet. */
     _io_iface->poke8(0x0d2, reg0d2);
@@ -740,7 +740,7 @@ void ad9361_device_t::_setup_adc()
     data[39] = 0x00;
 
     /* Program the registers! */
-    for (size_t i = 0; i < 40; i++) {
+    for (uint32_t i = 0; i < 40; i++) {
         _io_iface->poke8(0x200 + i, data[i]);
     }
 }
@@ -993,7 +993,7 @@ void ad9361_device_t::_program_mixer_gm_subtable()
     /* Program the GM Sub-table. */
     int i;
     for (i = 15; i >= 0; i--) {
-        _io_iface->poke8(0x138, i);
+        _io_iface->poke8(0x138, static_cast<uint8_t>(i));
         _io_iface->poke8(0x139, gain[(15 - i)]);
         _io_iface->poke8(0x13A, 0x00);
         _io_iface->poke8(0x13B, gm[(15 - i)]);
@@ -1140,7 +1140,7 @@ void ad9361_device_t::_setup_synth(direction_t direction, double vcorate)
      * rates. Once we find a match, we use that index to look-up the rest of
      * the register values in the LUT. */
     int vcoindex = 0;
-    for (size_t i = 0; i < 53; i++) {
+    for (int i = 0; i < 53; i++) {
         vcoindex = i;
         if (vcorate > vco_index[i]) {
             break;
@@ -1150,18 +1150,18 @@ void ad9361_device_t::_setup_synth(direction_t direction, double vcorate)
         throw uhd::runtime_error("[ad9361_device_t] vcoindex > 53");
 
     /* Parse the values out of the LUT based on our calculated index... */
-    uint8_t vco_output_level = synth_cal_lut[vcoindex][0];
-    uint8_t vco_varactor     = synth_cal_lut[vcoindex][1];
-    uint8_t vco_bias_ref     = synth_cal_lut[vcoindex][2];
-    uint8_t vco_bias_tcf     = synth_cal_lut[vcoindex][3];
-    uint8_t vco_cal_offset   = synth_cal_lut[vcoindex][4];
-    uint8_t vco_varactor_ref = synth_cal_lut[vcoindex][5];
-    uint8_t charge_pump_curr = synth_cal_lut[vcoindex][6];
-    uint8_t loop_filter_c2   = synth_cal_lut[vcoindex][7];
-    uint8_t loop_filter_c1   = synth_cal_lut[vcoindex][8];
-    uint8_t loop_filter_r1   = synth_cal_lut[vcoindex][9];
-    uint8_t loop_filter_c3   = synth_cal_lut[vcoindex][10];
-    uint8_t loop_filter_r3   = synth_cal_lut[vcoindex][11];
+    uint8_t vco_output_level = static_cast<uint8_t>(synth_cal_lut[vcoindex][0]);
+    uint8_t vco_varactor     = static_cast<uint8_t>(synth_cal_lut[vcoindex][1]);
+    uint8_t vco_bias_ref     = static_cast<uint8_t>(synth_cal_lut[vcoindex][2]);
+    uint8_t vco_bias_tcf     = static_cast<uint8_t>(synth_cal_lut[vcoindex][3]);
+    uint8_t vco_cal_offset   = static_cast<uint8_t>(synth_cal_lut[vcoindex][4]);
+    uint8_t vco_varactor_ref = static_cast<uint8_t>(synth_cal_lut[vcoindex][5]);
+    uint8_t charge_pump_curr = static_cast<uint8_t>(synth_cal_lut[vcoindex][6]);
+    uint8_t loop_filter_c2   = static_cast<uint8_t>(synth_cal_lut[vcoindex][7]);
+    uint8_t loop_filter_c1   = static_cast<uint8_t>(synth_cal_lut[vcoindex][8]);
+    uint8_t loop_filter_r1   = static_cast<uint8_t>(synth_cal_lut[vcoindex][9]);
+    uint8_t loop_filter_c3   = static_cast<uint8_t>(synth_cal_lut[vcoindex][10]);
+    uint8_t loop_filter_r3   = static_cast<uint8_t>(synth_cal_lut[vcoindex][11]);
 
     /* ... annnd program! */
     if (direction == RX) {
@@ -1266,11 +1266,11 @@ double ad9361_device_t::_tune_bbvco(const double rate)
     _io_iface->poke8(0x043, nfrac & 0xFF); // Nfrac[7:0]
     _io_iface->poke8(0x042, (nfrac >> 8) & 0xFF); // Nfrac[15:8]
     _io_iface->poke8(0x041, (nfrac >> 16) & 0xFF); // Nfrac[23:16]
-    _io_iface->poke8(0x044, nint); // Nint
+    _io_iface->poke8(0x044, static_cast<uint8_t>(nint)); // Nint
 
     _calibrate_lock_bbpll();
 
-    _regs.bbpll = (_regs.bbpll & 0xF8) | i;
+    _regs.bbpll = static_cast<uint8_t>((_regs.bbpll & 0xF8) | i);
 
     _bbpll_freq    = actual_vcorate;
     _adcclock_freq = (actual_vcorate / vcodiv);
@@ -2227,10 +2227,10 @@ double ad9361_device_t::set_gain(direction_t direction, chain_t chain, const dou
 
         if (chain == CHAIN_1) {
             _rx1_gain = value;
-            _io_iface->poke8(0x109, gain_index);
+            _io_iface->poke8(0x109, static_cast<uint8_t>(gain_index));
         } else {
             _rx2_gain = value;
-            _io_iface->poke8(0x10c, gain_index);
+            _io_iface->poke8(0x10c, static_cast<uint8_t>(gain_index));
         }
 
         return gain_index;
@@ -2586,7 +2586,7 @@ size_t ad9361_device_t::_get_num_fir_taps(direction_t direction)
     return ((num + 1) * 16);
 }
 
-size_t ad9361_device_t::_get_fir_dec_int(direction_t direction)
+uint32_t ad9361_device_t::_get_fir_dec_int(direction_t direction)
 {
     uint8_t dec_int = 0;
     if (direction == RX)
@@ -2607,7 +2607,7 @@ size_t ad9361_device_t::_get_fir_dec_int(direction_t direction)
 
 std::vector<int16_t> ad9361_device_t::_get_fir_taps(direction_t direction, chain_t chain)
 {
-    int base;
+    uint32_t base;
     size_t num_taps = _get_num_fir_taps(direction);
     uint8_t config;
     uint8_t reg_numtaps = (((num_taps / 16) - 1) & 0x07) << 5;
@@ -2634,7 +2634,7 @@ std::vector<int16_t> ad9361_device_t::_get_fir_taps(direction_t direction, chain
     uint8_t lower_val;
     uint8_t higher_val;
     uint16_t coeff;
-    for (size_t i = 0; i < num_taps; i++) {
+    for (uint8_t i = 0; i < static_cast<uint8_t>(num_taps); i++) {
         _io_iface->poke8(base, 0x00 + i);
         lower_val  = _io_iface->peek8(base + 3);
         higher_val = _io_iface->peek8(base + 4);
@@ -2696,8 +2696,8 @@ filter_info_base::sptr ad9361_device_t::_get_filter_dec_int_3(direction_t direct
     uint8_t enable = 0;
     double rate = _adcclock_freq;
     double full_scale;
-    size_t dec = 0;
-    size_t interpol = 0;
+    uint32_t dec = 0;
+    uint32_t interpol = 0;
     filter_info_base::filter_type type = filter_info_base::DIGITAL_I16;
     std::string name;
     int16_t taps_array_rx[] = {55, 83, 0, -393, -580, 0, 1914, 4041, 5120, 4041, 1914, 0, -580, -393, 0, 83, 55};
@@ -2745,7 +2745,7 @@ filter_info_base::sptr ad9361_device_t::_get_filter_dec_int_3(direction_t direct
         rate,
         interpol,
         dec,
-        full_scale,
+        static_cast<int16_t>(full_scale),
         taps.size(),
         taps));
     return ret;
@@ -2756,8 +2756,8 @@ filter_info_base::sptr ad9361_device_t::_get_filter_hb_3(direction_t direction)
     uint8_t enable                     = 0;
     double rate                        = _adcclock_freq;
     double full_scale                  = 0;
-    size_t dec                         = 1;
-    size_t interpol                    = 1;
+    uint32_t dec                       = 1;
+    uint32_t interpol                  = 1;
     filter_info_base::filter_type type = filter_info_base::DIGITAL_I16;
     int16_t taps_array_rx[]            = {1, 4, 6, 4, 1};
     int16_t taps_array_tx[]            = {1, 2, 1};
@@ -2797,7 +2797,7 @@ filter_info_base::sptr ad9361_device_t::_get_filter_hb_3(direction_t direction)
             rate,
             interpol,
             dec,
-            full_scale,
+            static_cast<int16_t>(full_scale),
             taps.size(),
             taps));
     return hb;
@@ -2808,8 +2808,8 @@ filter_info_base::sptr ad9361_device_t::_get_filter_hb_2(direction_t direction)
     uint8_t enable                     = 0;
     double rate                        = _adcclock_freq;
     double full_scale                  = 0;
-    size_t dec                         = 1;
-    size_t interpol                    = 1;
+    uint32_t dec                       = 1;
+    uint32_t interpol                  = 1;
     filter_info_base::filter_type type = filter_info_base::DIGITAL_I16;
     int16_t taps_array[]               = {-9, 0, 73, 128, 73, 0, -9};
     std::vector<int16_t> taps(
@@ -2860,7 +2860,7 @@ filter_info_base::sptr ad9361_device_t::_get_filter_hb_2(direction_t direction)
         rate,
         interpol,
         dec,
-        full_scale,
+        static_cast<int16_t>(full_scale),
         taps.size(),
         taps));
     return hb;
@@ -2871,8 +2871,8 @@ filter_info_base::sptr ad9361_device_t::_get_filter_hb_1(direction_t direction)
     uint8_t enable                     = 0;
     double rate                        = 0;
     double full_scale                  = 0;
-    size_t dec                         = 1;
-    size_t interpol                    = 1;
+    uint32_t dec                       = 1;
+    uint32_t interpol                  = 1;
     filter_info_base::filter_type type = filter_info_base::DIGITAL_I16;
 
     std::vector<int16_t> taps;
@@ -2912,8 +2912,8 @@ filter_info_base::sptr ad9361_device_t::_get_filter_hb_1(direction_t direction)
         rate,
         interpol,
         dec,
-        full_scale,
-        taps.size(),
+        static_cast<int16_t>(full_scale),
+        uhd::narrow_cast<uint32_t>(taps.size()),
         taps));
     return hb;
 }
@@ -2922,8 +2922,8 @@ filter_info_base::sptr ad9361_device_t::_get_filter_fir(
     direction_t direction, chain_t chain)
 {
     double rate         = 0;
-    size_t dec          = 1;
-    size_t interpol     = 1;
+    uint32_t dec        = 1;
+    uint32_t interpol   = 1;
     size_t max_num_taps = 128;
     uint8_t enable      = 1;
 
@@ -2960,7 +2960,7 @@ filter_info_base::sptr ad9361_device_t::_get_filter_fir(
             rate,
             interpol,
             dec,
-            32767,
+            int16_t{32767},
             max_num_taps,
             _get_fir_taps(direction, chain)));
 

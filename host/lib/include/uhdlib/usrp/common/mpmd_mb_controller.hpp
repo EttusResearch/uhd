@@ -13,6 +13,7 @@
 #include <uhdlib/features/discoverable_feature_registry.hpp>
 #include <uhdlib/features/fpga_load_notification_iface.hpp>
 #include <uhdlib/usrp/common/rpc.hpp>
+#include <uhdlib/utils/narrow.hpp>
 #include <unordered_set>
 #include <map>
 #include <memory>
@@ -60,7 +61,7 @@ public:
         using sptr = std::shared_ptr<mpmd_timekeeper>;
 
         mpmd_timekeeper(const size_t tk_idx, uhd::usrp::mpmd_rpc_iface::sptr rpc_client)
-            : _tk_idx(tk_idx), _rpc(rpc_client)
+            : _tk_idx(uhd::narrow_cast<uint32_t>(tk_idx)), _rpc(rpc_client)
         {
             // nop
         }
@@ -78,7 +79,8 @@ public:
         void update_tick_rate(const double tick_rate);
 
     private:
-        const size_t _tk_idx;
+        const uint32_t
+            _tk_idx; // size_t is the correct type, but that is not supported by protobuf
         uhd::usrp::mpmd_rpc_iface::sptr _rpc;
     };
 

@@ -45,16 +45,18 @@ public:
         const size_t mtu,
         const uint32_t noc_id)
     {
-        const uint32_t block_offset =
-            (1 + NUM_STREAM_ENDPOINTS + num_registered_blocks) * SLOT_OFFSET;
+        const uint32_t block_offset = uhd::narrow_cast<uint32_t>(
+            (1 + NUM_STREAM_ENDPOINTS + num_registered_blocks) * SLOT_OFFSET);
         read_memory[block_offset + 0] =
-            (BLOCK_PROTOVER & 0x3F) | (num_in & 0x3F) << 6 | (num_out & 0x3F) << 12
-            | (ctrl_fifo_size & 0x3F) << 18 | (ctrl_max_async_msgs & 0xFF) << 24;
+            (BLOCK_PROTOVER & 0x3F) | (uhd::narrow_cast<uint32_t>(num_in) & 0x3F) << 6
+            | (uhd::narrow_cast<uint32_t>(num_out) & 0x3F) << 12
+            | (uhd::narrow_cast<uint32_t>(ctrl_fifo_size) & 0x3F) << 18
+            | (uhd::narrow_cast<uint32_t>(ctrl_max_async_msgs) & 0xFF) << 24;
         read_memory[block_offset + 4] = noc_id;
-        read_memory[block_offset + 8] = (mtu & 0x3F) << 2
+        read_memory[block_offset + 8] = (uhd::narrow_cast<uint32_t>(mtu) & 0x3F) << 2
                                         | 0x2; // flush flags: active is low, done is high
         num_registered_blocks++;
-        set_port_cnt_reg(num_registered_blocks);
+        set_port_cnt_reg(uhd::narrow_cast<uint16_t>(num_registered_blocks));
         return num_registered_blocks - 1;
     }
 
@@ -163,14 +165,22 @@ BOOST_AUTO_TEST_CASE(simple_read_if_chdr_pkt)
     size_t duc1_id = mock_reg_iface->register_block(
         1, 1, CTRL_FIFO_SIZE, CTRL_MAX_ASYNC_MSGS, MTU, 0xD11C0000);
     // Connect SEP -> DUC -> RADIO -> DDC -> SEP
-    mock_reg_iface->add_connection(sep0_id, 0, duc0_id, 0);
-    mock_reg_iface->add_connection(duc0_id, 0, radio0_id, 0);
-    mock_reg_iface->add_connection(radio0_id, 0, ddc0_id, 0);
-    mock_reg_iface->add_connection(ddc0_id, 0, sep0_id, 0);
-    mock_reg_iface->add_connection(sep1_id, 0, duc1_id, 0);
-    mock_reg_iface->add_connection(duc1_id, 0, radio1_id, 0);
-    mock_reg_iface->add_connection(radio1_id, 0, ddc1_id, 0);
-    mock_reg_iface->add_connection(ddc1_id, 0, sep1_id, 0);
+    mock_reg_iface->add_connection(
+        uhd::narrow_cast<uint16_t>(sep0_id), 0, uhd::narrow_cast<uint16_t>(duc0_id), 0);
+    mock_reg_iface->add_connection(
+        uhd::narrow_cast<uint16_t>(duc0_id), 0, uhd::narrow_cast<uint16_t>(radio0_id), 0);
+    mock_reg_iface->add_connection(
+        uhd::narrow_cast<uint16_t>(radio0_id), 0, uhd::narrow_cast<uint16_t>(ddc0_id), 0);
+    mock_reg_iface->add_connection(
+        uhd::narrow_cast<uint16_t>(ddc0_id), 0, uhd::narrow_cast<uint16_t>(sep0_id), 0);
+    mock_reg_iface->add_connection(
+        uhd::narrow_cast<uint16_t>(sep1_id), 0, uhd::narrow_cast<uint16_t>(duc1_id), 0);
+    mock_reg_iface->add_connection(
+        uhd::narrow_cast<uint16_t>(duc1_id), 0, uhd::narrow_cast<uint16_t>(radio1_id), 0);
+    mock_reg_iface->add_connection(
+        uhd::narrow_cast<uint16_t>(radio1_id), 0, uhd::narrow_cast<uint16_t>(ddc1_id), 0);
+    mock_reg_iface->add_connection(
+        uhd::narrow_cast<uint16_t>(ddc1_id), 0, uhd::narrow_cast<uint16_t>(sep1_id), 0);
     constexpr size_t num_edges = 8; // Number of lines above
 
 // GCC16 comes with a bug that produces a spurious warning here.

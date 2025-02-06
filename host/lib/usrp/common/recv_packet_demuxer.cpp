@@ -92,7 +92,7 @@ public:
                 info.num_payload_words32 = 1;
                 info.num_payload_bytes   = info.num_payload_words32 * sizeof(uint32_t);
                 info.has_sid             = true;
-                info.sid                 = _sid_base + index;
+                info.sid                 = _sid_base + static_cast<uint32_t>(index);
                 vrt::if_hdr_pack_le(mrb->buff, info);
                 mrb->buff[info.num_header_words32] = rx_metadata_t::ERROR_CODE_OVERFLOW;
                 return mrb->make(

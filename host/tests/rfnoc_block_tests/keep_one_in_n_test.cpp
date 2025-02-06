@@ -46,7 +46,7 @@ public:
  */
 
 namespace {
-constexpr size_t WIDTH_N     = 24;
+constexpr uint32_t WIDTH_N   = 24;
 constexpr size_t MAX_N       = (2 << WIDTH_N) - 1;
 constexpr size_t DEFAULT_MTU = 8000;
 }; // namespace

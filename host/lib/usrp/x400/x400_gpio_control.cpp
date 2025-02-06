@@ -5,6 +5,7 @@
 //
 
 #include "x400_gpio_control.hpp"
+#include <uhdlib/utils/narrow.hpp>
 
 
 using namespace uhd::rfnoc::x400;
@@ -65,7 +66,8 @@ gpio_control::gpio_control(uhd::usrp::x400_rpc_iface::sptr rpcc,
     _rpcc->dio_set_pin_directions("PORTB", 0x0);
 
     for (size_t bank = 0; bank < 4; bank++) {
-        const wb_iface::wb_addr_type atr_base = bank * gpio_regmap::ATR_STRIDE;
+        const wb_iface::wb_addr_type atr_base =
+            uhd::narrow_cast<wb_iface::wb_addr_type>(bank * gpio_regmap::ATR_STRIDE);
         usrp::gpio_atr::gpio_atr_offsets regmap{
             atr_base + gpio_regmap::ATR_IDLE_OFFSET,
             atr_base + gpio_regmap::ATR_RX_OFFSET,

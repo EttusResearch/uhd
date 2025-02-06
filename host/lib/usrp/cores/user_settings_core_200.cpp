@@ -20,7 +20,7 @@ user_settings_core_200::~user_settings_core_200(void)
 class user_settings_core_200_impl : public user_settings_core_200
 {
 public:
-    user_settings_core_200_impl(wb_iface::sptr iface, const size_t base)
+    user_settings_core_200_impl(wb_iface::sptr iface, const uint32_t base)
         : _iface(iface), _base(base)
     {
         // NOP
@@ -34,11 +34,11 @@ public:
 
 private:
     wb_iface::sptr _iface;
-    const size_t _base;
+    const uint32_t _base;
 };
 
 user_settings_core_200::sptr user_settings_core_200::make(
-    wb_iface::sptr iface, const size_t base)
+    wb_iface::sptr iface, const uint32_t base)
 {
     return sptr(new user_settings_core_200_impl(iface, base));
 }

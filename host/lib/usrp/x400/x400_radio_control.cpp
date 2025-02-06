@@ -20,6 +20,7 @@
 #include <uhdlib/usrp/dboard/hbx/hbx_dboard.hpp>
 #include <uhdlib/usrp/dboard/null_dboard.hpp>
 #include <uhdlib/usrp/dboard/zbx/zbx_dboard.hpp>
+#include <uhdlib/utils/narrow.hpp>
 #include <uhdlib/utils/prefs.hpp>
 #include <future>
 
@@ -162,7 +163,7 @@ x400_radio_control_impl::x400_radio_control_impl(make_args_ptr make_args)
             _mb_control->get_rpc_client(), get_block_id().get_block_count());
         _daughterboard = std::make_shared<uhd::usrp::hbx::hbx_dboard_impl>(
             regs(),
-            regmap::PERIPH_BASE,
+            uhd::narrow_cast<uint32_t>(regmap::PERIPH_BASE),
             [this](const size_t instance) { return get_command_time(instance); },
             get_block_id().get_block_count(),
             _radio_slot,
@@ -344,12 +345,15 @@ void x400_radio_control_impl::_init_prop_tree()
         subtree->create<bool>(rx_codec_path / "calibration_frozen")
             .add_coerced_subscriber([this, chan_idx](bool state) {
                 _rpcc->get_dboard(get_block_id().get_block_count())
-                    .set_cal_frozen(state, chan_idx, size_t(ch_mode::ALL));
+                    .set_cal_frozen(state,
+                        uhd::narrow_cast<uint32_t>(chan_idx),
+                        static_cast<uint32_t>(ch_mode::ALL));
             })
             .set_publisher([this, chan_idx]() {
                 const auto freeze_states =
                     _rpcc->get_dboard(get_block_id().get_block_count())
-                        .get_cal_frozen(chan_idx, size_t(ch_mode::ALL));
+                        .get_cal_frozen(uhd::narrow_cast<uint32_t>(chan_idx),
+                            static_cast<uint32_t>(ch_mode::ALL));
                 return freeze_states.at(0) == 1;
             });
 
@@ -360,15 +364,15 @@ void x400_radio_control_impl::_init_prop_tree()
         subtree->create<double>(rx_codec_path / "rfdc" / "freq/value")
             .add_desired_subscriber([this, chan_idx](double freq) {
                 _db_rpcc->rfdc_set_nco_freq(_get_trx_string(RX_DIRECTION),
-                    chan_idx,
+                    uhd::narrow_cast<uint32_t>(chan_idx),
                     freq,
-                    static_cast<size_t>(ch_mode::REAL));
+                    static_cast<uint32_t>(ch_mode::REAL));
             })
             .set_publisher([this, chan_idx]() {
                 const auto nco_freq =
                     _db_rpcc->rfdc_get_nco_freq(_get_trx_string(RX_DIRECTION),
-                        chan_idx,
-                        static_cast<size_t>(ch_mode::REAL));
+                        uhd::narrow_cast<uint32_t>(chan_idx),
+                        static_cast<uint32_t>(ch_mode::REAL));
                 return nco_freq;
             });
 
@@ -376,15 +380,15 @@ void x400_radio_control_impl::_init_prop_tree()
         subtree->create<double>(tx_codec_path / "rfdc" / "freq/value")
             .add_desired_subscriber([this, chan_idx](double freq) {
                 _db_rpcc->rfdc_set_nco_freq(_get_trx_string(TX_DIRECTION),
-                    chan_idx,
+                    uhd::narrow_cast<uint32_t>(chan_idx),
                     freq,
-                    static_cast<size_t>(ch_mode::REAL));
+                    static_cast<uint32_t>(ch_mode::REAL));
             })
             .set_publisher([this, chan_idx]() {
                 const auto nco_freq =
                     _db_rpcc->rfdc_get_nco_freq(_get_trx_string(TX_DIRECTION),
-                        chan_idx,
-                        static_cast<size_t>(ch_mode::REAL));
+                        uhd::narrow_cast<uint32_t>(chan_idx),
+                        static_cast<uint32_t>(ch_mode::REAL));
                 return nco_freq;
             });
     }
@@ -462,8 +466,8 @@ void x400_radio_control_impl::_init_mpm_sensors(
                 throw uhd::runtime_error("Attempting to write to sensor!");
             })
             .set_publisher([this, trx, sensor_name, chan_idx]() {
-                return sensor_value_t(
-                    this->_db_rpcc->get_sensor(trx, sensor_name, chan_idx));
+                return sensor_value_t(this->_db_rpcc->get_sensor(
+                    trx, sensor_name, uhd::narrow_cast<uint32_t>(chan_idx)));
             });
     }
 }

@@ -54,7 +54,7 @@ public:
     }
     uint32_t get_addr(size_t chan, uint32_t offset)
     {
-        return offset + chan * chan_offset;
+        return offset + static_cast<uint32_t>(chan) * chan_offset;
     }
 
     uhd::time_spec_t& _timekeeper;
@@ -117,8 +117,10 @@ BOOST_FIXTURE_TEST_CASE(complex_gain_3000_test, complex_gain_fixture)
         std::complex<double>(-1.5, 0.5),
         std::complex<double>(0.5, -1.5)};
     for (std::complex<double> gain : gain_list) {
-        const int16_t real_coeff           = gain.real() * (1 << COEFF_FRAC_BITS);
-        const int16_t imag_coeff           = gain.imag() * (1 << COEFF_FRAC_BITS);
+        const int16_t real_coeff =
+            static_cast<int16_t>(gain.real() * (1 << COEFF_FRAC_BITS));
+        const int16_t imag_coeff =
+            static_cast<int16_t>(gain.imag() * (1 << COEFF_FRAC_BITS));
         const uint32_t expected_gain_value = (real_coeff << COEFF_WIDTH)
                                              | (imag_coeff & 0x0FFFF);
         for (size_t chan = 0; chan < NUM_CHANS; chan++) {
@@ -144,13 +146,15 @@ BOOST_FIXTURE_TEST_CASE(timed_complex_gain_test, complex_gain_fixture)
         ((DEFAULT_GAIN_I << COEFF_FRAC_BITS) << COEFF_WIDTH)
         | ((DEFAULT_GAIN_Q << COEFF_FRAC_BITS) & 0x0FFFF);
     for (size_t i = 0; i < gain_list.size(); i++) {
-        int16_t real_coeff         = gain_list[i].real() * (1 << COEFF_FRAC_BITS);
-        int16_t imag_coeff         = gain_list[i].imag() * (1 << COEFF_FRAC_BITS);
+        int16_t real_coeff =
+            static_cast<int16_t>(gain_list[i].real() * (1 << COEFF_FRAC_BITS));
+        int16_t imag_coeff =
+            static_cast<int16_t>(gain_list[i].imag() * (1 << COEFF_FRAC_BITS));
         const uint32_t gain_value  = (real_coeff << COEFF_WIDTH) | (imag_coeff & 0x0FFFF);
         uhd::time_spec_t gain_time = uhd::time_spec_t(1.0 * i);
         std::complex<double> expected_gain = (i > 0) ? gain_list[i - 1] : gain_list[0];
-        real_coeff = expected_gain.real() * (1 << COEFF_FRAC_BITS);
-        imag_coeff = expected_gain.imag() * (1 << COEFF_FRAC_BITS);
+        real_coeff = static_cast<int16_t>(expected_gain.real() * (1 << COEFF_FRAC_BITS));
+        imag_coeff = static_cast<int16_t>(expected_gain.imag() * (1 << COEFF_FRAC_BITS));
         const uint32_t expected_gain_value = (real_coeff << COEFF_WIDTH)
                                              | (imag_coeff & 0x0FFFF);
         advance_timekeeper(timekeeper, 11);

@@ -187,7 +187,7 @@ protected:
 
 private:
     uhd::transport::udp_simple::sptr udp;
-    size_t seq;
+    uint32_t seq;
 };
 
 

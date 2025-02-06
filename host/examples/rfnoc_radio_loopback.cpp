@@ -79,7 +79,8 @@ int UHD_SAFE_MAIN(int argc, char* argv[])
         "                       --rx-blockid \"0/Radio#0\" --tx-blockid \"0/Radio#1\"";
     // variables to be set by po
     std::string args, rx_ant, tx_ant, rx_blockid, tx_blockid, ref, pps;
-    size_t total_num_samps, spp, rx_chan, tx_chan;
+    size_t total_num_samps, rx_chan, tx_chan;
+    int spp;
     double rate, rx_freq, tx_freq, rx_gain, tx_gain, rx_bw, tx_bw, total_time, setup_time;
     bool rx_timestamps;
 
@@ -96,7 +97,7 @@ int UHD_SAFE_MAIN(int argc, char* argv[])
             "\n  --args \"addr=192.168.10.2\""
             "\n  --args \"addr=192.168.10.2,master_clock_rate=200e6\""
             "\nIf not specified, UHD connects to the first available device.")
-        ("spp", po::value<size_t>(&spp)->default_value(0), "Specifies the number of samples per packet sent "
+        ("spp", po::value<int>(&spp)->default_value(0), "Specifies the number of samples per packet sent "
             "from the RFNoC radio block. Use smaller values to reduce latency.")
         ("rx-freq", po::value<double>(&rx_freq)->default_value(0.0), "RX RF center frequency in Hz.")
         ("tx-freq", po::value<double>(&tx_freq)->default_value(0.0), "TX RF center frequency in Hz.")

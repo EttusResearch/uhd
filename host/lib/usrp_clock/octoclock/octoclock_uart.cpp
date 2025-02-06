@@ -11,6 +11,7 @@
 #include <uhd/exception.hpp>
 #include <uhd/utils/byteswap.hpp>
 #include <uhdlib/asio.hpp>
+#include <uhdlib/utils/narrow.hpp>
 #include <stdint.h>
 #include <string.h>
 #include <chrono>
@@ -61,7 +62,7 @@ void octoclock_uart_iface::write_uart(const std::string& buf)
     size_t len = 0;
 
     auto pkt_out = make_octoclock_packet(uhd::htonx<uint32_t>(++_sequence));
-    pkt_out.len  = buf.size();
+    pkt_out.len  = uhd::narrow_cast<uint16_t>(buf.size());
     memcpy(pkt_out.data, buf.c_str(), buf.size());
 
     uint8_t octoclock_data[udp_simple::mtu];

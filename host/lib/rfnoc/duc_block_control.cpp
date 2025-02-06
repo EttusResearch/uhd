@@ -124,7 +124,7 @@ public:
         std::set<size_t> interps{1}; // 1 is always a valid interpolation
         for (size_t hb = 0; hb <= _num_halfbands; hb++) {
             for (size_t cic_interp = 1; cic_interp <= _cic_max_interp; cic_interp++) {
-                interps.insert((1 << hb) * cic_interp);
+                interps.insert((size_t(1) << hb) * cic_interp);
             }
         }
         for (size_t interp : interps) {

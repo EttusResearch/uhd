@@ -26,7 +26,7 @@ public:
 
     virtual ~tx_dsp_core_3000(void) = 0;
 
-    static sptr make(uhd::wb_iface::sptr iface, const size_t dsp_base);
+    static sptr make(uhd::wb_iface::sptr iface, const uint32_t dsp_base);
 
     virtual void set_tick_rate(const double rate) = 0;
 

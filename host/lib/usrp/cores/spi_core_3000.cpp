@@ -29,9 +29,9 @@ class spi_core_3000_impl : public spi_core_3000
 public:
     spi_core_3000_impl(poke32_fn_t&& poke32_fn,
         peek32_fn_t&& peek32_fn,
-        const size_t base,
-        const size_t reg_offset,
-        const size_t readback)
+        const uint32_t base,
+        const uint32_t reg_offset,
+        const uint32_t readback)
         : _poke32(std::move(poke32_fn))
         , _peek32(std::move(peek32_fn))
         , _spi_div_addr(base + 0 * reg_offset)
@@ -51,11 +51,11 @@ public:
         std::lock_guard<std::mutex> lock(_mutex);
 
         // load SPI divider
-        size_t spi_divider = _div;
+        uint32_t spi_divider = _div;
         if (config.use_custom_divider) {
             // The resulting SPI frequency will be f_system/(2*(divider+1))
             // This math ensures the frequency will be equal to or less than the target
-            spi_divider = (config.divider - 1) / 2;
+            spi_divider = static_cast<uint32_t>((config.divider - 1) / 2);
         }
 
         // conditionally send SPI divider
@@ -95,24 +95,24 @@ public:
 
     void set_divider(const double div) override
     {
-        _div = size_t((div / 2) - 0.5);
+        _div = uint32_t((div / 2) - 0.5);
     }
 
 private:
     poke32_fn_t _poke32;
     peek32_fn_t _peek32;
-    const size_t _spi_div_addr;
-    const size_t _spi_ctrl_addr;
-    const size_t _spi_data_addr;
-    const size_t _readback_addr;
+    const uint32_t _spi_div_addr;
+    const uint32_t _spi_ctrl_addr;
+    const uint32_t _spi_data_addr;
+    const uint32_t _readback_addr;
     uint32_t _ctrl_word_cache = 0;
     std::mutex _mutex;
-    size_t _div;
-    size_t _divider_cache = 0;
+    uint32_t _div;
+    uint32_t _divider_cache = 0;
 };
 
 spi_core_3000::sptr spi_core_3000::make(
-    wb_iface::sptr iface, const size_t base, const size_t readback)
+    wb_iface::sptr iface, const uint32_t base, const uint32_t readback)
 {
     return std::make_shared<spi_core_3000_impl>(
         [iface](
@@ -125,9 +125,9 @@ spi_core_3000::sptr spi_core_3000::make(
 
 spi_core_3000::sptr spi_core_3000::make(spi_core_3000::poke32_fn_t&& poke32_fn,
     spi_core_3000::peek32_fn_t&& peek32_fn,
-    const size_t base,
-    const size_t reg_offset,
-    const size_t readback)
+    const uint32_t base,
+    const uint32_t reg_offset,
+    const uint32_t readback)
 {
     return std::make_shared<spi_core_3000_impl>(
         std::move(poke32_fn), std::move(peek32_fn), base, reg_offset, readback);

@@ -12,6 +12,7 @@
 #include <uhd/utils/algorithm.hpp>
 #include <uhd/utils/log.hpp>
 #include <uhd/utils/math.hpp>
+#include <uhdlib/utils/narrow.hpp>
 #include <boost/algorithm/string.hpp>
 #include <boost/format.hpp>
 #include <algorithm>
@@ -429,7 +430,8 @@ std::vector<std::string> e3xx_radio_control_impl::get_rx_sensor_names(const size
 uhd::sensor_value_t e3xx_radio_control_impl::get_rx_sensor(
     const std::string& sensor_name, const size_t chan)
 {
-    return sensor_value_t(db_rpc().get_sensor("RX", sensor_name, chan));
+    return sensor_value_t(
+        db_rpc().get_sensor("RX", sensor_name, uhd::narrow_cast<uint32_t>(chan)));
 }
 
 std::vector<std::string> e3xx_radio_control_impl::get_tx_sensor_names(const size_t) const
@@ -440,7 +442,8 @@ std::vector<std::string> e3xx_radio_control_impl::get_tx_sensor_names(const size
 uhd::sensor_value_t e3xx_radio_control_impl::get_tx_sensor(
     const std::string& sensor_name, const size_t chan)
 {
-    return sensor_value_t(db_rpc().get_sensor("TX", sensor_name, chan));
+    return sensor_value_t(
+        db_rpc().get_sensor("TX", sensor_name, uhd::narrow_cast<uint32_t>(chan)));
 }
 
 /*  loopback_self_test checks the integrity of the FPGA->AD936x->FPGA sample interface.
@@ -483,17 +486,18 @@ void e3xx_radio_control_impl::loopback_self_test(const size_t chan)
             boost::hash_combine(hash, i);
             const uint32_t word32 = uint32_t(hash) & 0xfff0fff0;
             // Write test word to codec_idle idle register (on TX side)
-            regs().poke32(regmap::RADIO_BASE_ADDR + chan * regmap::REG_CHAN_OFFSET
-                              + regmap::REG_TX_IDLE_VALUE,
+            regs().poke32(uhd::narrow_cast<uint32_t>(regmap::RADIO_BASE_ADDR
+                                                     + chan * regmap::REG_CHAN_OFFSET
+                                                     + regmap::REG_TX_IDLE_VALUE),
                 word32);
 
             // Read back values - TX is lower 32-bits and RX is upper 32-bits
-            const uint32_t rb_tx =
-                regs().peek32(regmap::RADIO_BASE_ADDR + chan * regmap::REG_CHAN_OFFSET
-                              + regmap::REG_TX_IDLE_VALUE);
-            const uint32_t rb_rx =
-                regs().peek32(regmap::RADIO_BASE_ADDR + chan * regmap::REG_CHAN_OFFSET
-                              + regmap::REG_RX_DATA);
+            const uint32_t rb_tx = regs().peek32(uhd::narrow_cast<uint32_t>(
+                regmap::RADIO_BASE_ADDR + chan * regmap::REG_CHAN_OFFSET
+                + regmap::REG_TX_IDLE_VALUE));
+            const uint32_t rb_rx = regs().peek32(uhd::narrow_cast<uint32_t>(
+                regmap::RADIO_BASE_ADDR + chan * regmap::REG_CHAN_OFFSET
+                + regmap::REG_RX_DATA));
 
             // Compare TX and RX values to test word
             test_fail = word32 != rb_tx or word32 != rb_rx;
@@ -523,7 +527,8 @@ void e3xx_radio_control_impl::loopback_self_test(const size_t chan)
     RFNOC_LOG_INFO("CODEC loopback test passed");
 
     // Zero out the idle data.
-    regs().poke32(regmap::RADIO_BASE_ADDR + chan * regmap::REG_CHAN_OFFSET
+    regs().poke32(regmap::RADIO_BASE_ADDR
+                      + uhd::narrow_cast<uint32_t>(chan * regmap::REG_CHAN_OFFSET)
                       + regmap::REG_TX_IDLE_VALUE,
         0);
 

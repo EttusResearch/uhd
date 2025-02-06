@@ -44,7 +44,7 @@ class tx_frontend_core_200_impl : public tx_frontend_core_200
 {
 public:
     tx_frontend_core_200_impl(
-        wb_iface::sptr iface, const size_t base, const size_t offset)
+        wb_iface::sptr iface, const uint32_t base, const uint32_t offset)
         : _iface(iface), _base(base), _offset(offset)
     {
         // NOP
@@ -95,12 +95,12 @@ public:
 
 private:
     wb_iface::sptr _iface;
-    const size_t _base;
-    const size_t _offset;
+    const uint32_t _base;
+    const uint32_t _offset;
 };
 
 tx_frontend_core_200::sptr tx_frontend_core_200::make(
-    wb_iface::sptr iface, const size_t base, const size_t offset)
+    wb_iface::sptr iface, const uint32_t base, const uint32_t offset)
 {
     return sptr(new tx_frontend_core_200_impl(iface, base, offset));
 }

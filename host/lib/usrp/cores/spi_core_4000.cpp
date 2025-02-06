@@ -43,13 +43,13 @@ public:
         poke64_fn_t&& poke64_fn,
         peek32_fn_t&& peek32_fn,
         poll32_fn_t&& poll32_fn,
-        const size_t spi_periph_cfg,
-        const size_t spi_transaction_cfg,
-        const size_t spi_transaction_go,
-        const size_t spi_transaction_lsb,
-        const size_t spi_status,
-        const size_t spi_full_response_msb,
-        const size_t spi_controller_info)
+        const uint32_t spi_periph_cfg,
+        const uint32_t spi_transaction_cfg,
+        const uint32_t spi_transaction_go,
+        const uint32_t spi_transaction_lsb,
+        const uint32_t spi_status,
+        const uint32_t spi_full_response_msb,
+        const uint32_t spi_controller_info)
         : _poke32(std::move(poke32_fn))
         , _poke64(std::move(poke64_fn))
         , _peek32(std::move(peek32_fn))
@@ -209,13 +209,13 @@ private:
     poke64_fn_t _poke64;
     peek32_fn_t _peek32;
     poll32_fn_t _poll32;
-    const size_t _spi_periph_cfg;
-    const size_t _spi_transaction_cfg;
-    const size_t _spi_transaction_go;
-    const size_t _spi_transaction_lsb;
-    const size_t _spi_status;
-    const size_t _spi_full_response_msb;
-    const size_t _spi_ctrl_info;
+    const uint32_t _spi_periph_cfg;
+    const uint32_t _spi_transaction_cfg;
+    const uint32_t _spi_transaction_go;
+    const uint32_t _spi_transaction_lsb;
+    const uint32_t _spi_status;
+    const uint32_t _spi_full_response_msb;
+    const uint32_t _spi_ctrl_info;
     std::vector<uint32_t> _periph_ctrl_cache;
     // Initialize with invalid value.
     uint32_t _transaction_cfg_cache = std::numeric_limits<uint32_t>::max();
@@ -234,13 +234,13 @@ spi_core_4000::sptr spi_core_4000::make(spi_core_4000::poke32_fn_t&& poke32_fn,
     spi_core_4000::poke64_fn_t&& poke64_fn,
     spi_core_4000::peek32_fn_t&& peek32_fn,
     spi_core_4000::poll32_fn_t&& poll32_fn,
-    const size_t spi_periph_cfg,
-    const size_t spi_transaction_cfg,
-    const size_t spi_transaction_go,
-    const size_t spi_transaction_lsb,
-    const size_t spi_status,
-    const size_t spi_full_response_msb,
-    const size_t spi_controller_info)
+    const uint32_t spi_periph_cfg,
+    const uint32_t spi_transaction_cfg,
+    const uint32_t spi_transaction_go,
+    const uint32_t spi_transaction_lsb,
+    const uint32_t spi_status,
+    const uint32_t spi_full_response_msb,
+    const uint32_t spi_controller_info)
 {
     return std::make_shared<spi_core_4000_impl>(std::move(poke32_fn),
         std::move(poke64_fn),

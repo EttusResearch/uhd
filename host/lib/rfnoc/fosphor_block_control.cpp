@@ -132,7 +132,7 @@ public:
 
     uint16_t get_histogram_decimation() const override
     {
-        return _prop_hist_decimation.get();
+        return static_cast<uint16_t>(_prop_hist_decimation.get());
     }
 
     void set_histogram_offset(const uint16_t offset) override
@@ -142,7 +142,7 @@ public:
 
     uint16_t get_histogram_offset() const override
     {
-        return _prop_offset.get();
+        return static_cast<uint16_t>(_prop_offset.get());
     }
 
     void set_histogram_scale(const uint16_t scale) override
@@ -152,7 +152,7 @@ public:
 
     uint16_t get_histogram_scale() const override
     {
-        return _prop_scale.get();
+        return static_cast<uint16_t>(_prop_scale.get());
     }
 
     void set_histogram_rise_rate(const uint16_t rise_rate) override
@@ -162,7 +162,7 @@ public:
 
     uint16_t get_histogram_rise_rate() const override
     {
-        return _prop_trise.get();
+        return static_cast<uint16_t>(_prop_trise.get());
     }
 
     void set_histogram_decay_rate(const uint16_t decay_rate) override
@@ -172,7 +172,7 @@ public:
 
     uint16_t get_histogram_decay_rate() const override
     {
-        return _prop_tdecay.get();
+        return static_cast<uint16_t>(_prop_tdecay.get());
     }
 
     void set_spectrum_alpha(const uint16_t alpha) override
@@ -182,7 +182,7 @@ public:
 
     uint16_t get_spectrum_alpha() const override
     {
-        return _prop_alpha.get();
+        return static_cast<uint16_t>(_prop_alpha.get());
     }
 
     void set_spectrum_max_hold_decay(const uint16_t epsilon) override
@@ -192,7 +192,7 @@ public:
 
     uint16_t get_spectrum_max_hold_decay() const override
     {
-        return _prop_epsilon.get();
+        return static_cast<uint16_t>(_prop_epsilon.get());
     }
 
     void set_waterfall_predivision(
@@ -225,7 +225,7 @@ public:
 
     uint16_t get_waterfall_decimation() const override
     {
-        return _prop_wf_decim.get();
+        return static_cast<uint16_t>(_prop_wf_decim.get());
     }
 
     /**************************************************************************

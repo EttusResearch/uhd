@@ -135,10 +135,10 @@ public:
         set_mtu_forwarding_policy(forwarding_policy_t::ONE_TO_ONE);
 
         // Load list of valid decimation values
-        std::set<size_t> decims{1}; // 1 is always a valid decimation
+        std::set<size_t> decims{1U}; // 1 is always a valid decimation
         for (size_t hb = 0; hb <= _num_halfbands; hb++) {
             for (size_t cic_decim = 1; cic_decim <= _cic_max_decim; cic_decim++) {
-                decims.insert((1 << hb) * cic_decim);
+                decims.insert((size_t(1) << hb) * cic_decim);
             }
         }
         for (size_t decim : decims) {

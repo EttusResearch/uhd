@@ -10,6 +10,7 @@
 #include <uhd/usrp/mboard_eeprom.hpp>
 #include <uhdlib/asio.hpp>
 #include <uhdlib/utils/eeprom_utils.hpp>
+#include <uhdlib/utils/narrow.hpp>
 
 namespace {
 const uint8_t X300_EEPROM_ADDR = 0x50;
@@ -186,7 +187,7 @@ void uhd::usrp::x300::set_mb_eeprom(
                 boost::asio::ip::make_address_v4(mb_eeprom["ip-addr" + n]).to_bytes(),
                 ip_addr_bytes);
             iface->write_eeprom(X300_EEPROM_ADDR,
-                offsetof(x300_eeprom_map, ip_addr) + (i * 4),
+                uhd::narrow_cast<uint16_t>(offsetof(x300_eeprom_map, ip_addr) + (i * 4)),
                 ip_addr_bytes);
         }
 
@@ -195,7 +196,7 @@ void uhd::usrp::x300::set_mb_eeprom(
                 boost::asio::ip::make_address_v4(mb_eeprom["subnet" + n]).to_bytes(),
                 ip_addr_bytes);
             iface->write_eeprom(X300_EEPROM_ADDR,
-                offsetof(x300_eeprom_map, subnet) + (i * 4),
+                uhd::narrow_cast<uint16_t>(offsetof(x300_eeprom_map, subnet) + (i * 4)),
                 ip_addr_bytes);
         }
     }

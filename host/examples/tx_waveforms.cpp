@@ -140,7 +140,7 @@ int UHD_SAFE_MAIN(int argc, char* argv[])
             "\nAvailable types are CONST (real), SQUARE (real), RAMP (real), and SINE (complex)")
         ("wave-freq", po::value<double>(&wave_freq)->default_value(0), "Baseband waveform frequency in Hz."
             "\nThis option is required for waveform types SQUARE, RAMP, and SINE.")
-        ("wave-ampl", po::value<float>(&ampl)->default_value(0.3), "Baseband waveform amplitude in the range "
+        ("wave-ampl", po::value<float>(&ampl)->default_value(0.3f), "Baseband waveform amplitude in the range "
             "[0 to 0.7].")
         ("ref", po::value<std::string>(&ref), "Sets the source for the frequency reference. Available values "
             "depend on the USRP model. Typical values are 'internal', 'external', 'mimo', and 'gpsdo'.")
@@ -335,8 +335,8 @@ int UHD_SAFE_MAIN(int argc, char* argv[])
               << std::endl;
 
     // use timed tuning for more than one channel
-    const bool timed_tuning     = channel_nums.size() > 1;
-    const float cmd_time_offset = 0.1;
+    const bool timed_tuning      = channel_nums.size() > 1;
+    const double cmd_time_offset = 0.1;
 
     if (timed_tuning) {
         const uhd::time_spec_t now      = usrp->get_time_now();

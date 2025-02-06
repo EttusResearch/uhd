@@ -5,6 +5,7 @@
 //
 
 #include <uhdlib/usrp/common/ublox_msg_helper.hpp>
+#include <uhdlib/utils/narrow.hpp>
 
 namespace {
 // Calculate the UBLOX checksum, uses the 8-Bit Fletcher Algorithm per Ublox
@@ -51,7 +52,7 @@ uhd::byte_vector_t construct_valset_message(
     }
 
     // Add 2-byte length of the payload
-    uint16_t length = payload.size();
+    uint16_t length = uhd::narrow<uint16_t>(payload.size());
     checksum_byte_range.push_back(static_cast<uint8_t>(length & 0xFF));
     checksum_byte_range.push_back(static_cast<uint8_t>((length >> 8) & 0xFF));
 
@@ -92,7 +93,7 @@ uhd::byte_vector_t construct_valget_message(
     }
 
     // Add 2-byte length of the payload
-    uint16_t length = payload.size();
+    uint16_t length = uhd::narrow<uint16_t>(payload.size());
     checksum_byte_range.push_back(static_cast<uint8_t>(length & 0xFF));
     checksum_byte_range.push_back(static_cast<uint8_t>((length >> 8) & 0xFF));
 

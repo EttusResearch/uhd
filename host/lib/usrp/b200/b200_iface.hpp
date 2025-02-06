@@ -45,18 +45,18 @@ static const std::string B200_BL_FILE_NAME = "usrp_b200_bl.img";
 // clang-format off
 //! Map the EEPROM product ID codes to the product
 static const uhd::dict<uint16_t, b200_product_t> B2XX_PRODUCT_ID{
-    {0x0001,             B200    },
-    {0x7737,             B200    },
+    {uint16_t{0x0001},   B200    },
+    {uint16_t{0x7737},   B200    },
     {B200_PRODUCT_NI_ID, B200    },
-    {0x0002,             B210    },
-    {0x7738,             B210    },
+    {uint16_t{0x0002},   B210    },
+    {uint16_t{0x7738},   B210    },
     {B210_PRODUCT_NI_ID, B210    },
-    {0x0003,             B200MINI},
-    {0x7739,             B200MINI},
-    {0x0004,             B205MINI},
-    {0x773a,             B205MINI},
-    {0x0005,             B206MINI},
-    {0x773b,             B206MINI}
+    {uint16_t{0x0003},   B200MINI},
+    {uint16_t{0x7739},   B200MINI},
+    {uint16_t{0x0004},   B205MINI},
+    {uint16_t{0x773a},   B205MINI},
+    {uint16_t{0x0005},   B206MINI},
+    {uint16_t{0x773b},   B206MINI}
 };
 // clang-format on
 

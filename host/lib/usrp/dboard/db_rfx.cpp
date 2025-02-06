@@ -474,15 +474,15 @@ done_loop:
     regs.current_setting2        = adf4360_regs_t::CURRENT_SETTING2_0_31MA;
     regs.power_down              = adf4360_regs_t::POWER_DOWN_NORMAL_OP;
     regs.prescaler_value         = prescaler_to_enum[P];
-    regs.a_counter               = A;
-    regs.b_counter               = B;
+    regs.a_counter               = static_cast<uint8_t>(A);
+    regs.b_counter               = static_cast<uint16_t>(B);
     regs.cp_gain_1               = adf4360_regs_t::CP_GAIN_1_SET1;
     regs.divide_by_2_output      = (_div2[unit] && (!is_rx_rfx400))
                                        ? // Special case RFX400 RX Mixer divides by two
                                   adf4360_regs_t::DIVIDE_BY_2_OUTPUT_DIV2
                                        : adf4360_regs_t::DIVIDE_BY_2_OUTPUT_FUND;
     regs.divide_by_2_prescaler   = adf4360_regs_t::DIVIDE_BY_2_PRESCALER_FUND;
-    regs.r_counter               = R;
+    regs.r_counter               = static_cast<uint16_t>(R);
     regs.ablpw                   = adf4360_regs_t::ABLPW_3_0NS;
     regs.lock_detect_precision   = adf4360_regs_t::LOCK_DETECT_PRECISION_5CYCLES;
     regs.test_mode_bit           = 0;

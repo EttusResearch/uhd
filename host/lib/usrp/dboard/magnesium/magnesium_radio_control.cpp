@@ -15,6 +15,7 @@
 #include <uhd/utils/algorithm.hpp>
 #include <uhd/utils/log.hpp>
 #include <uhd/utils/math.hpp>
+#include <uhdlib/utils/narrow.hpp>
 #include <boost/algorithm/string.hpp>
 #include <boost/format.hpp>
 #include <cmath>
@@ -1155,13 +1156,13 @@ uint32_t magnesium_radio_control_impl::get_gpio_attr(
  *****************************************************************************/
 void magnesium_radio_control_impl::set_db_eeprom(const eeprom_map_t& db_eeprom)
 {
-    const size_t db_idx = get_block_id().get_block_count();
+    const uint32_t db_idx = uhd::narrow_cast<uint32_t>(get_block_id().get_block_count());
     _rpcc->set_db_eeprom(db_idx, db_eeprom);
 }
 
 eeprom_map_t magnesium_radio_control_impl::get_db_eeprom()
 {
-    const size_t db_idx = get_block_id().get_block_count();
+    const uint32_t db_idx = uhd::narrow_cast<uint32_t>(get_block_id().get_block_count());
     return this->_rpcc->get_db_eeprom(db_idx);
 }
 
@@ -1182,7 +1183,8 @@ sensor_value_t magnesium_radio_control_impl::get_rx_sensor(
         return sensor_value_t(
             "all_los", this->get_lo_lock_status(RX_DIRECTION), "locked", "unlocked");
     }
-    return sensor_value_t(db_rpc().get_sensor("RX", name, chan));
+    return sensor_value_t(
+        db_rpc().get_sensor("RX", name, uhd::narrow_cast<uint32_t>(chan)));
 }
 
 std::vector<std::string> magnesium_radio_control_impl::get_tx_sensor_names(size_t) const
@@ -1199,7 +1201,8 @@ sensor_value_t magnesium_radio_control_impl::get_tx_sensor(
         return sensor_value_t(
             "all_los", this->get_lo_lock_status(TX_DIRECTION), "locked", "unlocked");
     }
-    return sensor_value_t(db_rpc().get_sensor("TX", name, chan));
+    return sensor_value_t(
+        db_rpc().get_sensor("TX", name, uhd::narrow_cast<uint32_t>(chan)));
 }
 
 /**************************************************************************
@@ -1229,7 +1232,7 @@ uhd::filter_info_base::sptr magnesium_radio_control_impl::get_rx_filter(
             1.0,
             1,
             1,
-            32767,
+            int16_t{32767},
             AD9371_RX_MAX_FIR_TAPS,
             std::vector<int16_t>(AD9371_RX_MAX_FIR_TAPS, 0));
     }
@@ -1244,7 +1247,7 @@ uhd::filter_info_base::sptr magnesium_radio_control_impl::get_rx_filter(
         1.0,
         1,
         1,
-        32767,
+        int16_t{32767},
         AD9371_RX_MAX_FIR_TAPS,
         coeffs);
 }
@@ -1297,7 +1300,7 @@ uhd::filter_info_base::sptr magnesium_radio_control_impl::get_tx_filter(
             1.0,
             1,
             1,
-            32767,
+            int16_t{32767},
             AD9371_TX_MAX_FIR_TAPS,
             std::vector<int16_t>(AD9371_TX_MAX_FIR_TAPS, 0));
     }
@@ -1312,7 +1315,7 @@ uhd::filter_info_base::sptr magnesium_radio_control_impl::get_tx_filter(
         1.0,
         1,
         1,
-        32767,
+        int16_t{32767},
         AD9371_TX_MAX_FIR_TAPS,
         taps);
 }

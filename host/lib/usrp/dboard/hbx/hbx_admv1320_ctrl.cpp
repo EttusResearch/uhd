@@ -7,10 +7,11 @@
 #include <uhd/exception.hpp>
 #include <uhd/utils/log.hpp>
 #include <uhdlib/usrp/dboard/hbx/hbx_admv1320_ctrl.hpp>
+#include <uhdlib/utils/narrow.hpp>
 
 namespace uhd { namespace usrp { namespace hbx {
 
-hbx_admv1320_ctrl::hbx_admv1320_ctrl(size_t start_address,
+hbx_admv1320_ctrl::hbx_admv1320_ctrl(uint32_t start_address,
     hbx_cpld_ctrl::poke_fn_type&& poke_fn,
     hbx_cpld_ctrl::peek_fn_type&& peek_fn,
     hbx_cpld_ctrl::mixer_callback_t&& init_cb,
@@ -26,7 +27,9 @@ hbx_admv1320_ctrl::hbx_admv1320_ctrl(size_t start_address,
     // Create the ADMV object. This will set SDO active in its ctor
     _admv = admv1320_iface::make(
         [this](uint32_t addr, uint16_t data) { this->spi_write(addr, data); },
-        [this](uint32_t addr) -> uint16_t { return this->spi_read(addr); },
+        [this](uint32_t addr) -> uint16_t {
+            return static_cast<uint16_t>(this->spi_read(addr));
+        },
         unique_id);
 
     // Callback to CPLD for finalization.
@@ -89,9 +92,8 @@ uint8_t hbx_admv1320_ctrl::set_compound_dsa(const uint8_t value)
     const uint8_t dsa1 = value - dsa2;
     _comp_dsa          = dsa1 + dsa2;
     UHD_LOG_TRACE(_log_id,
-        "Compound DSA " << _comp_dsa << " distributed to DSA1 "
-                        << static_cast<uint16_t>(dsa1) << ", DSA2 "
-                        << static_cast<uint16_t>(dsa2) << ".");
+        "Compound DSA " << int(_comp_dsa) << " distributed to DSA1 " << int(dsa1)
+                        << ", DSA2 " << int(dsa2) << ".");
     _admv->set_dsa(admv1320_iface::dsa_t::DSA1, dsa1);
     _admv->set_dsa(admv1320_iface::dsa_t::DSA2, dsa2);
     _admv->commit();
@@ -100,8 +102,8 @@ uint8_t hbx_admv1320_ctrl::set_compound_dsa(const uint8_t value)
 
 uint8_t hbx_admv1320_ctrl::get_compound_dsa()
 {
-    _comp_dsa = _admv->get_dsa(admv1320_iface::dsa_t::DSA1)
-                + _admv->get_dsa(admv1320_iface::dsa_t::DSA2);
+    _comp_dsa = uhd::narrow_cast<uint8_t>(_admv->get_dsa(admv1320_iface::dsa_t::DSA1)
+                                          + _admv->get_dsa(admv1320_iface::dsa_t::DSA2));
     return _comp_dsa;
 };
 

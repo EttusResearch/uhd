@@ -50,17 +50,14 @@ public:
     x4xx_radio_mock_reg_iface_t(size_t num_channels)
     {
         for (size_t chan = 0; chan < num_channels; chan++) {
+            uint32_t reg_chan_offset =
+                static_cast<uint32_t>(chan) * radio_control_impl::regmap::REG_CHAN_OFFSET;
             const uint32_t reg_compat =
-                radio_control_impl::regmap::REG_COMPAT_NUM
-                + chan * radio_control_impl::regmap::REG_CHAN_OFFSET;
+                radio_control_impl::regmap::REG_COMPAT_NUM + reg_chan_offset;
             read_memory[reg_compat] = (radio_control_impl::MINOR_COMPAT
                                        | (radio_control_impl::MAJOR_COMPAT << 16));
-            read_memory[tx_cgain_offset
-                        + chan * radio_control_impl::regmap::REG_CHAN_OFFSET] =
-                0x00010000; // unity gain
-            read_memory[rx_cgain_offset
-                        + chan * radio_control_impl::regmap::REG_CHAN_OFFSET] =
-                0x00010000; // unity gain
+            read_memory[tx_cgain_offset + reg_chan_offset] = 0x00010000; // unity gain
+            read_memory[rx_cgain_offset + reg_chan_offset] = 0x00010000; // unity gain
         }
         read_memory[radio_control_impl::regmap::REG_RADIO_WIDTH] =
             (32 /* bits per sample */ << 16) | 1 /* sample per clock */;

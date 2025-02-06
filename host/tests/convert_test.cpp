@@ -418,13 +418,13 @@ static void test_convert_types_for_floats_with_saturation(
             // To ensure that some samples are out of range and thus should be
             // saturated, every alternating sample's real and imaginary values
             // are pushed outside of the [-1..1] range.
-            real_data = (real_data < 0.0) ? real_data - 1.0 : real_data + 1.0;
-            imag_data = (imag_data < 0.0) ? imag_data - 1.0 : imag_data + 1.0;
+            real_data = value_type((real_data < 0.0) ? real_data - 1.0 : real_data + 1.0);
+            imag_data = value_type((imag_data < 0.0) ? imag_data - 1.0 : imag_data + 1.0);
 
             // The expected output values after loopback for these samples are
             // -1.0 or 1.0.
-            expected_real_data = (real_data < 0.0) ? -1.0 : 1.0;
-            expected_imag_data = (imag_data < 0.0) ? -1.0 : 1.0;
+            expected_real_data = value_type((real_data < 0.0) ? -1.0 : 1.0);
+            expected_imag_data = value_type((imag_data < 0.0) ? -1.0 : 1.0);
         }
         input[sample_count]           = data_type(real_data, imag_data);
         expected_output[sample_count] = data_type(expected_real_data, expected_imag_data);

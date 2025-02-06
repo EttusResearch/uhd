@@ -223,7 +223,7 @@ static void push_back_recv_packet(mock_recv_link::sptr recv_link,
         reinterpret_cast<std::complex<uint16_t>*>(data.get() + sizeof(header));
 
     for (size_t i = 0; i < num_samps; i++) {
-        uint16_t val = (start_data + i) * 2;
+        uint16_t val = static_cast<uint16_t>((start_data + i) * 2);
         data_ptr[i]  = std::complex<uint16_t>(val, val + 1);
     }
 
@@ -266,8 +266,8 @@ BOOST_AUTO_TEST_CASE(test_recv_one_channel_one_packet)
         BOOST_CHECK_EQUAL(metadata.time_spec.to_ticks(TICK_RATE), i);
 
         for (size_t j = 0; j < num_samps; j++) {
-            const auto value =
-                std::complex<float>((j * 2) * SCALE_FACTOR, (j * 2 + 1) * SCALE_FACTOR);
+            const auto value = std::complex<float>(
+                (2.0f * j) * float(SCALE_FACTOR), (2.0f * j + 1) * float(SCALE_FACTOR));
             BOOST_CHECK_EQUAL(value, buff[j]);
         }
     }
@@ -295,7 +295,10 @@ BOOST_AUTO_TEST_CASE(test_recv_one_channel_multi_packet)
         size_t samps_written = 0;
         while (samps_written < num_samps) {
             size_t samps_to_write = std::min(num_samps - samps_written, spp);
-            push_back_recv_packet(recv_links[0], header, samps_to_write, samps_written);
+            push_back_recv_packet(recv_links[0],
+                header,
+                samps_to_write,
+                static_cast<uint16_t>(samps_written));
             samps_written += samps_to_write;
         }
 
@@ -310,8 +313,8 @@ BOOST_AUTO_TEST_CASE(test_recv_one_channel_multi_packet)
         BOOST_CHECK_EQUAL(metadata.time_spec.to_ticks(TICK_RATE), i);
 
         for (size_t j = 0; j < num_samps; j++) {
-            const auto value =
-                std::complex<double>((j * 2) * SCALE_FACTOR, (j * 2 + 1) * SCALE_FACTOR);
+            const auto value = std::complex<double>(
+                (2.0 * j) * SCALE_FACTOR, (2.0 * j + 1) * SCALE_FACTOR);
             BOOST_CHECK_EQUAL(value, buff[j]);
         }
     }
@@ -383,7 +386,8 @@ BOOST_AUTO_TEST_CASE(test_recv_two_channel_one_packet)
 
         size_t samps_pushed = 0;
         for (size_t ch = 0; ch < num_chans; ch++) {
-            push_back_recv_packet(recv_links[ch], header, num_samps, samps_pushed);
+            push_back_recv_packet(
+                recv_links[ch], header, num_samps, static_cast<uint16_t>(samps_pushed));
             samps_pushed += num_samps;
         }
 
@@ -400,7 +404,8 @@ BOOST_AUTO_TEST_CASE(test_recv_two_channel_one_packet)
         for (size_t ch = 0; ch < num_chans; ch++) {
             for (size_t samp = 0; samp < num_samps; samp++) {
                 const size_t n   = samps_checked + samp;
-                const auto value = std::complex<uint16_t>((n * 2), (n * 2 + 1));
+                const auto value = std::complex<uint16_t>(
+                    static_cast<uint16_t>(n * 2), static_cast<uint16_t>(n * 2 + 1));
                 BOOST_CHECK_EQUAL(value, buffer[ch][samp]);
             }
             samps_checked += num_samps;
@@ -451,8 +456,9 @@ BOOST_AUTO_TEST_CASE(test_recv_one_channel_packet_fragment)
 
             for (size_t samp = 0; samp < num_samps; samp++) {
                 const size_t pkt_idx = samp + total_samps_read;
-                const auto value     = std::complex<float>(
-                    (pkt_idx * 2) * SCALE_FACTOR, (pkt_idx * 2 + 1) * SCALE_FACTOR);
+                const auto value =
+                    std::complex<float>((2.0f * pkt_idx) * float(SCALE_FACTOR),
+                        (2.0f * pkt_idx + 1) * float(SCALE_FACTOR));
                 BOOST_CHECK_EQUAL(value, buff[samp]);
             }
 
@@ -509,15 +515,17 @@ BOOST_AUTO_TEST_CASE(test_recv_seq_error)
 
         num_samps_ret = streamer->recv(buff.data(), buff.size(), metadata, 1.0, false);
         BOOST_CHECK_EQUAL(num_samps_ret, num_samps);
-        size_t prev_tsf     = metadata.time_spec.to_ticks(TICK_RATE);
-        size_t expected_tsf = prev_tsf + num_samps * (TICK_RATE / SAMP_RATE);
+        size_t prev_tsf = metadata.time_spec.to_ticks(static_cast<long long>(TICK_RATE));
+        size_t expected_tsf =
+            prev_tsf + num_samps * static_cast<size_t>(TICK_RATE / SAMP_RATE);
 
         // Third read should be a sequence error
         num_samps_ret = streamer->recv(buff.data(), buff.size(), metadata, 1.0, false);
         BOOST_CHECK_EQUAL(num_samps_ret, 0);
         BOOST_CHECK_EQUAL(metadata.error_code, uhd::rx_metadata_t::ERROR_CODE_OVERFLOW);
         BOOST_CHECK_EQUAL(metadata.out_of_sequence, true);
-        size_t metadata_tsf = metadata.time_spec.to_ticks(TICK_RATE);
+        size_t metadata_tsf =
+            metadata.time_spec.to_ticks(static_cast<long long>(TICK_RATE));
         BOOST_CHECK_EQUAL(metadata_tsf, expected_tsf);
 
         // Next read should succeed

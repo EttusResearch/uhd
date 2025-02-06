@@ -66,7 +66,7 @@ void _sync_phase(uhd::time_spec_t cmd_time,
             gpio_ctrl->gpio_map.find(dir == TX_DIRECTION ? TXLO2_SYNC : RXLO2_SYNC)
                 ->second;
         uint16_t value = (1 << lo1_field_info.offset) | (1 << lo2_field_info.offset);
-        uint16_t mask  = lo1_field_info.mask | lo2_field_info.mask;
+        uint16_t mask  = static_cast<uint16_t>(lo1_field_info.mask | lo2_field_info.mask);
         dboard_iface::unit_t unit = lo1_field_info.unit;
         UHD_ASSERT_THROW(lo1_field_info.unit == lo2_field_info.unit);
         db_iface->set_atr_reg(unit, gpio_atr::ATR_REG_IDLE, value, mask);
@@ -421,7 +421,8 @@ int _get_gain_setting(double gain)
     // controls 0.25 dB of attenuation is hardwired to 0, so we only set 6 of the pins
     // that control the attenuation. Each pin represents a different level of attenuation
     // Per pin: 16, 8, 4, 2, 1, and 0.5 dB of attenuation.
-    int attn_code = (obx_gain_range.stop() * 2) - int(std::floor(gain * 2));
+    int attn_code = static_cast<int>(obx_gain_range.stop() * 2)
+                    - static_cast<int>(std::floor(gain * 2));
     return attn_code;
 }
 

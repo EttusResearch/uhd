@@ -27,7 +27,7 @@ struct UHD_API hbx_tune_map_item_t
     uint8_t rf_band1_subband;
     uint8_t rf_filter_branch;
     std::vector<uint8_t> lo_filter_branch;
-    size_t rfdc_mode;
+    uint32_t rfdc_mode;
     uint8_t admv_band;
     double lo_divider;
 

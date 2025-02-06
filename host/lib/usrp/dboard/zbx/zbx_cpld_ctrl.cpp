@@ -138,7 +138,7 @@ uint8_t zbx_cpld_ctrl::get_current_config(
             {{1, atr_mode_target::DSA},      zbx_cpld_regs_t::zbx_cpld_field_t::CURRENT_RF1_DSA_CONFIG}
         };
     // clang-format on
-    return _regs.get_field(mode_map.at({channel, target}));
+    return static_cast<uint8_t>(_regs.get_field(mode_map.at({channel, target})));
 }
 
 void zbx_cpld_ctrl::set_tx_gain_switches(
@@ -150,11 +150,11 @@ void zbx_cpld_ctrl::set_tx_gain_switches(
         "Set TX DSA for channel " << channel << ": DSA1=" << dsa_steps[0] << ", DSA2="
                                   << dsa_steps[1] << ", AMP=" << dsa_steps[2]);
     if (channel == 0) {
-        _regs.TX0_DSA1[idx] = dsa_steps[0];
-        _regs.TX0_DSA2[idx] = dsa_steps[1];
+        _regs.TX0_DSA1[idx] = static_cast<uint8_t>(dsa_steps[0]);
+        _regs.TX0_DSA2[idx] = static_cast<uint8_t>(dsa_steps[1]);
     } else if (channel == 1) {
-        _regs.TX1_DSA1[idx] = dsa_steps[0];
-        _regs.TX1_DSA2[idx] = dsa_steps[1];
+        _regs.TX1_DSA1[idx] = static_cast<uint8_t>(dsa_steps[0]);
+        _regs.TX1_DSA2[idx] = static_cast<uint8_t>(dsa_steps[1]);
     }
     // Correct amp path gets configured by switch_tx_antenna_switches()
     commit(channel == 0 ? CHAN0 : CHAN1);
@@ -168,15 +168,15 @@ void zbx_cpld_ctrl::set_rx_gain_switches(
             << channel << ": DSA1=" << dsa_steps[0] << ", DSA2=" << dsa_steps[1]
             << ", DSA3A=" << dsa_steps[2] << ", DSA3B=" << dsa_steps[3]);
     if (channel == 0) {
-        _regs.RX0_DSA1[idx]   = dsa_steps[0];
-        _regs.RX0_DSA2[idx]   = dsa_steps[1];
-        _regs.RX0_DSA3_A[idx] = dsa_steps[2];
-        _regs.RX0_DSA3_B[idx] = dsa_steps[3];
+        _regs.RX0_DSA1[idx]   = static_cast<uint8_t>(dsa_steps[0]);
+        _regs.RX0_DSA2[idx]   = static_cast<uint8_t>(dsa_steps[1]);
+        _regs.RX0_DSA3_A[idx] = static_cast<uint8_t>(dsa_steps[2]);
+        _regs.RX0_DSA3_B[idx] = static_cast<uint8_t>(dsa_steps[3]);
     } else if (channel == 1) {
-        _regs.RX1_DSA1[idx]   = dsa_steps[0];
-        _regs.RX1_DSA2[idx]   = dsa_steps[1];
-        _regs.RX1_DSA3_A[idx] = dsa_steps[2];
-        _regs.RX1_DSA3_B[idx] = dsa_steps[3];
+        _regs.RX1_DSA1[idx]   = static_cast<uint8_t>(dsa_steps[0]);
+        _regs.RX1_DSA2[idx]   = static_cast<uint8_t>(dsa_steps[1]);
+        _regs.RX1_DSA3_A[idx] = static_cast<uint8_t>(dsa_steps[2]);
+        _regs.RX1_DSA3_B[idx] = static_cast<uint8_t>(dsa_steps[3]);
     }
     commit(channel == 0 ? CHAN0 : CHAN1);
 }
@@ -240,7 +240,8 @@ uint8_t zbx_cpld_ctrl::get_tx_dsa(const size_t channel,
     if (update_cache) {
         update_field(TX_DSA_CPLD_MAP.at(channel).at(tx_dsa), idx);
     }
-    return _regs.get_field(TX_DSA_CPLD_MAP.at(channel).at(tx_dsa), idx);
+    return static_cast<uint8_t>(
+        _regs.get_field(TX_DSA_CPLD_MAP.at(channel).at(tx_dsa), idx));
 }
 
 uint8_t zbx_cpld_ctrl::get_rx_dsa(const size_t channel,
@@ -252,7 +253,8 @@ uint8_t zbx_cpld_ctrl::get_rx_dsa(const size_t channel,
     if (update_cache) {
         update_field(RX_DSA_CPLD_MAP.at(channel).at(rx_dsa), idx);
     }
-    return _regs.get_field(RX_DSA_CPLD_MAP.at(channel).at(rx_dsa), idx);
+    return static_cast<uint8_t>(
+        _regs.get_field(RX_DSA_CPLD_MAP.at(channel).at(rx_dsa), idx));
 }
 
 void zbx_cpld_ctrl::set_tx_antenna_switches(
@@ -900,8 +902,8 @@ void zbx_cpld_ctrl::commit(const chan_t chan, const bool save_all)
     UHD_LOG_TRACE(_log_id,
         "Storing register cache " << (save_all ? "completely" : "selectively")
                                   << " to CPLD...");
-    const auto changed_addrs = save_all ? _regs.get_all_addrs<size_t>()
-                                        : _regs.get_changed_addrs<size_t>();
+    const auto changed_addrs = save_all ? _regs.get_all_addrs<uint16_t>()
+                                        : _regs.get_changed_addrs<uint16_t>();
     for (const auto addr : changed_addrs) {
         _poke32(addr, _regs.get_reg(addr), save_all ? NO_CHAN : chan);
     }
@@ -915,7 +917,7 @@ void zbx_cpld_ctrl::commit(const chan_t chan, const bool save_all)
 void zbx_cpld_ctrl::update_field(
     const zbx_cpld_regs_t::zbx_cpld_field_t field, const size_t idx)
 {
-    const uint16_t addr     = _regs.get_addr(field) + 4 * idx;
+    const uint16_t addr     = _regs.get_addr(field) + static_cast<uint16_t>(4 * idx);
     const uint32_t chip_val = _peek32(addr);
     _regs.set_reg(addr, chip_val);
     const auto changed_addrs = _regs.get_changed_addrs<size_t>();

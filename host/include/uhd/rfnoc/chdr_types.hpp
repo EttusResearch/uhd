@@ -414,7 +414,7 @@ private:
 
 public: // Constants (depend on private members, so must be declared here)
     //! Maximum number of 32-bit data words in a CTRL payload
-    static constexpr size_t MAX_DATA_WORDS = (size_t(1) << NUM_DATA_WIDTH) - 1;
+    static constexpr uint32_t MAX_DATA_WORDS = (1U << NUM_DATA_WIDTH) - 1;
 };
 
 //----------------------------------------------------

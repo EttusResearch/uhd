@@ -71,8 +71,8 @@ struct convert_star_1_to_fc32_item32_1 : public converter
 
         size_t o = 0;
         for (size_t i = 0; i < nsamps; i++) {
-            const float i_f32    = type(input[i].real() * _scalar);
-            const float q_f32    = type(input[i].imag() * _scalar);
+            const float i_f32    = static_cast<float>(type(input[i].real() * _scalar));
+            const float q_f32    = static_cast<float>(type(input[i].imag() * _scalar));
             const item32_t* i32p = reinterpret_cast<const item32_t*>(&i_f32);
             const item32_t* q32p = reinterpret_cast<const item32_t*>(&q_f32);
             output[o++]          = towire(*i32p);

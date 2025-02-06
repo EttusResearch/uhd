@@ -55,7 +55,7 @@ class i2c_core_100_wb32_impl : public i2c_core_100_wb32
 {
 public:
     i2c_core_100_wb32_impl(wb_iface::sptr iface,
-        const size_t base,
+        const uint32_t base,
         const bool multi_byte_eeprom_offset = false)
         : _iface(iface), _base(base), _multi_byte_eeprom_offset(multi_byte_eeprom_offset)
     {
@@ -168,12 +168,12 @@ private:
     }
 
     wb_iface::sptr _iface;
-    const size_t _base;
+    const uint32_t _base;
     bool _multi_byte_eeprom_offset;
 };
 
 i2c_core_100_wb32::sptr i2c_core_100_wb32::make(
-    wb_iface::sptr iface, const size_t base, const bool multi_byte_eeprom_offset)
+    wb_iface::sptr iface, const uint32_t base, const bool multi_byte_eeprom_offset)
 {
     return sptr(new i2c_core_100_wb32_impl(iface, base, multi_byte_eeprom_offset));
 }

@@ -51,7 +51,7 @@ using sep_vc_t = uint8_t;
 //! NULL/unassigned device ID
 static constexpr device_id_t NULL_DEVICE_ID = 0;
 //! NULL/unassigned device address
-static constexpr sep_addr_t NULL_DEVICE_ADDR{NULL_DEVICE_ID, 0};
+static constexpr sep_addr_t NULL_DEVICE_ADDR{NULL_DEVICE_ID, sep_inst_t{0}};
 //! NULL/unassigned stream endpoint ID
 static constexpr sep_id_t NULL_EPID = 0;
 

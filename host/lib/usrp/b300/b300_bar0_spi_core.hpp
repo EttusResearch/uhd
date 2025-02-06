@@ -24,7 +24,8 @@ public:
     ~b300_bar0_spi_core(void) override = 0;
 
     //! makes a new spi core from iface and slave base
-    static sptr make(uhd::wb_iface::sptr iface, const size_t base, const size_t readback);
+    static sptr make(
+        uhd::wb_iface::sptr iface, const uint32_t base, const uint32_t readback);
 
     //! Set the spi clock divider to something usable
     virtual void set_divider(const double div) = 0;

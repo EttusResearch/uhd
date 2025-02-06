@@ -6,6 +6,7 @@
 
 #include <uhd/utils/log.hpp>
 #include <uhdlib/usrp/common/admv1420.hpp>
+#include <uhdlib/utils/narrow.hpp>
 #include <cmath>
 
 namespace {
@@ -39,9 +40,9 @@ public:
     void commit() override
     {
         UHD_LOG_TRACE(_log_id, "Storing register cache to ADMV1420...");
-        const auto changed_addrs = _regs.get_changed_addrs<size_t>();
+        const auto changed_addrs = _regs.get_changed_addrs<uint16_t>();
         for (const auto addr : changed_addrs) {
-            _poke16(addr, _regs.get_reg(addr));
+            _poke16(addr, static_cast<uint16_t>(_regs.get_reg(addr)));
         }
         _regs.save_state();
         UHD_LOG_TRACE(_log_id,
@@ -164,7 +165,7 @@ public:
 
     void set_if_bb_switch_ctrl(const bb_switch_t if_bb_switch_ctrl) override
     {
-        _regs.IF_BB_SWITCH_CTRL = static_cast<uint16_t>(if_bb_switch_ctrl);
+        _regs.IF_BB_SWITCH_CTRL = static_cast<uint8_t>(if_bb_switch_ctrl);
     }
 
     void set_powerdown(
@@ -203,13 +204,14 @@ public:
 
     void set_mix_gate_bias_adj_mode(const mix_gate_bias_adj_mode_t mode) override
     {
-        _regs.MIXER_GATE_SELECT = static_cast<uint16_t>(mode);
+        _regs.MIXER_GATE_SELECT = static_cast<uint8_t>(mode);
     }
 
     double set_mix_gate_bias_voltage(const double voltage) override
     {
         constexpr double step_width = 50; // mV
-        const uint8_t reg_val = static_cast<uint16_t>(std::round(voltage / step_width));
+        const uint8_t reg_val =
+            uhd::narrow_cast<uint8_t>(std::lround(voltage / step_width));
         _regs.MIXER_GATE_DAC_MANUAL_CTRL = reg_val;
         return reg_val * step_width;
     }

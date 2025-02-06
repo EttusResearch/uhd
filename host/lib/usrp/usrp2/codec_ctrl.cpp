@@ -160,7 +160,7 @@ public:
             case usrp2_iface::USRP_N210:
             case usrp2_iface::USRP_N200_R4:
             case usrp2_iface::USRP_N210_R4:
-                _ads62p44_regs.fine_gain = int(gain / 0.5);
+                _ads62p44_regs.fine_gain = static_cast<uint8_t>(int(gain / 0.5));
                 this->send_ads62p44_reg(0x17);
                 break;
 
@@ -176,7 +176,7 @@ public:
             case usrp2_iface::USRP_N210:
             case usrp2_iface::USRP_N200_R4:
             case usrp2_iface::USRP_N210_R4:
-                _ads62p44_regs.gain_correction = int(gain / 0.05);
+                _ads62p44_regs.gain_correction = static_cast<uint8_t>(int(gain / 0.05));
                 this->send_ads62p44_reg(0x1A);
                 break;
 

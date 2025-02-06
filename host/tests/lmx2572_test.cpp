@@ -82,9 +82,9 @@ BOOST_AUTO_TEST_CASE(lmx_sync_tune_test)
     // mainly the ones related to sync operation.
     UHD_CHECK_REGMAP(
         std::map<uint8_t, uint16_t>{
-            {36, 0x0032}, // Lower bits of N-divider, integer part
-            {42, 0x0000}, // PLL_NUM upper
-            {43, 0x0000}, // PLL_NUM lower
+            {uint8_t{36}, uint16_t{0x0032}}, // Lower bits of N-divider, integer part
+            {uint8_t{42}, uint16_t{0x0000}}, // PLL_NUM upper
+            {uint8_t{43}, uint16_t{0x0000}}, // PLL_NUM lower
         },
         mem.mem);
     // Test max frequency just to test boundary conditions:
@@ -97,9 +97,9 @@ BOOST_AUTO_TEST_CASE(lmx_sync_tune_test)
     lo->commit();
     UHD_CHECK_REGMAP(
         std::map<uint8_t, uint16_t>{
-            {36, 0x0028},
-            {42, 0x0000},
-            {43, 0x0000},
+            {uint8_t{36}, uint16_t{0x0028}},
+            {uint8_t{42}, uint16_t{0x0000}},
+            {uint8_t{43}, uint16_t{0x0000}},
         },
         mem.mem);
 
@@ -109,9 +109,9 @@ BOOST_AUTO_TEST_CASE(lmx_sync_tune_test)
     lo->commit();
     UHD_CHECK_REGMAP(
         std::map<uint8_t, uint16_t>{
-            {36, 0x0050},
-            {42, 0x0000},
-            {43, 0x0000},
+            {uint8_t{36}, uint16_t{0x0050}},
+            {uint8_t{42}, uint16_t{0x0000}},
+            {uint8_t{43}, uint16_t{0x0000}},
         },
         mem.mem);
     // VCO_PHASE_SYNC_EN must be off in this case, b/c we're using the SYNC pin
@@ -123,7 +123,7 @@ BOOST_AUTO_TEST_CASE(lmx_sync_tune_test)
     lo->commit();
     UHD_CHECK_REGMAP(
         std::map<uint8_t, uint16_t>{
-            {36, 0x0032},
+            {uint8_t{36}, uint16_t{0x0032}},
         },
         mem.mem);
     // VCO_PHASE_SYNC_EN must be on in this case
@@ -134,9 +134,11 @@ BOOST_AUTO_TEST_CASE(lmx_sync_tune_test)
     lo->commit();
     UHD_CHECK_REGMAP(
         std::map<uint8_t, uint16_t>{
-            {11, 0xB028}, // PLL_R == 2. Note this is a ZBX-specific design choice.
-            {36, 0x0032}, // With PLL_R == 2, you would expect this to be 100, but it's
-                          // only half that!
+            {uint8_t{11},
+                uint16_t{
+                    0xB028}}, // PLL_R == 2. Note this is a ZBX-specific design choice.
+            {uint8_t{36}, uint16_t{0x0032}}, // With PLL_R == 2, you would expect this to
+                                             // be 100, but it's only half that!
         },
         mem.mem);
     // VCO_PHASE_SYNC_EN must be on in this case

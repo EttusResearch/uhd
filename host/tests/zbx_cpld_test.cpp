@@ -113,8 +113,9 @@ BOOST_FIXTURE_TEST_CASE(zbx_get_set_dsa_test, zbx_cpld_fixture)
     // We only test the first table index
     constexpr size_t dsa_table_index = 0;
     for (const size_t chan : {0, 1}) {
-        const uint32_t tx_dsa_table_addr = 0x3000 + chan * 0x400;
-        const uint32_t rx_dsa_table_addr = 0x3800 + chan * 0x400;
+        const uint32_t chan_offset       = static_cast<uint32_t>(chan) * 0x400;
+        const uint32_t tx_dsa_table_addr = 0x3000 + chan_offset;
+        const uint32_t rx_dsa_table_addr = 0x3800 + chan_offset;
 
         auto& tx_dsa_reg = mock_reg_iface.memory[tx_dsa_table_addr];
         auto& rx_dsa_reg = mock_reg_iface.memory[rx_dsa_table_addr];

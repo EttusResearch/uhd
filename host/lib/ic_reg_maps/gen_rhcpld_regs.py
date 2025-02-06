@@ -72,9 +72,9 @@ uint32_t get_reg(uint8_t addr){
     return reg;
 }
 
-std::set<size_t> get_all_addrs()
+std::set<uint32_t> get_all_addrs()
 {
-    std::set<size_t> addrs;
+    std::set<uint32_t> addrs;
     % for reg in regs:
     // Hopefully, compilers will optimize out this mess...
     addrs.insert(${reg.get_addr()});

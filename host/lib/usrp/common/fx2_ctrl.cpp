@@ -74,7 +74,7 @@ static bool checksum(std::string* record)
 
     for (i = 1; i < len; i += 2) {
         std::istringstream(record->substr(i, 2)) >> std::hex >> val;
-        sum += val;
+        sum = static_cast<unsigned char>(sum + val);
     }
 
     if (sum == 0)
@@ -192,7 +192,11 @@ public:
 
             // type 0x00 is data
             if (type == 0x00) {
-                int ret = usrp_control_write(FX2_FIRMWARE_LOAD, addr, 0, data, len);
+                int ret = usrp_control_write(FX2_FIRMWARE_LOAD,
+                    static_cast<uint16_t>(addr),
+                    0,
+                    data,
+                    static_cast<uint16_t>(len));
                 if (ret < 0)
                     throw uhd::io_error("usrp_load_firmware: usrp_control_write failed");
             }
@@ -308,13 +312,13 @@ public:
             throw uhd::io_error("usrp_load_eeprom: image size too large");
         }
 
-        const int pagesize = 16;
-        addr               = 0;
+        const uint16_t pagesize = 16;
+        addr                    = 0;
         while (len > 0) {
-            sendbuf[0] = addr;
+            sendbuf[0] = static_cast<uint8_t>(addr);
             memcpy(sendbuf + 1, &data[addr], len > pagesize ? pagesize : size_t(len));
             int ret = usrp_i2c_write(
-                i2c_addr, sendbuf, (len > pagesize ? pagesize : size_t(len)) + 1);
+                i2c_addr, sendbuf, (len > pagesize ? pagesize : uint16_t(len)) + 1);
             if (ret < 0) {
                 throw uhd::io_error("usrp_load_eeprom: usrp_i2c_write failed");
             }
@@ -330,7 +334,10 @@ public:
 
     void usrp_set_led(int led_num, bool on)
     {
-        UHD_ASSERT_THROW(usrp_control_write_cmd(VRQ_SET_LED, on, led_num) >= 0);
+        UHD_ASSERT_THROW(
+            usrp_control_write_cmd(
+                VRQ_SET_LED, static_cast<uint16_t>(on), static_cast<uint16_t>(led_num))
+            >= 0);
     }
 
 
@@ -455,8 +462,8 @@ public:
     {
         UHD_ASSERT_THROW(bytes.size() < max_i2c_data_bytes);
 
-        int ret =
-            this->usrp_i2c_write(addr, (unsigned char*)&bytes.front(), bytes.size());
+        int ret = this->usrp_i2c_write(
+            addr, (unsigned char*)&bytes.front(), uint16_t(bytes.size()));
 
         if (iface_debug && (ret < 0))
             uhd::runtime_error("USRP: failed i2c write");
@@ -467,7 +474,8 @@ public:
         UHD_ASSERT_THROW(num_bytes < max_i2c_data_bytes);
 
         byte_vector_t bytes(num_bytes);
-        int ret = this->usrp_i2c_read(addr, (unsigned char*)&bytes.front(), num_bytes);
+        int ret = this->usrp_i2c_read(
+            addr, (unsigned char*)&bytes.front(), uint16_t(num_bytes));
 
         if (iface_debug && ((ret < 0) || (unsigned)ret < (num_bytes)))
             uhd::runtime_error("USRP: failed i2c read");

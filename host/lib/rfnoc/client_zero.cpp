@@ -72,7 +72,7 @@ client_zero::client_zero(register_iface::sptr reg)
 
     // Parse the EDGE_CNT_ADDR register
     // The only non-zero entry here is _num_edges
-    _num_edges = edge_reg_val;
+    _num_edges = static_cast<uint16_t>(edge_reg_val);
 
     // Parse the DEVICE_INFO_ADDR register
     _device_type = (device_info_reg_val & 0xFFFF0000) >> 16;
@@ -81,8 +81,9 @@ client_zero::client_zero(register_iface::sptr reg)
     _adjacency_list = _get_adjacency_list();
 
     // Set the default flushing timeout for each block
-    for (uint16_t portno = 1 + get_num_stream_endpoints();
-         portno < (1 + get_num_blocks() + get_num_stream_endpoints());
+    for (uint16_t portno = uhd::narrow_cast<uint16_t>(1 + get_num_stream_endpoints());
+         portno
+         < uhd::narrow_cast<uint16_t>(1 + get_num_blocks() + get_num_stream_endpoints());
          ++portno) {
         set_flush_timeout(DEFAULT_FLUSH_TIMEOUT, portno);
     }
@@ -176,14 +177,15 @@ bool client_zero::complete_flush_all_blocks()
     // Issue flush commands
     for (size_t portno = 0; portno < num_blocks; ++portno) {
         auto block_portno = portno + first_block_port;
-        set_flush(block_portno);
+        set_flush(uhd::narrow_cast<uint16_t>(block_portno));
     }
 
     // Poll for flush done
     bool all_ports_flushed = true;
     for (size_t portno = 0; portno < num_blocks; ++portno) {
         size_t block_portno = portno + first_block_port;
-        all_ports_flushed   = all_ports_flushed && poll_flush_done(block_portno);
+        all_ports_flushed   = all_ports_flushed
+                            && poll_flush_done(uhd::narrow_cast<uint16_t>(block_portno));
     }
 
     return all_ports_flushed;

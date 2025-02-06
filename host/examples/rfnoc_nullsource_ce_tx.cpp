@@ -51,7 +51,8 @@ void send_from_file(uhd::tx_streamer::sptr tx_stream,
     } else {
         // Fill buffer with a ramp pattern if no file is provided
         for (size_t i = 0; i < buff.size(); i++) {
-            buff[i] = samp_type(i);
+            buff[i] = samp_type(static_cast<typename samp_type::value_type>(i),
+                static_cast<typename samp_type::value_type>(0.0));
         }
     }
 
@@ -200,7 +201,8 @@ int UHD_SAFE_MAIN(int argc, char* argv[])
 
     // variables to be set by po
     std::string args, file, format, nullid;
-    size_t spb, spp, throttle_cycles;
+    size_t spb, spp;
+    uint32_t throttle_cycles;
     double total_time;
 
     // setup the program options
@@ -223,7 +225,7 @@ int UHD_SAFE_MAIN(int argc, char* argv[])
         ("spb", po::value<size_t>(&spb)->default_value(10000), "Size of the host data buffer in samples.")
         ("spp", po::value<size_t>(&spp)->default_value(64), "Specifies the number of samples per packet sent "
             "from the host to the FPGA. Adjusting this value can affect streaming efficiency and packetization behavior.")
-        ("throttle-cycles", po::value<size_t>(&throttle_cycles)->default_value(0), "Number of cycles to force "
+        ("throttle-cycles", po::value<uint32_t>(&throttle_cycles)->default_value(0), "Number of cycles to force "
             "in between packets.")
         ("format", po::value<std::string>(&format)->default_value("sc16"), "Specifies the data format of the "
             "file. The data is read as interleaved IQ samples in one of the following numeric formats: 'fc64' "
@@ -281,9 +283,10 @@ int UHD_SAFE_MAIN(int argc, char* argv[])
     stream_args_args["block_id"] = nullid;
 
     std::cout << "Samples per packet going to null sink: " << spp << std::endl;
-    const size_t BYTES_PER_SAMPLE = 4;
-    null_sink_ctrl->set_bytes_per_packet(uint32_t(spp * BYTES_PER_SAMPLE));
-    if (null_sink_ctrl->get_bytes_per_packet() != uint32_t(spp * BYTES_PER_SAMPLE)) {
+    constexpr size_t BYTES_PER_SAMPLE = 4;
+    const uint32_t bytes_per_packet   = static_cast<uint32_t>(spp * BYTES_PER_SAMPLE);
+    null_sink_ctrl->set_bytes_per_packet(bytes_per_packet);
+    if (null_sink_ctrl->get_bytes_per_packet() != bytes_per_packet) {
         std::cout << "[ERROR] Could not set samples per packet!" << std::endl;
         return ~0;
     }

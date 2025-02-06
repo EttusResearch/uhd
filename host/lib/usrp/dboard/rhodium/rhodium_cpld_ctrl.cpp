@@ -6,6 +6,7 @@
 
 #include "rhodium_cpld_ctrl.hpp"
 #include "rhodium_constants.hpp"
+#include <uhd/exception.hpp>
 #include <uhd/utils/log.hpp>
 #include <uhd/utils/math.hpp>
 #include <boost/format.hpp>
@@ -90,10 +91,10 @@ constexpr uint32_t LO_GAIN_CTRL_TX_LO_WRITE_DISABLE = 0;
 
 rhodium_cpld_ctrl::rhodium_cpld_ctrl(write_spi_t write_fn, read_spi_t read_fn)
 {
-    _write_reg_fn = [write_fn](const uint8_t addr, const uint32_t data) {
+    _write_reg_fn = [write_fn](const uint32_t addr, const uint32_t data) {
+        UHD_ASSERT_THROW(addr <= 0xFF);
         UHD_LOG_TRACE("RH_CPLD",
-            str(boost::format("Writing to CPLD: 0x%02X -> 0x%04X") % uint32_t(addr)
-                % data));
+            str(boost::format("Writing to CPLD: 0x%02X -> 0x%04X") % addr % data));
         const uint32_t spi_transaction = 0 | ((addr & 0x7F) << 17) | data;
         UHD_LOG_TRACE(
             "RH_CPLD", str(boost::format("SPI Transaction: 0x%04X") % spi_transaction));
@@ -104,9 +105,10 @@ rhodium_cpld_ctrl::rhodium_cpld_ctrl(write_spi_t write_fn, read_spi_t read_fn)
         UHD_LOG_TRACE("RH_CPLD", str(boost::format("SPI Transaction: 0x%06X") % data));
         write_fn(data);
     };
-    _read_reg_fn = [read_fn](const uint8_t addr) {
-        UHD_LOG_TRACE("RH_CPLD",
-            str(boost::format("Reading from CPLD address 0x%02X") % uint32_t(addr)));
+    _read_reg_fn = [read_fn](const uint32_t addr) {
+        UHD_ASSERT_THROW(addr <= 0xFF);
+        UHD_LOG_TRACE(
+            "RH_CPLD", str(boost::format("Reading from CPLD address 0x%02X") % addr));
         const uint32_t spi_transaction = (1 << 16) | ((addr & 0x7F) << 17);
         UHD_LOG_TRACE(
             "RH_CPLD", str(boost::format("SPI Transaction: 0x%04X") % spi_transaction));
@@ -133,7 +135,7 @@ void rhodium_cpld_ctrl::reset()
 uint16_t rhodium_cpld_ctrl::get_reg(const uint8_t addr)
 {
     std::lock_guard<std::mutex> l(_set_mutex);
-    return _read_reg_fn(addr);
+    return static_cast<uint16_t>(_read_reg_fn(addr));
 }
 
 void rhodium_cpld_ctrl::set_scratch(const uint16_t val)
@@ -409,9 +411,9 @@ void rhodium_cpld_ctrl::commit(const bool save_all)
         << "Storing register cache " << (save_all ? "completely" : "selectively")
         << " to CPLD via SPI...";
     auto changed_addrs = save_all ? _regs.get_all_addrs()
-                                  : _regs.get_changed_addrs<size_t>();
+                                  : _regs.get_changed_addrs<uint32_t>();
     for (const auto addr : changed_addrs) {
-        _write_reg_fn(addr, _regs.get_reg(addr));
+        _write_reg_fn(addr, _regs.get_reg(static_cast<uint8_t>(addr)));
     }
     _regs.save_state();
     UHD_LOG_TRACE("RH_CPLD",

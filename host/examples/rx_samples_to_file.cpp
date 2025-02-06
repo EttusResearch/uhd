@@ -798,7 +798,7 @@ int UHD_SAFE_MAIN(int argc, char* argv[])
         if (bw_summary && threads.size() > 0) {
             const std::lock_guard<std::mutex> lock(recv_mutex);
             std::cout << "\t"
-                      << (std::accumulate(std::begin(rates), std::end(rates), 0) / 1e6
+                      << (std::accumulate(std::begin(rates), std::end(rates), 0.0) / 1e6
                              / threads.size())
                       << " Msps" << std::endl;
         }

@@ -534,7 +534,8 @@ BOOST_AUTO_TEST_CASE(test_propagation_map)
 
     // Prime the output edge properties on the input block
     for (size_t i = 0; i < NUM_INPUTS; i++) {
-        input.set_edge_property<int>("prop", 100 + i, {res_source_info::OUTPUT_EDGE, i});
+        input.set_edge_property<int>(
+            "prop", static_cast<int>(100 + i), {res_source_info::OUTPUT_EDGE, i});
     }
 
     using graph_edge_t = uhd::rfnoc::detail::graph_t::graph_edge_t;
@@ -639,7 +640,7 @@ BOOST_AUTO_TEST_CASE(test_graph_node_deletion_resolver_fix)
 
     // Set the radio MCR; after graph committal, that should propagate
     // to the DDC input rate
-    const int ddc_input_rate = mock_ddc._samp_rate_in.get();
+    const double ddc_input_rate = mock_ddc._samp_rate_in.get();
     mock_rx_radio.set_property<double>("master_clock_rate", 100e6, 0);
     BOOST_CHECK_EQUAL(mock_ddc._samp_rate_in.get(), ddc_input_rate);
     graph.commit();

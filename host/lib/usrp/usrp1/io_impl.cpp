@@ -17,6 +17,7 @@
 #include <uhd/utils/math.hpp>
 #include <uhd/utils/safe_call.hpp>
 #include <uhd/utils/tasks.hpp>
+#include <uhdlib/utils/narrow.hpp>
 #include <boost/format.hpp>
 #include <atomic>
 #include <chrono>
@@ -524,7 +525,7 @@ void usrp1_impl::update_tick_rate(const double rate)
 uhd::meta_range_t usrp1_impl::get_rx_dsp_host_rates(void)
 {
     meta_range_t range;
-    const size_t div = this->has_rx_halfband() ? 2 : 1;
+    const int div = this->has_rx_halfband() ? 2 : 1;
     for (int rate = 256; rate >= 4; rate -= div) {
         range.push_back(range_t(_master_clock_rate / rate));
     }
@@ -534,7 +535,7 @@ uhd::meta_range_t usrp1_impl::get_rx_dsp_host_rates(void)
 uhd::meta_range_t usrp1_impl::get_tx_dsp_host_rates(void)
 {
     meta_range_t range;
-    const size_t div = this->has_tx_halfband() ? 2 : 1;
+    const int div = this->has_tx_halfband() ? 2 : 1;
     for (int rate = 256; rate >= 8; rate -= div) {
         range.push_back(range_t(_master_clock_rate / rate));
     }
@@ -543,8 +544,8 @@ uhd::meta_range_t usrp1_impl::get_tx_dsp_host_rates(void)
 
 double usrp1_impl::update_rx_samp_rate(size_t dspno, const double samp_rate)
 {
-    const size_t div  = this->has_rx_halfband() ? 2 : 1;
-    const size_t rate = std::lround(
+    const uint32_t div  = this->has_rx_halfband() ? 2U : 1U;
+    const uint32_t rate = std::lround(
         _master_clock_rate / this->get_rx_dsp_host_rates().clip(samp_rate, true));
 
     if (rate < 8 and this->has_rx_halfband())
@@ -574,9 +575,9 @@ double usrp1_impl::update_rx_samp_rate(size_t dspno, const double samp_rate)
 
 double usrp1_impl::update_tx_samp_rate(size_t dspno, const double samp_rate)
 {
-    const size_t div  = this->has_tx_halfband() ? 4 : 2; // doubled for codec interp
-    const size_t rate = std::lround(
-        _master_clock_rate / this->get_tx_dsp_host_rates().clip(samp_rate, true));
+    const uint32_t div  = this->has_tx_halfband() ? 4U : 2U; // doubled for codec interp
+    const uint32_t rate = uhd::narrow_cast<uint32_t>(std::lround(
+        _master_clock_rate / this->get_tx_dsp_host_rates().clip(samp_rate, true)));
 
     if (dspno == 0) { // only care if dsp0 is set since its homogeneous
         bool s = this->disable_tx();

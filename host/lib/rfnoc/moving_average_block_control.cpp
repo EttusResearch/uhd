@@ -71,7 +71,7 @@ private:
         // register write occurs to the sum length. This value should only be written if
         // the value actually changes.
         if (sum_len != _sum_len) {
-            _sum_len = sum_len;
+            _sum_len = static_cast<uint8_t>(sum_len);
             this->regs().poke32(REG_SUM_LEN_ADDR, uint8_t(_sum_len));
         }
     }

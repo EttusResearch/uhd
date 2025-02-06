@@ -13,12 +13,12 @@
 
 // Based on values set in gen_max2871_regs.py and the constructor of max2871
 std::map<uint8_t, uint32_t> expected_init_values = {
-    {0, 0x003e8000},
-    {1, 0x2000fff9},
-    {2, 0x78006e42},
-    {3, 0x0100000b},
-    {4, 0x6080023c},
-    {5, 0x61400005},
+    {uint8_t{0}, 0x003e8000},
+    {uint8_t{1}, 0x2000fff9},
+    {uint8_t{2}, 0x78006e42},
+    {uint8_t{3}, 0x0100000b},
+    {uint8_t{4}, 0x6080023c},
+    {uint8_t{5}, 0x61400005},
 };
 
 // Using macro instead of function so that failures print the line associated with the
@@ -26,10 +26,10 @@ std::map<uint8_t, uint32_t> expected_init_values = {
 #define UHD_CHECK_REGMAP(lo, expected)                                            \
     {                                                                             \
         std::map<uint8_t, uint32_t> actual;                                       \
-        for (int i = 0; i < 6; i++) {                                             \
+        for (uint8_t i = 0; i < 6; i++) {                                         \
             actual.insert(std::pair<uint8_t, uint32_t>(i, lo->get_register(i)));  \
         }                                                                         \
-        actual.insert(std::pair<uint8_t, uint32_t>(0, 0));                        \
+        actual.insert(std::pair<uint8_t, uint32_t>(uint8_t{0}, uint32_t{0}));     \
         for (const auto& expected_r : expected) {                                 \
             std::stringstream exp_ss, act_ss;                                     \
             exp_ss << std::hex << expected_r.second;                              \
@@ -65,12 +65,12 @@ BOOST_AUTO_TEST_CASE(max2871_set_get_register_test)
     test_lo->set_register(5, 0xFFFFFFF8, 0x12345678);
     // Registers should differ only by the address bits of each register
     std::map<uint8_t, uint32_t> expected_values = {
-        {0, 0x12345678},
-        {1, 0x12345679},
-        {2, 0x1234567a},
-        {3, 0x1234567b},
-        {4, 0x1234567c},
-        {5, 0x1234567d},
+        {uint8_t{0}, 0x12345678},
+        {uint8_t{1}, 0x12345679},
+        {uint8_t{2}, 0x1234567a},
+        {uint8_t{3}, 0x1234567b},
+        {uint8_t{4}, 0x1234567c},
+        {uint8_t{5}, 0x1234567d},
     };
     UHD_CHECK_REGMAP(test_lo, expected_values);
 

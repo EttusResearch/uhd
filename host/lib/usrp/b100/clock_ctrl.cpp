@@ -36,8 +36,8 @@ template <typename div_type, typename bypass_type>
 static void set_clock_divider(
     size_t divider, div_type& low, div_type& high, bypass_type& bypass)
 {
-    high   = divider / 2 - 1;
-    low    = divider - high - 2;
+    high   = static_cast<div_type>(divider / 2 - 1);
+    low    = static_cast<div_type>(divider - high - 2);
     bypass = (divider == 1) ? 1 : 0;
 }
 
@@ -47,8 +47,9 @@ static void set_clock_divider(
  **********************************************************************/
 struct clock_settings_type
 {
-    size_t ref_clock_doubler, r_counter, a_counter, b_counter, prescaler, vco_divider,
-        chan_divider;
+    uint16_t r_counter, b_counter;
+    uint8_t a_counter;
+    size_t ref_clock_doubler, prescaler, vco_divider, chan_divider;
     size_t get_n_counter(void) const
     {
         return prescaler * b_counter + a_counter;
@@ -132,13 +133,13 @@ static clock_settings_type get_clock_settings(double rate)
         const size_t Y = size_t(i * out_rate / gcd);
 
         // determine A and B (P is fixed)
-        cs.b_counter = Y / cs.prescaler;
-        cs.a_counter = Y - cs.b_counter * cs.prescaler;
+        cs.b_counter = uhd::narrow_cast<uint16_t>(Y / cs.prescaler);
+        cs.a_counter = uhd::narrow_cast<uint8_t>(Y - cs.b_counter * cs.prescaler);
 
         static const double vco_bound_pad = 100e6;
         for ( // calculate an r divider that fits into the bounds of the vco
-            cs.r_counter =
-                size_t(cs.get_n_counter() * cs.get_ref_rate() / (1800e6 - vco_bound_pad));
+            cs.r_counter = uhd::narrow_cast<uint16_t>(
+                cs.get_n_counter() * cs.get_ref_rate() / (1800e6 - vco_bound_pad));
             cs.r_counter <= size_t(
                 cs.get_n_counter() * cs.get_ref_rate() / (1400e6 + vco_bound_pad))
             and cs.r_counter > 0;
@@ -316,9 +317,9 @@ public:
 
         // bypass prescaler such that N = B
         long gcd = std::gcd(long(ref_rate), long(rate));
-        _ad9522_regs.set_r_counter(int(ref_rate / gcd));
+        _ad9522_regs.set_r_counter(static_cast<uint16_t>(ref_rate / gcd));
         _ad9522_regs.a_counter = 0;
-        _ad9522_regs.set_b_counter(int(rate / gcd));
+        _ad9522_regs.set_b_counter(static_cast<uint16_t>(rate / gcd));
         _ad9522_regs.prescaler_p = ad9522_regs_t::PRESCALER_P_DIV1;
 
         // setup external vcxo
@@ -582,12 +583,13 @@ private:
     {
         // setup a list of register ranges to write
         typedef std::pair<uint16_t, uint16_t> range_t;
-        static const std::vector<range_t> ranges{range_t(0x000, 0x000),
-            range_t(0x010, 0x01F),
-            range_t(0x0F0, 0x0FD),
-            range_t(0x190, 0x19B),
-            range_t(0x1E0, 0x1E1),
-            range_t(0x230, 0x230)};
+        static const std::vector<range_t> ranges{
+            range_t(uint16_t{0x000}, uint16_t{0x000}),
+            range_t(uint16_t{0x010}, uint16_t{0x01F}),
+            range_t(uint16_t{0x0F0}, uint16_t{0x0FD}),
+            range_t(uint16_t{0x190}, uint16_t{0x19B}),
+            range_t(uint16_t{0x1E0}, uint16_t{0x1E1}),
+            range_t(uint16_t{0x230}, uint16_t{0x230})};
 
         // write initial register values and latch/update
         for (const range_t& range : ranges) {
