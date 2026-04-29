@@ -228,10 +228,10 @@ resources:
     branch: kirkstone
   - pipeline: uhd_mono_pipeline
     source: 'uhddev mono pipeline'
-    branch: master
+    branch: UHD-4.10
   - pipeline: uhd_mono_pipeline_pr
     source: 'uhddev mono pipeline PR'
-    branch: master
+    branch: UHD-4.10
   # Keep this for now, but it should be removed once the mono pipeline is
   # fully populated.
   - pipeline: uhd_fpga_pipeline
