@@ -263,7 +263,7 @@ resources:
     type: github
     endpoint: EttusResearch
     name: EttusResearch/ettus-rts
-    ref: master
+    ref: UHD-4.10
   - repository: hwtools
     type: git
     ref: refs/tags/pip/hwsetup/0.1/0.1.3
