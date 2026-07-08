@@ -472,7 +472,13 @@ jobs:
           # B210, or other usb devices, do not have an address to probe, ignore probe for now as
           # B210 is not currently built by the FPGA pipeline
           if [ -n "$(dutAddr)" ]; then
-            uhd_usrp_probe --args addr=$(dutAddr)
+            set -e
+            PROBE_ARGS="addr=$(dutAddr)"
+            if [ -n "$USRP_EMB_TARGET_IP" ]; then
+              PROBE_ARGS="$PROBE_ARGS,mgmt_addr=$USRP_EMB_TARGET_IP"
+            fi
+            sudo -E LD_LIBRARY_PATH="$LD_LIBRARY_PATH" uhd_usrp_probe --args "$PROBE_ARGS"
+            set +e
           fi
           # Disable creation of __pycache__ files using -B to avoid errors on clean up during next run
           # as using sudo below creates them with root priveleges.
@@ -588,6 +594,16 @@ jobs:
             set -x
             source $PYTEST_VENV/bin/activate
             cd ${{ parameters.uhdSrcDir }}/host/tests/pytests
+            export PATH=$(Build.BinariesDirectory)/uhddev/build-installed/bin:$PATH
+            if [ -n "$(dutAddr)" ]; then
+              set -e
+              PROBE_ARGS="addr=$(dutAddr),use_dpdk=1"
+              if [ -n "$USRP_EMB_TARGET_IP" ]; then
+                PROBE_ARGS="$PROBE_ARGS,mgmt_addr=$USRP_EMB_TARGET_IP"
+              fi
+              sudo -E LD_LIBRARY_PATH="$LD_LIBRARY_PATH" uhd_usrp_probe --args "$PROBE_ARGS"
+              set +e
+            fi
             # Disable creation of __pycache__ files using -B to avoid errors on clean up during next run
             # as using sudo below creates them with root priveleges.
             sudo -E LD_LIBRARY_PATH=$LD_LIBRARY_PATH PYTHONPATH=$PYTHONPATH $PYTEST_VENV/bin/python3 -B -m pytest test_streaming.py -v -m "dpdk" \
