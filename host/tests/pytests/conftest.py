@@ -4,12 +4,17 @@ import shlex
 import subprocess
 import time
 from collections import namedtuple
+from pathlib import Path
 
 import parse_benchmark_rate
 import psutil
 import pytest
 import run_benchmark_rate
 import util_test_length
+from gather_sys_info import gather_sys_info, save_sys_info_xml
+
+from collections import namedtuple
+
 
 dut_type_list = [
     "N310",
@@ -33,6 +38,31 @@ test_length_list = [
 
 def pytest_sessionstart(session):
     print(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] Starting pytest session")
+
+
+@pytest.fixture(scope="module")
+def gather_system_info_at_start(pytestconfig):
+    """Gather host system info before the streaming tests start."""
+    try:
+        test_results_dir = os.environ.get("COMMON_TESTRESULTSDIRECTORY")
+        if test_results_dir:
+            output_dir = Path(test_results_dir)
+        else:
+            output_dir = Path(pytestconfig.rootpath) / "test_artifacts"
+        output_dir.mkdir(parents=True, exist_ok=True)
+
+        info = gather_sys_info()
+
+        output_file = output_dir / "host-system-info-start.xml"
+        save_sys_info_xml(info, output_file)
+
+        print(f"\n{'='*60}")
+        print(f"Host system info saved to: {output_file}")
+        print(f"Boot time: {info.get('boot_time')}")
+        print("Use boot_time to identify host reboots")
+        print(f"{'='*60}\n")
+    except Exception as error:
+        print(f"Warning: Could not gather host system info: {error}")
 
 
 @pytest.fixture(scope="function")

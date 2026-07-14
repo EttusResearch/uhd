@@ -353,6 +353,7 @@ def pytest_generate_tests(metafunc):
 
 
 def test_streaming(
+    gather_system_info_at_start,
     iterate_benchmark,
     threshold,
     pytestconfig,
