@@ -251,6 +251,12 @@ The following parameters are supported:
   block).
 - `mtu` (applies to RFNoC devices only): Overrides the MTU value for this
   streamer, ignoring limits from the underlying link.
+- `fc_capacity_bytes` (applies to RFNoC devices only, TX only): Override the 
+  device-reported buffer capacity in bytes for flow control. The same side effects 
+  can happen with fc_capacity_bytes as with enable_fc if used improperly. Use with caution.
+- `fc_capacity_packets` (applies to RFNoC devices only, TX only): Override the
+  device-reported buffer capacity in packets for flow control. The same side effects 
+  can happen with fc_capacity_packets as with enable_fc if used improperly. Use with caution.
 
 
 \subsubsection config_stream_args_transport Transport-related Stream Arguments

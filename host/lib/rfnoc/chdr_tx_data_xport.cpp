@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 
+#include <uhd/exception.hpp>
 #include <uhd/rfnoc/chdr_types.hpp>
 #include <uhd/utils/log.hpp>
 #include <uhdlib/rfnoc/chdr_tx_data_xport.hpp>
@@ -11,6 +12,7 @@
 #include <uhdlib/rfnoc/rfnoc_common.hpp>
 #include <uhdlib/transport/io_service.hpp>
 #include <uhdlib/transport/link_if.hpp>
+#include <string>
 
 using namespace uhd;
 using namespace uhd::rfnoc;
@@ -231,6 +233,10 @@ static std::pair<chdr_tx_data_xport::fc_params_t, chdr::strc_payload> configure_
 
     UHD_LOG_TRACE("XPORT::TX_DATA_XPORT",
         "Received strs initializing buffer capacity to " << capacity.bytes << " bytes");
+
+    // Use user-specified values if passed in via stream args
+    capacity.bytes   = xport_args.cast<uint64_t>("fc_capacity_bytes", capacity.bytes);
+    capacity.packets = xport_args.cast<uint32_t>("fc_capacity_packets", capacity.packets);
 
     // Calculate the requested fc_freq parameters
     stream_buff_params_t fc_freq = {
