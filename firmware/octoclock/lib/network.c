@@ -143,8 +143,7 @@ static void send_pkt(eth_mac_addr_t dst,
     // grab an out buffer and pointer
     // select the output buffer based on type of packet
     uint8_t* p;
-    p                = eth_buf;
-    size_t total_len = 0;
+    p = eth_buf;
 
     // create a list of all buffers to copy
     const void* buffs[] = {&ehdr, buf0, buf1, buf2};
@@ -152,22 +151,24 @@ static void send_pkt(eth_mac_addr_t dst,
 
     // copy each buffer into the out buffer
     for (size_t i = 0; i < sizeof(buffs) / sizeof(buffs[0]); i++) {
-        total_len += lens[i]; // use full length (not clipped)
         size_t bytes_remaining = out_buff_size - (size_t)(p - (uint8_t*)eth_buf);
-        if (lens[i] > bytes_remaining)
-            lens[i] = bytes_remaining;
-        memcpy(p, buffs[i], lens[i]);
-        p += lens[i];
+        size_t copy_len        = (lens[i] > bytes_remaining) ? bytes_remaining : lens[i];
+        memcpy(p, buffs[i], copy_len);
+        p += copy_len;
     }
 
-    // ensure that minimum length requirements are met
-    if (total_len < 64)
-        total_len = 64; // 60 + ctrl word
+    size_t send_len = (size_t)(p - (uint8_t*)eth_buf);
 
-    // For some reason, the ENC28J60 won't send the CRC
-    // if you don't tell it to send another byte after
-    // the given packet
-    enc28j60_send(eth_buf, total_len);
+    // Minimum TX Data Size
+    const size_t min_len = 64;
+
+    // ensure that minimum length requirements are met
+    if (send_len < min_len) {
+        memset(p, 0, min_len - send_len);
+        send_len = min_len;
+    }
+
+    enc28j60_send(eth_buf, send_len);
 }
 
 static void send_ip_pkt(struct ip_addr dst,
@@ -177,7 +178,7 @@ static void send_ip_pkt(struct ip_addr dst,
     const void* buf1,
     uint16_t len1)
 {
-    struct ip_hdr ip;
+    struct ip_hdr ip = {0};
     _IPH_VHLTOS_SET(&ip, 4, 5, 0);
     _IPH_LEN_SET(&ip, (IP_HLEN + len0 + len1));
     _IPH_ID_SET(&ip, 0);
@@ -212,8 +213,15 @@ void send_udp_pkt(int src_port, struct socket_address dst, const void* buf, size
 static void handle_udp_packet(
     struct ip_addr src_ip, struct ip_addr dst_ip, struct udp_hdr* udp, size_t len)
 {
+    if (len < UDP_HLEN)
+        return;
+
+    size_t udp_len = ntohs(udp->len);
+    if (udp_len < UDP_HLEN || udp_len > len)
+        return;
+
     unsigned char* payload = ((unsigned char*)udp) + UDP_HLEN;
-    int payload_len        = len - UDP_HLEN;
+    size_t payload_len     = udp_len - UDP_HLEN;
 
     struct listener_entry* lx = find_listener_by_port(udp->dest);
     if (lx) {
@@ -226,9 +234,16 @@ static void handle_udp_packet(
 static void handle_icmp_packet(
     struct ip_addr src, struct ip_addr dst, struct icmp_echo_hdr* icmp, size_t len)
 {
+    if (len < sizeof(struct icmp_echo_hdr))
+        return;
+
     switch (icmp->type) {
         case ICMP_DUR: // Destination Unreachable
             if (icmp->code == ICMP_DUR_PORT) { // port unreachable
+                // Check len for minimum size of ICMP header + IP header + UDP header to
+                // prevent out-of-bounds read.
+                if (len < sizeof(struct icmp_echo_hdr) + IP_HLEN + UDP_HLEN)
+                    break;
                 // filter out non udp data response
                 struct ip_hdr* ip =
                     (struct ip_hdr*)(((uint8_t*)icmp) + sizeof(struct icmp_echo_hdr));
@@ -251,18 +266,23 @@ static void handle_icmp_packet(
             uint16_t icmp_data_len     = len - sizeof(struct icmp_echo_hdr);
 
             struct icmp_echo_hdr echo_reply;
-            echo_reply.type   = 0;
-            echo_reply.code   = 0;
-            echo_reply.chksum = 0;
-            echo_reply.id     = icmp->id;
-            echo_reply.seqno  = icmp->seqno;
+            echo_reply.type        = 0;
+            echo_reply.code        = 0;
+            echo_reply.chksum      = 0;
+            echo_reply.id          = icmp->id;
+            echo_reply.seqno       = icmp->seqno;
+            uint16_t trailing_word = 0;
+            if (icmp_data_len & 1)
+                memcpy(&trailing_word,
+                    ((const uint8_t*)icmp_data_buff) + icmp_data_len - 1,
+                    1);
             echo_reply.chksum = ~chksum_buffer( // data checksum
                 (uint16_t*)icmp_data_buff,
                 icmp_data_len / sizeof(int16_t),
                 chksum_buffer( // header checksum
                     (uint16_t*)&echo_reply,
                     sizeof(echo_reply) / sizeof(int16_t),
-                    0));
+                    trailing_word));
 
             send_ip_pkt(src,
                 IP_PROTO_ICMP,
@@ -332,6 +352,9 @@ static void handle_arp_packet(struct arp_eth_ipv4* p, size_t size)
 
 void handle_eth_packet(size_t recv_len)
 {
+    if (recv_len < ETH_HLEN)
+        return;
+
     eth_hdr_t* eth_hdr = (eth_hdr_t*)eth_buf;
     uint16_t ethertype = htons(eth_hdr->ethertype);
 
@@ -339,6 +362,9 @@ void handle_eth_packet(size_t recv_len)
         struct arp_eth_ipv4* arp = (struct arp_eth_ipv4*)(eth_buf + sizeof(eth_hdr_t));
         handle_arp_packet(arp, recv_len - ETH_HLEN);
     } else if (ethertype == ETHERTYPE_IPV4) {
+        if (recv_len < ETH_HLEN + IP_HLEN)
+            return;
+
         struct ip_hdr* ip = (struct ip_hdr*)(eth_buf + sizeof(eth_hdr_t));
 
         if (_IPH_V(ip) != 4 || _IPH_HL(ip) != 5) // ignore pkts w/ bad version or options
@@ -360,19 +386,30 @@ void handle_eth_packet(size_t recv_len)
 
         arp_cache_update(&ip->src, (eth_mac_addr_t*)(((char*)eth_buf) + 6));
 
+        // Validate the IP length before dispatching its payload.
+        // Reject IPv lengths below `IP_HLEN` or beyond the received frame, then pass UDP
+        // and ICMP only the declared IP payload without ethernet padding.
+        size_t ip_len           = _IPH_LEN(ip); // Host byte order in this lwIP version
+        size_t available_ip_len = recv_len - ETH_HLEN;
+
+        if (ip_len < IP_HLEN || ip_len > available_ip_len)
+            return;
+
+        size_t ip_payload_len = ip_len - IP_HLEN;
+
         switch (_IPH_PROTO(ip)) {
             case IP_PROTO_UDP:
                 handle_udp_packet(ip->src,
                     ip->dest,
                     (struct udp_hdr*)(((char*)ip) + IP_HLEN),
-                    (recv_len - ETH_HLEN - IP_HLEN));
+                    ip_payload_len);
                 break;
 
             case IP_PROTO_ICMP:
                 handle_icmp_packet(ip->src,
                     ip->dest,
                     (struct icmp_echo_hdr*)(((char*)ip) + IP_HLEN),
-                    (recv_len - ETH_HLEN - IP_HLEN));
+                    ip_payload_len);
                 break;
 
             default: // ignore
