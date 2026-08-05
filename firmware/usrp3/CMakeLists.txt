@@ -27,8 +27,12 @@ set(CMAKE_SYSTEM_NAME Generic)
 CMAKE_FORCE_C_COMPILER(zpu-elf-gcc GNU)
 project(USRP3_FW C)
 
-set(UHD_VERSION_HASH 0 CACHE INTEGER "UHD Version Hash")
-execute_process(COMMAND ${CMAKE_SOURCE_DIR}/utils/git-hash.sh OUTPUT_VARIABLE UHD_VERSION_HASH)
+set(UHD_VERSION_HASH "0" CACHE STRING "UHD Version Hash")
+execute_process(
+    COMMAND ${CMAKE_SOURCE_DIR}/utils/git-hash.sh
+    OUTPUT_VARIABLE UHD_VERSION_HASH
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+)
 add_definitions(-DUHD_VERSION_HASH=0x${UHD_VERSION_HASH})
 
 include_directories(include)
@@ -37,14 +41,24 @@ find_package(PythonInterp)
 
 ########################################################################
 # lwIP header include dirs
+# Upstream: lwIP main branch snapshot
+# Repo: https://github.com/lwip-tcpip/lwip
+# Reported version macros: 2.2.2-development
+# Pinned source commit: 3d896ba0a37ff3ce73270ca5e230707fe47f60e3
+# Snapshot date: 2026-08-05
+# How to update: 
+# 1. Navigate to the lwIP repository.
+# 2. Checkout the desired commit or branch.
+# 3. Update the LWIPDIR variable to point to the new source directory.
+# 4. Verify the pinned source commit and snapshot date.
+# 5. Copy the files needed to build the project into the appropriate directories.
 ########################################################################
-set(LWIPDIR ${CMAKE_SOURCE_DIR}/lwip/lwip-1.3.1)
+set(LWIPDIR ${CMAKE_SOURCE_DIR}/lwip/lwip-2.2.2)
 
 include_directories(
     ${CMAKE_SOURCE_DIR}/lwip
     ${CMAKE_SOURCE_DIR}/lwip_port
     ${LWIPDIR}/src/include
-    ${LWIPDIR}/src/include/ipv4
 )
 
 ########################################################################

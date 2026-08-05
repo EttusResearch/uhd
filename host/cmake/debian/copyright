@@ -81,6 +81,20 @@ Comment: liIP Author Adam Dunkels <adam@sics.se>
  Also includes other BSD licensed code from additional copyright
  holders outlined in detail below...
 
+Files:  firmware/*/lwip/lwip-2.2.2/*
+Copyright: (c) 2001-2004 Swedish Institute of Computer Science.
+           (c) 2018 Swedish Institute of Computer Science.
+License: lwip-BSD
+Comment: Not used for uhd-host package
+ lwIP author Adam Dunkels <adam@sics.se>
+
+Files:  firmware/*/lwip/lwip-2.2.2/src/include/lwip/ip6.h
+        firmware/*/lwip/lwip-2.2.2/src/include/lwip/ip6_addr.h
+Copyright: (c) 2010 Inico Technologies Ltd.
+License: lwip-BSD
+Comment: Not used for uhd-host package
+ Author: Ivan Delamer <delamer@inicotech.com>
+
 Files:  firmware/*/lwip/lwip-1.3.1/src/core/dns.c
         firmware/*/lwip/lwip-1.3.1/src/include/lwip/dns.h
 Copyright: (c) 2002-2003, Adam Dunkels.
