@@ -51,8 +51,6 @@ module axi_tag_time_ms_tb #(
   localparam int  TICK_RATE_W      = 16;
   // Max FIFO depth = 2^CMD_FIFO_SIZE
   localparam int  CMD_FIFO_DEPTH   = 1 << 5;
-  // cycles from ctrlport write to FIFO output
-  localparam int  CMD_LATENCY      = 4;
 
   // One tick per sample; one word = SPC ticks
   localparam logic [TICK_RATE_W-1:0] TICKS_PER_SAMPLE = 1;
@@ -302,12 +300,12 @@ module axi_tag_time_ms_tb #(
         if (VERBOSE) $display("Received FIFO ack for last write after FIFO was popped");
       end
       begin : send_pkt
-      // Send single packet of 4 words to pop the FIFO and allow the last write to complete.
+      // Send one word to pop the FIFO and allow the last write to complete.
         axis_tuser_t tuser =
         '{timestamp:'0,
           has_time : 0,
           eob      : 1};
-        axis_pkt_t pkt = gen_rand_pkt(4, .tuser(tuser));
+        axis_pkt_t pkt = gen_rand_pkt(1, .tuser(tuser));
         `ASSERT_ERROR(cmd_fifo_full == 1'b1,
           "cmd_fifo_full should still be asserted before FIFO is popped");
         clk_gen.clk_wait_r(4);
@@ -447,7 +445,7 @@ module axi_tag_time_ms_tb #(
     for (int tag_idx = 0; tag_idx < pkt_cfg.num_tags; tag_idx++) begin : gen_sample_tags
       // Randomize command timestamp
       tag_word.push_back(
-        $urandom_range(pkt_cfg.num_pkts * pkt_cfg.pkt_words, CMD_LATENCY));
+        $urandom_range(pkt_cfg.num_pkts * pkt_cfg.pkt_words, 0));
       cmd_ts     = tag_word[tag_idx] * TS_INCR;
       if (VERBOSE)
         $display ("Timed command at timestamp %0d, (tag_word=%0d)", cmd_ts, tag_word[tag_idx]);
@@ -575,9 +573,8 @@ module axi_tag_time_ms_tb #(
     // Commands spread across the burst
     for (int tag = 0; tag < pkt_cfg.num_tags; tag++) begin
       int total    = pkt_cfg.num_bursts * pkt_cfg.num_pkts * pkt_cfg.pkt_words;
-      // Ensure  tags are 4 words apart due to module pipeline latency
-      int seg_lo   = (tag==0) ? CMD_LATENCY : (tag * total) / pkt_cfg.num_tags;
-      int prev_min = (tag==0) ? 0 : tag_word[tag-1] + CMD_LATENCY;
+      int seg_lo   = (tag * total) / pkt_cfg.num_tags;
+      int prev_min = (tag==0) ? 0 : tag_word[tag-1];
       // Ensure tags are in increasing order
       int lo       = (seg_lo > prev_min) ? seg_lo : prev_min;
       int hi       = ((tag + 1) * total) / pkt_cfg.num_tags - 1;
@@ -714,7 +711,7 @@ module axi_tag_time_ms_tb #(
     int       slave_stall_prob  = 0
   );
     int mid_word  = (pkt_cfg.num_pkts / 2) * pkt_cfg.pkt_words;
-    int mid2_lo   = mid_word + pkt_cfg.pkt_words + CMD_LATENCY + 1;
+    int mid2_lo   = mid_word + pkt_cfg.pkt_words + 1;
 
     axis_pkt_t      sent[$], recv_pkt;
     int             tag_word[2];
@@ -735,9 +732,7 @@ module axi_tag_time_ms_tb #(
       int tag_sample;
       clear_cmd_events();
       // tag_word[0]: first half of the burst
-      // 4 cycles latency between command issuance
-      // t0: untimed cmd, t0+4: timed cmd
-      tag_word[0] = $urandom_range(mid_word - 1, CMD_LATENCY+1);
+      tag_word[0] = $urandom_range(mid_word - 1, 2);
       tag_sample  = $urandom_range(SPC-1);
       expected_tag[0] = 1 << tag_sample;
       cmd_ts[0]   = longint'(tag_word[0]) * TS_INCR + longint'(tag_sample) * TICKS_PER_SAMPLE;
@@ -868,6 +863,99 @@ module axi_tag_time_ms_tb #(
   endtask : mixed_timed_untimed_test
 
   //---------------------------------------------------------------------------
+  // Test: Independent Burst Timestamps
+  //
+  // Queues a timed command before streaming two single-packet bursts. Each
+  // burst supplies an independent timestamp. The command targets a sample in
+  // the second burst and must produce a tag for the word containing the
+  // targeted sample.
+  // 
+  // parameters:
+  //   word_to_tag - the word index within the burst to tag (default: 0);
+  //                 use -1 to select a random word within the burst
+  //---------------------------------------------------------------------------
+  task automatic independent_burst_timestamps_test(
+    int word_to_tag = 0
+  );
+    localparam int PKT_WORDS  = 16;
+    localparam int NUM_BURSTS = 2;
+
+    axis_pkt_t                   sent[NUM_BURSTS], recv_pkt;
+    logic [CHDR_TIMESTAMP_W-1:0] burst_ts[NUM_BURSTS];
+    logic [CTRLPORT_DATA_W-1:0]  timed_data = $urandom();
+    logic [SPC-1:0]              expected_tag;
+    int                          tag_sample = $urandom_range(SPC-1);
+    logic [CTRLPORT_TIME_W-1:0]  cmd_ts;
+    int                          tag_word   = ((word_to_tag >= 0 && word_to_tag < PKT_WORDS) ?
+                                              word_to_tag :
+                                              $urandom_range(0, PKT_WORDS - 1));
+
+    test.start_test("Independent Burst Timestamps");
+    if (VERBOSE) begin
+      $display($sformatf("Actual tag word: %0d, tag sample: %0d", tag_word, tag_sample));
+    end
+    clk_gen.reset(1);
+    @(negedge rst);
+    clear_cmd_events();
+    axis_bfm.set_master_stall_prob(0);
+    axis_bfm.set_slave_stall_prob(0);
+
+    // Deliberately unrelated epochs prove that the second burst reloads the
+    // timekeeper instead of continuing from the end of the first burst.
+    burst_ts[0] = CHDR_TIMESTAMP_W'('h1000);
+    burst_ts[1] = CHDR_TIMESTAMP_W'('h8135);
+    expected_tag = SPC'(1'b1) << tag_sample;
+    cmd_ts = CTRLPORT_TIME_W'(burst_ts[1] + tag_word * TS_INCR
+                              + tag_sample * TICKS_PER_SAMPLE);
+
+    // The command is present before either burst begins streaming.
+    timed_write_reg(timed_data, cmd_ts);
+
+    for (int burst = 0; burst < NUM_BURSTS; burst++) begin
+      axis_tuser_t tuser = '{
+        timestamp: burst_ts[burst],
+        has_time:  1'b1,
+        eob:       1'b1
+      };
+      sent[burst] = gen_rand_pkt(PKT_WORDS, .tuser(tuser));
+      axis_bfm.put(sent[burst]);
+    end
+
+    for (int burst = 0; burst < NUM_BURSTS; burst++) begin
+      axis_bfm.get(recv_pkt);
+      `ASSERT_ERROR(recv_pkt.data.size() == PKT_WORDS,
+        $sformatf("Burst %0d: expected %0d words, got %0d",
+                  burst, PKT_WORDS, recv_pkt.data.size()));
+      foreach (recv_pkt.data[word_idx]) begin
+        logic [SPC-1:0] got_tags =
+          recv_pkt.user[word_idx][TAGS_POS_OUT +: SPC];
+        logic [SPC-1:0] wanted_tags =
+          ((burst == 1) && (word_idx == tag_word)) ? expected_tag : '0;
+
+        `ASSERT_ERROR(recv_pkt.data[word_idx] == sent[burst].data[word_idx],
+          $sformatf("Burst %0d, word %0d: data mismatch", burst, word_idx));
+        `ASSERT_ERROR(got_tags == wanted_tags,
+          $sformatf({"Burst %0d, word %0d: expected tags=%0b, got %0b ",
+                     "(target sample=%0d)"},
+                    burst, word_idx, wanted_tags, got_tags, tag_sample));
+      end
+      if (burst == 0) begin
+        `ASSERT_ERROR(cmd_events.size() == 0,
+          "Timed command fired before the independently-timed second burst");
+      end
+    end
+
+    `ASSERT_ERROR(cmd_events.size() == 1,
+      $sformatf("Expected one timed cmd_event, got %0d", cmd_events.size()));
+    `ASSERT_ERROR(cmd_events[0].tuser == 1'b1,
+      "Second-burst command must retain its timed flag");
+    `ASSERT_ERROR(cmd_events[0].tdata == timed_data,
+      $sformatf("Second-burst command data: expected %0h, got %0h",
+                timed_data, cmd_events[0].tdata));
+    test.end_test();
+  endtask : independent_burst_timestamps_test
+
+  //---------------------------------------------------------------------------
   // Main Test Process
   //---------------------------------------------------------------------------
 
@@ -888,7 +976,6 @@ module axi_tag_time_ms_tb #(
                                      pkt_words: 1, num_tags: 0}),
                           .master_stall_prob(0), .slave_stall_prob(0));
 
-    // Minimum of 3 word burst for timed cmd due to CMD_LATENCY
     timed_tag_test(.pkt_cfg('{num_bursts: 1, num_pkts: 1, pkt_words: 4, num_tags: 1}));
     timed_tag_test(.pkt_cfg('{num_bursts: 1, num_pkts: 1, pkt_words: 16, num_tags: 1}));
     timed_tag_test(.pkt_cfg('{num_bursts: 5, num_pkts: 5, pkt_words: 16, num_tags: 3}));
@@ -904,6 +991,18 @@ module axi_tag_time_ms_tb #(
     // Queue max timed commands and check tags over multiple bursts
     multiple_timed_cmds_test(.pkt_cfg('{num_bursts: 3, num_pkts: 5,
                              pkt_words: 64, num_tags: CMD_FIFO_DEPTH}));
+
+    // Target specific words within the second burst (0, 1, 2, 3)
+    // Test if the first 4 words of a burst can be tagged
+    // inspite of the 4-cycle latency in command processing.
+    independent_burst_timestamps_test(.word_to_tag(0));
+    independent_burst_timestamps_test(.word_to_tag(1));
+    independent_burst_timestamps_test(.word_to_tag(2));
+    independent_burst_timestamps_test(.word_to_tag(3));
+    // Target random word in a second burst with an independent timestamp.
+    repeat(10) begin
+      independent_burst_timestamps_test(.word_to_tag(-1));
+    end
 
     // Interleaved timed and untimed commands issued sequentially mid-burst
     mixed_timed_untimed_test(.pkt_cfg('{num_bursts: 5, num_pkts: 5,

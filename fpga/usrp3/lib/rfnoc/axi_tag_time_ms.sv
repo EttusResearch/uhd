@@ -14,13 +14,15 @@
 //   on the next accepted output sample transfer. Timed and untimed commands are
 //   held in the command FIFO, which has 2**CMD_FIFO_SIZE entries.
 // NOTE:
-//   This module has a command stream latency of 4 cycles:
+//   This module has a command processing latency of 4 cycles:
 //   1 cycle - add command to FIFO,
 //   1 cycle - tag generation,
 //   1 cycle - timestamp check,
 //   1 cycle - pop command FIFO and AXI-Stream output
-//   Ensure there is a 4-cycle gap between two consecutive commands to ensure
-//   command is applied to the correct sample in the output word.
+//   Therefore, data stream is stalled till a timestamp check is performed to
+//   ensure no samples slip through during this processing. However, please
+//   allow atleast one cycle between commands to ensure the command tags the
+//   correct sample in the output word.
 //
 // Parameters:
 //   SPC           - Samples per clock word. Must be a power of 2
@@ -106,6 +108,10 @@ module axi_tag_time_ms
   // also currently only power of 2) and simplifes computing sample tag for
   // command timestamp.
   localparam logic [TICK_RATE_W-1:0] TICKS_PER_SAMPLE = 1;
+  // Timestamp increment per cycle
+  localparam logic [CHDR_TIMESTAMP_W-1:0] TS_INCR     = TICKS_PER_SAMPLE * SPC;
+  // Constant for modulo timestamp increment operation
+  localparam logic [CHDR_TIMESTAMP_W-1:0] MOD_TS_INCR = TS_INCR - 1;
 
   // Track FIFO full status
   typedef enum logic { ST_IDLE, ST_FULL } state_t;
@@ -116,12 +122,6 @@ module axi_tag_time_ms
   //------------------------------------------------------------------
   logic                        start_of_burst = 1'b1;
   logic [CHDR_TIMESTAMP_W-1:0] current_timestamp;
-  logic [CHDR_TIMESTAMP_W-1:0] timestamp_incr;
-  logic [CHDR_TIMESTAMP_W-1:0] mod_time_incr;
-  always_ff @(posedge clk) begin
-    timestamp_incr <= TICKS_PER_SAMPLE * SPC;
-    mod_time_incr  <= timestamp_incr - 1;
-  end
 
   // Estimate timestamp of words in packet
   // Only first packet in burst is expected to have a timestamp, if timed.
@@ -135,7 +135,7 @@ module axi_tag_time_ms
         if (s_axis_din_thas_time) current_timestamp <= s_axis_din_ttimestamp;
         else                      current_timestamp <= '0;
       end else begin
-        current_timestamp <= current_timestamp + timestamp_incr;
+        current_timestamp <= current_timestamp + TS_INCR;
       end
     end
   end
@@ -225,7 +225,7 @@ module axi_tag_time_ms
   logic [CTRLPORT_TIME_W-1:0] cmd_time, fifo_time;
   logic                       cmd_has_time, fifo_has_time;
   logic                       cmd_valid, cmd_ready;
-  logic                       fifo_tvalid, fifo_tready;
+  logic                       cmd_fifo_tvalid, cmd_fifo_tready;
   logic                       cmd_write_en;
 
   axi_fifo #(
@@ -257,8 +257,8 @@ module axi_tag_time_ms
     .i_tvalid (cmd_valid),
     .i_tready (cmd_ready),
     .o_tdata  ({fifo_has_time, fifo_time, fifo_data}),
-    .o_tvalid (fifo_tvalid),
-    .o_tready (fifo_tready),
+    .o_tvalid (cmd_fifo_tvalid),
+    .o_tready (cmd_fifo_tready),
     .space    (),
     .occupied ()
   );
@@ -267,91 +267,133 @@ module axi_tag_time_ms
   // Command pop logic
   //------------------------------------------------------------------
 
-  // Pre-register the lookahead offset
-  logic                       lookahead;
+  // Pre-register the threshold to lookahead for the command timestamp
+  // and the targeted sample within the word.
   logic [CTRLPORT_TIME_W-1:0] fifo_time_threshold;
   logic [SPC-1:0]             sample_alignment;
   logic [SPC-1:0]             sample_tag;
 
-  logic pop_cmd;
-  logic data_valid, fifo_has_cmd;
-  assign data_valid   = m_axis_dout_tvalid && m_axis_dout_tready;
-  assign fifo_has_cmd = fifo_tvalid && !fifo_tready;
+  // Temporarily hold data while command is being processed to ensure
+  // initial data samples do not slip through while we lookahead.
+  logic hold_data = '1;
 
-  // Compute offset to start of word containing the sample corresponding to the command timestamp
-  always_ff @(posedge clk) begin
-    // sample alignment = (cmd time - current time) mod timestamp_incr
-    // works only when timestamp_incr is a power of 2
-    if (fifo_has_cmd && fifo_has_time)
-      sample_alignment <= (fifo_time[SPC_LOG2:0] - current_timestamp[SPC_LOG2:0])
-                          & mod_time_incr;
-    else
-      // If command is untimed, it is aligned to start of word.
-      sample_alignment <= '0;
-  end
+  logic data_fifo_tvalid, data_fifo_tready;
 
-  // Generate tags for the word corresponding to the command timestamp
-  for (genvar spc_idx = 0; spc_idx < SPC; spc_idx++) begin : gen_sample_tags
-    always_ff @(posedge clk) begin
-      if (rst) sample_tag[spc_idx] <= '0;
-      else
-        sample_tag[spc_idx] <= (sample_alignment == spc_idx);
-    end
-  end
+  logic data_xfer, fifo_has_cmd;
+  assign data_xfer    = data_fifo_tvalid && data_fifo_tready;
+  assign fifo_has_cmd = cmd_fifo_tvalid && !cmd_fifo_tready;
+
+  // State machine to pop command FIFO when internal timekeeper reaches command timestamp
+  // Untimed commands are popped immediately
+  typedef enum logic [2:0] {
+    IDLE,
+    TAG_GEN,
+    LOOKAHEAD,
+    ARM_TO_POP,
+    POP
+  } cmd_queue_state_t;
+
+  cmd_queue_state_t cmd_queue_state;
 
   always_ff @(posedge clk) begin
-    if (rst) begin
-      lookahead           <= '0;
-      fifo_time_threshold <= 'x;
-    end
-    else begin
-      if (data_valid) lookahead <= (fifo_time_threshold <= current_timestamp);
-      if (fifo_has_cmd) begin
-        if (fifo_has_time) begin
-          fifo_time_threshold <= fifo_time
-                                - (timestamp_incr << 1)
-                                - sample_alignment;
-        end else begin
-          fifo_time_threshold <= '1;
-        end
-        if (lookahead && data_valid) begin
-          // If we're already past the threshold, set it to 1 to pop immediately on next cycle
-          fifo_time_threshold <= '1;
-          lookahead           <= 1'b0;
-        end
-      end else fifo_time_threshold <= '1;
-      if (cmd_write_en) begin
-        // On a pop both signals still describe the outgoing command, so they
-        // must be invalidated before the next command becomes the FIFO head.
-        lookahead           <= 1'b0;
+    unique case (cmd_queue_state)
+      IDLE: begin
+        // Defaults for untimed command
+        sample_tag          <= '0;
         fifo_time_threshold <= '1;
+        if (fifo_has_cmd && fifo_has_time) begin
+          // Generate tag if command has a timestamp
+          cmd_queue_state <= TAG_GEN;
+          hold_data       <= 1'b1;
+        end else begin
+          // Handle untimed command immediately
+          hold_data <= 1'b0;
+        end
       end
-    end
-  end
+      TAG_GEN: begin
+        // Compute offset to start of word containing the sample corresponding to
+        // the command timestamp
+        sample_alignment    <= (fifo_time[SPC_LOG2:0] - current_timestamp[SPC_LOG2:0])
+                                & MOD_TS_INCR;
 
-  always_ff @(posedge clk) begin
+        // Persist tag generation until valid data arrives
+        // If data has timestamp, this allows to compute sample alignment accurately.
+        if (data_fifo_tvalid) begin
+          cmd_queue_state <= LOOKAHEAD;
+        end
+      end
+      LOOKAHEAD: begin
+        // One-hot encoded tag to indicate sample within the word corresponding to
+        // the command timestamp
+        sample_tag <= SPC'(1'b1) << sample_alignment;
+
+        // Compute the lookahead offset (by one word) based on the current timestamp and the
+        // command timestamp, then arm the queue to pop when the lookahead condition is met.
+        fifo_time_threshold <= fifo_time - TS_INCR - sample_alignment;
+
+        // Check if the command can be popped on the next cycle. If not,
+        // wait till it can be.
+        if ((fifo_time - sample_alignment) <= current_timestamp) begin
+          cmd_queue_state <= POP;
+        end else begin
+          cmd_queue_state     <= ARM_TO_POP;
+        end
+      end
+      ARM_TO_POP: begin
+        hold_data <= 1'b0;
+        if (data_xfer) begin
+          // Regenerate the tag if an independent burst updates the timestamp and thereby
+          // changes the sample alignment within a word.
+          // "start_of_burst" indicates that the next cycle is a new burst with potentially
+          // new timestamp that may affect the sample alignment within the word.
+          // Data is held and the FSM transitions back to "TAG_GEN" (& waits for valid data)
+          // to recompute the sample alignment within the word.
+          if (start_of_burst) begin
+            cmd_queue_state <= TAG_GEN;
+            hold_data       <= 1'b1;
+          end
+          // Stop on the target word, then wait for the command and data outputs
+          // to transfer together in POP.
+          else if (fifo_time_threshold <= current_timestamp) begin
+            cmd_queue_state <= POP;
+          end
+        end
+      end
+      POP: begin
+        hold_data <= 1'b0;
+        // Wait for the command to be written before returning to IDLE
+        if (cmd_write_en) begin
+          cmd_queue_state <= IDLE;
+          hold_data       <= 1'b1;
+        end
+      end
+      default: begin
+        cmd_queue_state         <= IDLE;
+        sample_alignment        <= '0;
+        sample_tag              <= '0;
+        fifo_time_threshold     <= '1;
+        hold_data               <= 1'b0;
+      end
+    endcase
+
     if (rst) begin
-      pop_cmd <= 1'b0;
-    end else if (fifo_tready) begin
-      // FIFO was popped (tag delivered), clear the latch
-      pop_cmd <= 1'b0;
-    end else if (data_valid && fifo_has_cmd && !pop_cmd) begin
-      // Look ahead and set to pop on next cycle if command time is reached.
-      // Latch once time is reached; hold until fifo_tready clears it
-      // so a stall on data_valid doesn't drop the tag.
-      pop_cmd <= lookahead;
+      cmd_queue_state <= IDLE;
     end
   end
 
-  assign cmd_fifo_full = !cmd_fifo_full_n;
-  assign fifo_tready   = (pop_cmd || !fifo_has_time) && m_axis_cmd_tready && data_valid;
-  assign cmd_write_en  = fifo_tready && fifo_tvalid;
+  assign cmd_fifo_full    = !cmd_fifo_full_n;
+  assign cmd_fifo_tready  = ((cmd_queue_state == POP) || !fifo_has_time)
+                            && m_axis_cmd_tready && data_xfer;
+  assign cmd_write_en     = cmd_fifo_tready && cmd_fifo_tvalid;
 
-  assign m_axis_dout_ttags  = (cmd_write_en && fifo_has_time) ? sample_tag : '0;
+  assign m_axis_dout_ttags = (cmd_write_en) ? sample_tag : '0;
   assign m_axis_cmd_tdata  = fifo_data;
   assign m_axis_cmd_tvalid = cmd_write_en;
   assign m_axis_cmd_tuser  = fifo_has_time;
 
+  //------------------------------------------------------------------
+  // Output AXI-Stream handling
+  //------------------------------------------------------------------
   // Delay data by 1 cycle to allow current timestamp to update
   axi_fifo_flop #(
     .WIDTH (DATA_FIFO_WIDTH)
@@ -365,11 +407,13 @@ module axi_tag_time_ms
     .i_tready (s_axis_din_tready),
     .o_tdata  ({ m_axis_dout_tdata, m_axis_dout_tlast, m_axis_dout_teob,
               m_axis_dout_ttimestamp, m_axis_dout_thas_time, m_axis_dout_tlength}),
-    .o_tvalid (m_axis_dout_tvalid),
-    .o_tready (m_axis_dout_tready),
+    .o_tvalid (data_fifo_tvalid),
+    .o_tready (data_fifo_tready),
     .space    (),
     .occupied ()
   );
+  assign m_axis_dout_tvalid = data_fifo_tvalid && !hold_data;
+  assign data_fifo_tready   = m_axis_dout_tready && !hold_data;
 
 endmodule
 `default_nettype wire
