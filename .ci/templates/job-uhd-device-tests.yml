@@ -1,0 +1,447 @@
+parameters:
+- name: suiteName
+  type: string
+  default: ''
+- name: knownHost
+  type: string
+  default: ''
+- name: toolset
+  type: string
+  default: make
+  values:
+    - make
+- name: uhdSrcDir
+  type: string
+- name: uhdArtifactSource
+  type: string
+  default: 'current'
+- name: uhdFpgaArtifactSource
+  type: string
+  default: 'current'
+- name: fpga_imgs_source
+  type: string
+- name: selectedTests
+  type: object
+  default: [B206,B210,B310,E320,N310,N320,X310-OBX,X310-STC4,X310-TwinRX]
+- name: dutMatrix
+  type: object
+  default:
+    B206:
+      demand: devtest_b206
+      dutType: 'b200'
+      dutModel: 'b206mini'
+      dutName: b206-$(b206_devSerial)
+      dutSerial: $(b206_devSerial)
+      dutBus: 'usb'
+      devtestPattern: 'b2xx'
+    B210:
+      demand: devtest_b210
+      dutType: 'b200'
+      dutModel: 'b210'
+      dutName: 'b210-$(b210_devSerial)'
+      dutSerial: $(b210_devSerial)
+      dutBus: 'usb'
+      devtestPattern: 'b2xx'
+    B310:
+      demand: devtest_b310
+      dutType: 'b3xx'
+      dutModel: 'b310'
+      dutName: 'b310-$(b310_devSerial)'
+      dutSerial: $(b310_devSerial)
+      dutBus: 'pcie'
+      devtestPattern: 'b3xx'
+    E320:
+      demand: devtest_e320
+      dutType: 'e3xx'
+      dutModel: 'e320'
+      dutName: 'e320-$(e320_devSerial)'
+      dutHostname: 'ni-e320-$(e320_devSerial)'
+      dutSerial: $(e320_devSerial)
+      dutBus: 'ip'
+      dutAddr: $(e320_dutAddr)
+      dutSfpAddrs: $(e320_dutSfpAddrs)
+      dutFpga: 'XG'
+      devtestPattern: 'e320'
+      dutInitramfsImage: fitImage-manufacturing
+      dutSDImage: gnuradio-image-ni-neon-rev2-mender.sdimg.bz2
+      dutLabgridConfig: $(e320_labgridConfig)
+    N310:
+      demand: devtest_n310
+      dutType: 'n3xx'
+      dutModel: 'n310'
+      dutName: 'n310-$(n310_devSerial)'
+      dutHostname: 'ni-n3xx-$(n310_devSerial)'
+      dutSerial: $(n310_devSerial)
+      dutBus: 'ip'
+      dutAddr: $(n310_dutAddr)
+      dutSfpAddrs: $(n310_dutSfpAddrs)
+      dutFpga: 'XG,HG'
+      devtestPattern: 'n3x0'
+      dutSDImage: 'gnuradio-image-ni-sulfur-rev11-mender.sdimg.bz2'
+      dutLabgridConfig: $(n310_labgridConfig)
+    N320:
+      demand: devtest_n320
+      dutType: 'n3xx'
+      dutModel: 'n320'
+      dutName: 'n320-$(n320_devSerial)'
+      dutHostname: 'ni-n3xx-$(n320_devSerial)'
+      dutSerial: $(n320_devSerial)
+      dutBus: 'ip'
+      dutAddr: $(n320_dutAddr)
+      dutSfpAddrs: $(n320_dutSfpAddrs)
+      dutFpga: 'XG,XQ,HG'
+      devtestPattern: 'n3x0'
+      dutSDImage: 'gnuradio-image-ni-sulfur-rev11-mender.sdimg.bz2'
+      dutLabgridConfig: $(n320_labgridConfig)
+    X310-OBX:
+      demand: devtest_x310_obx
+      dutType: 'x300'
+      dutModel: 'x310'
+      dutName: 'x310- $(x310_devSerial)'
+      dutSerial: $(x310_devSerial)
+      dutBus: 'ip'
+      dutAddr: $(x310_dutAddr)
+      dutFpga: 'XG,HG'
+      devtestPattern: 'x3x0'
+      jtagSerial: $(x310_jtagSerial)
+      jtagServer: $(host_jtagServer)
+    X310-STC4:
+      demand: devtest_x310_stc4
+      dutType: 'x300'
+      dutModel: 'x310'
+      dutName: 'x310-$(x310_devSerial)'
+      dutSerial: $(x310_devSerial)
+      dutBus: 'ip'
+      dutAddr: $(x310_dutAddr)
+      dutFpga: 'XG,HG'
+      devtestPattern: 'x3x0'
+      jtagSerial: $(x310_jtagSerial)
+      jtagServer: $(host_jtagServer)
+    X310-TwinRX:
+      demand: devtest_x310_twinrx
+      dutType: 'x300'
+      dutModel: 'x310'
+      dutName: 'x310-$(x310_devSerial)'
+      dutSerial: $(x310_devSerial)
+      dutBus: 'ip'
+      dutAddr: $(x310_dutAddr)
+      dutFpga: 'XG,HG'
+      devtestPattern: 'x3x0'
+      jtagSerial: $(x310_jtagSerial)
+      jtagServer: $(host_jtagServer)
+
+jobs:
+- ${{ each dutEntry in parameters.dutMatrix }}:
+  - ${{ if containsValue(parameters.selectedTests, dutEntry.key) }}:
+    - job: uhd_tests_device_${{ lower(replace(replace(dutEntry.key, ' ', '_'), '-', '_')) }}
+      displayName: uhd device tests ${{ dutEntry.key }}
+      timeoutInMinutes: ${{ coalesce(dutEntry.value.timeoutInMinutes, 60) }}
+      pool:
+        name: de-dre-lab
+        demands:
+        - ${{ dutEntry.value.demand }}
+
+      variables:
+      - group: sdr-pipeline-vars
+      - name: dutType
+        value: ${{ dutEntry.value.dutType }}
+      - name: dutModel
+        value: ${{ dutEntry.value.dutModel }}
+      - name: dutName
+        value: ${{ dutEntry.value.dutName }}
+      - name: dutSerial
+        value: ${{ dutEntry.value.dutSerial }}
+      - name: dutBus
+        value: ${{ dutEntry.value.dutBus }}
+      - name: dutHostname
+        value: ${{ dutEntry.value.dutHostname }}
+      - name: dutAddr
+        value: ${{ dutEntry.value.dutAddr }}
+      - name: dutSfpAddrs
+        value: ${{ dutEntry.value.dutSfpAddrs }}
+      - name: dutFpga
+        value: ${{ dutEntry.value.dutFpga }}
+      - name: dutSDImage
+        value: ${{ dutEntry.value.dutSDImage }}
+      - name: dutInitramfsImage
+        value: ${{ dutEntry.value.dutInitramfsImage }}
+      - name: dutLabgridConfig
+        value: ${{ dutEntry.value.dutLabgridConfig }}
+      - name: devtestPattern
+        value: ${{ dutEntry.value.devtestPattern }}
+      - name: jtagServer
+        value: ${{ dutEntry.value.jtagServer }}
+      - name: jtagSerial
+        value: ${{ dutEntry.value.jtagSerial }}
+      workspace:
+        clean: outputs
+
+      steps:
+      - checkout: ettus-rts
+        clean: true
+
+      - checkout: self
+        clean: true
+
+      - task: InstallSSHKey@0
+        displayName: 'Install Ettus SSH key'
+        inputs:
+          knownHostsEntry: '${{ parameters.knownHost }}'
+          sshPublicKey: '$(ettus_ssh_pubkey)'
+          sshKeySecureFile: 'id_rsa.ettus'
+        condition: and(succeeded(), ne('${{ parameters.knownHost }}', ''))
+
+      - script: |
+          if [ "${{ parameters.uhdArtifactSource }}" = "current" ]; then
+            echo '##vso[task.setvariable variable=uhd_artifact_directory]'$(Agent.BuildDirectory)
+          else
+            echo '##vso[task.setvariable variable=uhd_artifact_directory]'$(Agent.BuildDirectory)/${{ parameters.uhdArtifactSource }}
+          fi
+        displayName: Set uhddev pipeline artifact location
+
+      - script: |
+          if [ "${{ parameters.uhdFpgaArtifactSource }}" = "current" ]; then
+            echo '##vso[task.setvariable variable=uhd_fpga_artifact_directory]'$(Agent.BuildDirectory)
+            echo "uhd_fpga_artifact_directory=$(Agent.BuildDirectory)"
+          else
+            echo '##vso[task.setvariable variable=uhd_fpga_artifact_directory]'$(Agent.BuildDirectory)/${{ parameters.uhdFpgaArtifactSource }}
+            echo "uhd_fpga_artifact_directory=$(Agent.BuildDirectory)/${{ parameters.uhdFpgaArtifactSource }}"
+          fi
+        displayName: Set uhddev FPGA pipeline artifact location
+        condition: and(succeeded(), and(contains('${{ parameters.fpga_imgs_source }}', 'Pipeline'), ne(variables.dutType, 'b200')))
+
+      #- script: |
+          #rm -rf $(uhd_fpga_artifact_directory)
+        #displayName: Cleanup from prior run
+        #condition: and(succeeded(), contains('${{ parameters.fpga_imgs_source }}', 'Pipeline'), ne(variables.dutType, 'b200'))
+
+      - download: ${{ parameters.uhdArtifactSource }}
+        artifact: uhddev-$(testOS)-${{ parameters.toolset }}
+        displayName: Download uhddev-$(testOS)-${{ parameters.toolset }} artifact
+
+      - task: ExtractFiles@1
+        inputs:
+          archiveFilePatterns: $(uhd_artifact_directory)/uhddev-$(testOS)-${{ parameters.toolset }}/uhddev-$(testOS)-${{ parameters.toolset }}.tar.gz
+          destinationFolder: $(Build.BinariesDirectory)
+          cleanDestinationFolder: true
+        displayName: Extract uhddev-$(testOS)-${{ parameters.toolset }} artifact
+
+      - download: ${{ parameters.uhdArtifactSource }}
+        artifact: n3xx-images
+        # Only sync the bz2 sdimg since the bmap
+        # is incompatible with mender
+        patterns: |
+          **/*.bz2
+          fitImage-manufacturing
+        displayName: Download $(dutType)-images artifact
+        condition: and(succeeded(), eq(variables.dutType, 'n3xx'))
+
+      - download: ${{ parameters.uhdArtifactSource }}
+        artifact: e320-images
+        # Only sync the bz2 sdimg since the bmap
+        # is incompatible with mender
+        patterns: |
+          **/*.bz2
+          fitImage-manufacturing
+        displayName: Download $(dutType)-images artifact
+        condition: and(succeeded(), eq(variables.dutModel, 'e320'))
+
+      - download: ${{ parameters.uhdFpgaArtifactSource }}
+        patterns: |
+          usrp_$(dutModel)*.bit
+          usrp_$(dutModel)*.dts
+        displayName: Download FPGA artifacts
+        condition: and(succeeded(), and(contains('${{ parameters.fpga_imgs_source }}', 'Pipeline'), ne(variables.dutType, 'b200')))
+
+      - script: |
+          mkdir -p $(Build.BinariesDirectory)/uhddev/build/fpga_images/
+          cd $(uhd_fpga_artifact_directory)
+          echo "Moving files: "
+          find . -maxdepth 2 -name "*.bit" -o -name "*.dts"
+          mv `find . -maxdepth 2 -name "*.bit" -o -name "*.dts"` $(Build.BinariesDirectory)/uhddev/build/fpga_images/
+          ls -lR $(Build.BinariesDirectory)/uhddev/build/fpga_images/
+        displayName: Copy FPGA images to expected directory
+        condition: and(succeeded(), and(contains('${{ parameters.fpga_imgs_source }}', 'Pipeline'), ne(variables.dutType, 'b200')))
+
+      - script: |
+          cd $(Build.BinariesDirectory)/uhddev/build
+          mkdir -p fpga_images
+          rm -rf fpga_images/*
+          python3 utils/uhd_images_downloader.py -t $(dutModel)_fpga -i fpga_images \
+            -b $(sdr-fileserver)
+          if [ "$(dutType)" = "b200" ]; then
+            python3 utils/uhd_images_downloader.py -t b2xx_common -i fpga_images \
+              -b $(sdr-fileserver)
+          fi
+        displayName: Download FPGA Images (uhd_images_downloader)
+        condition: and(succeeded(), or(not(contains('${{ parameters.fpga_imgs_source }}', 'Pipeline')), eq(variables.dutType, 'b200')))
+
+      - script: |
+          cd $(Agent.TempDirectory)
+          python3 -m venv devtest_venv
+          devtest_venv/bin/python3 -m pip install --upgrade pip
+          devtest_venv/bin/python3 -m pip install -r $(Build.SourcesDirectory)/uhddev/host/tests/devtest/requirements.txt
+          devtest_venv/bin/python3 -m pip install -r $(Build.SourcesDirectory)/uhddev/.ci/utils/requirements.txt
+          echo "##vso[task.prependpath]$(Agent.TempDirectory)/devtest_venv/bin"
+        displayName: Prepare devtest virtual environment
+
+      - script: |
+          mkdir -p $(Common.TestResultsDirectory)/devtest
+          cd $(Common.TestResultsDirectory)/devtest
+          export PATH=$(Build.BinariesDirectory)/uhddev/build/utils:$(Build.BinariesDirectory)/uhddev/build/examples:$PATH
+          export LD_LIBRARY_PATH=$(Build.BinariesDirectory)/uhddev/build/lib:$LD_LIBRARY_PATH
+          export UHD_IMAGES_DIR=$(Build.BinariesDirectory)/uhddev/build/fpga_images
+          python3 ${{ parameters.uhdSrcDir }}/uhddev/.ci/utils/mutex_hardware.py \
+            --sdimage-sdmux --dev-type $(dutType) --dev-model $(dutModel) \
+            --sdimage-path "$(uhd_artifact_directory)/$(dutType)-images/$(dutSDImage)" \
+            --labgrid-device-yaml "$(Build.SourcesDirectory)/ettus-rts/$(dutLabgridConfig)" \
+            --mgmt-addr $(dutHostname) --fpgas $(dutFpga) --sfp-addrs "$(dutSfpAddrs)" \
+            --redis-server "$(redisHost)" --dut-name "$(dutName)" \
+            --test-command "$(Build.BinariesDirectory)/uhddev/build/utils/uhd_usrp_probe --args addr=$(dutAddr)" \
+            --test-command "python3 ${{ parameters.uhdSrcDir }}/uhddev/host/tests/devtest/run_testsuite.py \
+              --src-dir ${{ parameters.uhdSrcDir }}/uhddev/host/tests/devtest \
+              --devtest-pattern $(devtestPattern) --args addr=$(dutAddr),type=$(dutType) \
+              --build-type Release --build-dir $(Build.BinariesDirectory)/uhddev/build \
+              --python-interp python3 --xml"
+        continueOnError: true
+        condition: and(succeeded(), eq(variables.dutType, 'n3xx'), eq(variables.dutBus, 'ip'))
+        displayName: Run n3xx devtest on $(dutName)
+
+      - script: |
+          mkdir -p $(Common.TestResultsDirectory)/devtest
+          cd $(Common.TestResultsDirectory)/devtest
+          export PATH=$(Build.BinariesDirectory)/uhddev/build/utils:$(Build.BinariesDirectory)/uhddev/build/examples:$PATH
+          export LD_LIBRARY_PATH=$(Build.BinariesDirectory)/uhddev/build/lib:$LD_LIBRARY_PATH
+          export UHD_IMAGES_DIR=$(Build.BinariesDirectory)/uhddev/build/fpga_images
+          python3 ${{ parameters.uhdSrcDir }}/uhddev/.ci/utils/mutex_hardware.py \
+            --sdimage-tftp --dev-type $(dutType) --dev-model $(dutModel) \
+            --sdimage-path "$(uhd_artifact_directory)/$(dutModel)-images/$(dutSDImage)" \
+            --initramfs-path "$(uhd_artifact_directory)/$(dutModel)-images/$(dutInitramfsImage)" \
+            --labgrid-device-yaml "$(Build.SourcesDirectory)/ettus-rts/$(dutLabgridConfig)" \
+            --fpgas $(dutFpga) --sfp-addrs "$(dutSfpAddrs)" \
+            --redis-server "$(redisHost)" --dut-name "$(dutName)" \
+            --test-command "$(Build.BinariesDirectory)/uhddev/build/utils/uhd_usrp_probe --args addr=$(dutAddr)" \
+            --test-command "python3 ${{ parameters.uhdSrcDir }}/uhddev/host/tests/devtest/run_testsuite.py \
+              --src-dir ${{ parameters.uhdSrcDir }}/uhddev/host/tests/devtest \
+              --devtest-pattern $(devtestPattern) --args addr=$(dutAddr),type=$(dutType) \
+              --build-type Release --build-dir $(Build.BinariesDirectory)/uhddev/build \
+              --python-interp python3 --xml"
+        continueOnError: true
+        condition: and(succeeded(), eq(variables.dutType, 'e3xx'), eq(variables.dutBus, 'ip'))
+        displayName: Run e3xx devtest on $(dutName)
+
+      - script: |
+          mkdir -p $(Common.TestResultsDirectory)/devtest
+          cd $(Common.TestResultsDirectory)/devtest
+          export PATH=$(Build.BinariesDirectory)/uhddev/build/utils:$(Build.BinariesDirectory)/uhddev/build/examples:$PATH
+          export LD_LIBRARY_PATH=$(Build.BinariesDirectory)/uhddev/build/lib:$LD_LIBRARY_PATH
+          export UHD_IMAGES_DIR=$(Build.BinariesDirectory)/uhddev/build/fpga_images
+          python3 ${{ parameters.uhdSrcDir }}/uhddev/.ci/utils/mutex_hardware.py \
+            --redis-server "$(redisHost)" --dut-name "$(dutName)" \
+            --test-command "$(Build.BinariesDirectory)/uhddev/build/utils/uhd_usrp_probe --args serial=$(dutSerial)" \
+            --test-command "$(Build.BinariesDirectory)/uhddev/build/utils/uhd_image_loader --args serial=$(dutSerial),type=$(dutType)" \
+            --test-command "python3 ${{ parameters.uhdSrcDir }}/uhddev/host/tests/devtest/run_testsuite.py \
+              --src-dir ${{ parameters.uhdSrcDir }}/uhddev/host/tests/devtest \
+              --devtest-pattern $(devtestPattern) --args serial=$(dutSerial),type=$(dutType) \
+              --build-type Release --build-dir $(Build.BinariesDirectory)/uhddev/build \
+              --python-interp python3 --xml"
+        continueOnError: true
+        condition: and(succeeded(), eq(variables.dutType, 'b200'), eq(variables.dutBus, 'usb'))
+        displayName: Run b2xx devtest on $(dutName)
+
+      - script: |
+          echo PATH: $PATH
+          mkdir -p $(Common.TestResultsDirectory)/devtest
+          cd $(Common.TestResultsDirectory)/devtest
+          export PATH=$(Build.BinariesDirectory)/uhddev/build/utils:$(Build.BinariesDirectory)/uhddev/build/examples:$PATH
+          export LD_LIBRARY_PATH=$(Build.BinariesDirectory)/uhddev/build/lib:$LD_LIBRARY_PATH
+          python3 ${{ parameters.uhdSrcDir }}/uhddev/.ci/utils/mutex_hardware.py \
+            --jtag-x3xx --dev-type $(dutType) --dev-model $(dutModel) \
+            --jtag-server "$(jtagServer)" --jtag-serial "$(jtagSerial)" \
+            --fpga-folder "$(Build.BinariesDirectory)/uhddev/build/fpga_images/" \
+            --fpgas $(dutFpga) --redis-server "$(redisHost)" --dut-name "$(dutName)" \
+            --test-command "$(Build.BinariesDirectory)/uhddev/build/utils/uhd_usrp_probe --args addr=$(dutAddr)" \
+            --test-command "python3 ${{ parameters.uhdSrcDir }}/uhddev/host/tests/devtest/run_testsuite.py \
+              --src-dir ${{ parameters.uhdSrcDir }}/uhddev/host/tests/devtest \
+              --devtest-pattern $(devtestPattern) --args addr=$(dutAddr),type=$(dutType) \
+              --build-type Release --build-dir $(Build.BinariesDirectory)/uhddev/build \
+              --python-interp python3 --xml"
+        continueOnError: true
+        condition: and(succeeded(), eq(variables.dutType, 'x300'), eq(variables.dutBus, 'ip'))
+        displayName: Run x3xx devtest on $(dutName) $(dutFpga)
+
+      - script: |
+          mkdir -p $(Common.TestResultsDirectory)/devtest
+          cd $(Common.TestResultsDirectory)/devtest
+          export PATH=$(Build.BinariesDirectory)/uhddev/build/utils:$(Build.BinariesDirectory)/uhddev/build/examples:$PATH
+          export LD_LIBRARY_PATH=$(Build.BinariesDirectory)/uhddev/build/lib:$LD_LIBRARY_PATH
+          export UHD_IMAGES_DIR=$(Build.BinariesDirectory)/uhddev/build/fpga_images
+          uhd_image_loader --args type=$(dutType),serial=$(dutSerial)
+          sleep 10
+          $(Build.BinariesDirectory)/uhddev/build-installed/bin/uhd_images_downloader -t b3xx -t fw
+          uhd_usrp_probe --args type=$(dutType),serial=$(dutSerial)
+          python3 ${{ parameters.uhdSrcDir }}/uhddev/host/tests/devtest/run_testsuite.py \
+              --src-dir ${{ parameters.uhdSrcDir }}/uhddev/host/tests/devtest \
+              --devtest-pattern $(devtestPattern) --args type=$(dutType),serial=$(dutSerial) \
+              --build-type Release --build-dir $(Build.BinariesDirectory)/uhddev/build \
+              --python-interp python3 --xml
+        continueOnError: true
+        condition: and(succeeded(), eq(variables.dutType, 'b3xx'))
+        displayName: Run b3xx devtest on $(dutName)
+
+      - script: |
+          cat $(Common.TestResultsDirectory)/devtest/log*.log
+          echo ""
+        displayName: cat devtest log
+        condition: always()
+
+      - script: |
+          cd $(Common.TestResultsDirectory)/devtest
+          python3 ${{ parameters.uhdSrcDir }}/uhddev/.ci/utils/format_devtest_junitxml.py \
+            $(Common.TestResultsDirectory)/devtest \
+            $(Common.TestResultsDirectory)/devtest/devtestresults.xml
+        continueOnError: true
+        displayName: Format devtest xml
+        condition: and(always(), or(eq(variables.dutType, 'b200'), eq(variables.dutType, 'b3xx')))
+
+      - script: |
+          cd $(Common.TestResultsDirectory)/devtest
+          python3 ${{ parameters.uhdSrcDir }}/uhddev/.ci/utils/format_devtest_junitxml.py \
+            --fpgas $(dutFpga) \
+            $(Common.TestResultsDirectory)/devtest \
+            $(Common.TestResultsDirectory)/devtest/devtestresults.xml
+        continueOnError: true
+        displayName: Format devtest xml
+        condition: and(always(), and(ne(variables.dutType, 'b200'), ne(variables.dutType, 'b3xx')))
+
+      - publish: $(Common.TestResultsDirectory)
+        artifact: test-logs-devtest-$(dutName)-$(dutModel)-$(dutFpga)-run$(System.JobAttempt)
+        displayName: Upload Test Logs
+        condition: always()
+
+      - task: PublishTestResults@2
+        inputs:
+          testResultsFormat: 'JUnit'
+          testResultsFiles: '$(Common.TestResultsDirectory)/devtest/devtestresults.xml'
+          testRunTitle: $(dutName) devtest
+          buildConfiguration: 'Release'
+          mergeTestResults: true
+          failTaskOnFailedTests: true
+        displayName: Upload devtest results
+        condition: always()
+
+      - script: |
+          echo "A previous step failed. See steps with warnings."
+          echo "Marking the overall build status as a failure."
+          exit 1
+        condition: in(variables['Agent.JobStatus'],  'SucceededWithIssues')
+        displayName: Mark build as failure
+
+      - script: |
+          if [ -z "$(redisHost)" ]; then
+            echo "No redis host specified, skipping lock release."
+          else
+            redis-cli -h $(redisHost) DEL redlock:$(dutName)
+          fi
+        displayName: Release redis lock
+        condition: always()

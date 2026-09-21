@@ -30,6 +30,10 @@ parameters:
   type: string
   displayName: Streaming Tests Multi-Select (comma-separated)
   default: 'B206,B210,X310_XG,X410_CG_400,X410_UC_200,X440_CG_400,X440_CG_1600'
+- name: selected_device_tests
+  type: string
+  displayName: Device Tests Multi-Select (comma-separated)
+  default: 'B206,B210,B310,E320,N310,N320,X310-OBX,X310-STC4,X310-TwinRX'
 
 variables:
 - name: uhdFpgaArtifactSource
@@ -102,12 +106,13 @@ stages:
       uhdArtifactSource: uhd_mono_pipeline
       uhdFpgaArtifactSource: ${{ variables.uhdFpgaArtifactSource }}
       fpga_imgs_source: ${{ variables.fpga_imgs_source }}
-  - template: templates/job-uhd-devtest-rhombus.yml
+  - template: templates/job-uhd-device-tests.yml
     parameters:
       uhdSrcDir: $(Build.SourcesDirectory)
       uhdArtifactSource: uhd_mono_pipeline
       uhdFpgaArtifactSource: ${{ variables.uhdFpgaArtifactSource }}
       fpga_imgs_source: ${{ variables.fpga_imgs_source }}
+      selectedTests: ${{ split(replace(parameters.selected_device_tests, ' ', ''), ',') }}
 
 - stage: test_streaming_stage
   displayName: Test UHD Streaming

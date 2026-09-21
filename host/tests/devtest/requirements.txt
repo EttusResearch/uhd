@@ -1,3 +1,4 @@
+junitparser
+numpy<2.0.0
 pyyaml
 unittest-xml-reporting
-numpy<2.0.0

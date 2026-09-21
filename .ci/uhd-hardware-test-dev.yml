@@ -35,6 +35,10 @@ parameters:
   type: boolean
   displayName: Run devtests
   default: false
+- name: selected_device_tests
+  type: string
+  displayName: Device Tests Multi-Select (comma-separated)
+  default: 'B206,B210,B310,E320,N310,N320,X310-OBX,X310-STC4,X310-TwinRX'
 - name: run_n310_rf_tests
   type: boolean
   displayName: Run N310 RF tests
@@ -42,10 +46,6 @@ parameters:
 - name: run_obx_rf_tests
   type: boolean
   displayName: Run X310 + OBX RF tests
-  default: false
-- name: run_obx_devtests
-  type: boolean
-  displayName: Run X310 + OBX devtests
   default: false
 - name: run_x410_rf_tests
   type: boolean
@@ -66,10 +66,6 @@ parameters:
 - name: run_lv_test
   type: boolean
   displayName: Run LabVIEW test
-  default: false
-- name: run_b310_devtests
-  type: boolean
-  displayName: Run B310 devtests
   default: false
 - name: run_b310_rf_tests
   type: boolean
@@ -275,23 +271,18 @@ stages:
       testLength: ${{ parameters.testLength }}
       selectedTests: ${{ split(replace(parameters.selected_remote_streaming_tests, ' ', ''), ',') }}
 
-- stage: test_uhd_devtest
-  displayName: Test UHD Devtest
+- stage: test_uhd_devtests
+  displayName: UHD Device Tests
   dependsOn: []
   condition: ${{ parameters.run_devtests }}
   jobs:
-  - template: templates/job-uhd-devtest-rhombus.yml
+  - template: templates/job-uhd-device-tests.yml
     parameters:
       uhdSrcDir: $(Build.SourcesDirectory)
       uhdArtifactSource: uhd_mono_pipeline
       uhdFpgaArtifactSource: ${{ variables.uhdFpgaArtifactSource }}
       fpga_imgs_source: ${{ variables.fpga_imgs_source }}
-  - template: templates/job-uhd-devtest-s175.yml
-    parameters:
-      uhdSrcDir: $(Build.SourcesDirectory)
-      uhdArtifactSource: uhd_mono_pipeline
-      uhdFpgaArtifactSource: ${{ variables.uhdFpgaArtifactSource }}
-      fpga_imgs_source: ${{ variables.fpga_imgs_source }}
+      selectedTests: ${{ split(replace(parameters.selected_device_tests, ' ', ''), ',') }}
 
 - stage: test_n310_rf_tests
   displayName: Run N310 RF tests
@@ -319,18 +310,6 @@ stages:
       fpga_imgs_source: ${{ variables.fpga_imgs_source }}
       extra_rf_test_args: ${{ parameters.extra_rf_test_args }}
 
-- stage: test_obx_devtest
-  displayName: Test X310 + OBX Devtest
-  dependsOn: []
-  condition: ${{ parameters.run_obx_devtests }}
-  jobs:
-  - template: templates/job-uhd-devtest-x310-obx.yml
-    parameters:
-      uhdSrcDir: $(Build.SourcesDirectory)
-      uhdArtifactSource: uhd_mono_pipeline
-      uhdFpgaArtifactSource: ${{ variables.uhdFpgaArtifactSource }}
-      fpga_imgs_source: ${{ variables.fpga_imgs_source }}
-
 - stage: test_b310_rf_tests
   displayName: Test B310 RF Tests
   dependsOn: []
@@ -343,18 +322,6 @@ stages:
       uhdFpgaArtifactSource: ${{ variables.uhdFpgaArtifactSource }}
       fpga_imgs_source: ${{ variables.fpga_imgs_source }}
       extra_rf_test_args: ${{ parameters.extra_rf_test_args }}
-
-- stage: test_b310_devtest
-  displayName: Test B310 Devtest
-  dependsOn: []
-  condition: ${{ parameters.run_b310_devtests }}
-  jobs:
-  - template: templates/job-uhd-devtest-b310.yml
-    parameters:
-      uhdSrcDir: $(Build.SourcesDirectory)
-      uhdArtifactSource: uhd_mono_pipeline
-      uhdFpgaArtifactSource: ${{ variables.uhdFpgaArtifactSource }}
-      fpga_imgs_source: ${{ variables.fpga_imgs_source }}
 
 - stage: test_x410_rf_tests
   displayName: Run X410 RF tests

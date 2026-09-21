@@ -398,6 +398,10 @@
   add:
     - uhd.build.linux
     - devtest.all
+- re: .ci/templates/.*-device-test.*.yml
+  add:
+    - uhd.build.linux
+    - devtest.all
 # RF Test
 - re: .ci/templates/.*-rf-tests.*.yml
   add:
