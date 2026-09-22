@@ -88,10 +88,14 @@ steps:
     cd ${{ parameters.uhdBuildDir }}
     make -j$(nproc) -k
   displayName: make UHD
+
 - script: |
-    cd ${{ parameters.uhdBuildDir }}
-    ctest --no-compress-output --output-on-failure -T test
-  continueOnError: true
+    set -e
+    cd "${{ parameters.uhdBuildDir }}"
+    timeout --verbose --kill-after=30s 5m \
+      ctest --no-compress-output --output-on-failure -T test
+  retryCountOnTaskFailure: 2
+  timeoutInMinutes: 20
   displayName: ctest make UHD
 
 - script: |
