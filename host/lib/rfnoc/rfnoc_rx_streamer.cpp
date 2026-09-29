@@ -183,6 +183,16 @@ void rfnoc_rx_streamer::_handle_overrun()
         post_action({res_source_info::INPUT_EDGE, _overrun_channel},
             action_info::make(ACTION_KEY_RX_RESTART_REQ),
             action_mode_t::ASYNC);
+    } else if (_overrun_handling_mode.exchange(false)) {
+        // An overrun in continuous mode put us in overrun-handling mode, but the
+        // user issued a stop before recv() reported it (e.g., the capture was
+        // satisfied from buffered samples and the overrun only surfaced while
+        // draining). We don't restart after a user stop, so the restart command
+        // that would normally clear this flag in _handle_stream_cmd_action()
+        // never arrives. Clear it here; otherwise every later overrun is dropped
+        // as a duplicate, the radio is never stopped/restarted, and recv() times
+        // out indefinitely.
+        RFNOC_LOG_TRACE("Leaving overrun handling mode without restart.");
     }
 }
 
