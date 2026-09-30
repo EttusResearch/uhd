@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="280" viewBox="0 0 1500 280" role="img" aria-labelledby="title desc">
+  <title id="title">DDC CIC decimation path</title>
+  <desc id="desc">The DDC CIC integrates at the input rate, decimates by R, takes comb differences at the reduced rate, then normalizes and rounds the output.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#252b31"/>
+    </marker>
+    <style>
+      text { font-family: "DejaVu Sans", sans-serif; fill: #303940; }
+      .heading { font-size: 18px; font-weight: 700; }
+      .detail { font-size: 15px; }
+      .box { fill: #f2f3f5; stroke: #252b31; stroke-width: 2; }
+      .data { fill: none; stroke: #252b31; stroke-width: 2.5; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="1500" height="280" fill="#ffffff"/>
+  <rect class="box" x="120" y="72" width="240" height="112" rx="6"/>
+  <rect class="box" x="460" y="72" width="240" height="112" rx="6"/>
+  <rect class="box" x="800" y="72" width="240" height="112" rx="6"/>
+  <rect class="box" x="1140" y="72" width="240" height="112" rx="6"/>
+  <text x="240" y="112" text-anchor="middle" class="heading">4 integrators</text>
+  <text x="240" y="142" text-anchor="middle" class="detail">full input rate</text>
+  <text x="580" y="112" text-anchor="middle" class="heading">Decimate by R</text>
+  <text x="580" y="142" text-anchor="middle" class="detail">keep every R-th sample</text>
+  <text x="920" y="112" text-anchor="middle" class="heading">4 combs</text>
+  <text x="920" y="142" text-anchor="middle" class="detail">reduced sample rate</text>
+  <text x="1260" y="106" text-anchor="middle" class="heading">Normalize</text>
+  <text x="1260" y="132" text-anchor="middle" class="detail">shift for gain R^4</text>
+  <text x="1260" y="157" text-anchor="middle" class="detail">round to sc16</text>
+  <path class="data" d="M 25 128 H 116 M 360 128 H 456 M 700 128 H 796 M 1040 128 H 1136 M 1380 128 H 1475"/>
+</svg>

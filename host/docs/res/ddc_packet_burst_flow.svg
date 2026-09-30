@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="470" viewBox="0 0 1200 470" role="img" aria-labelledby="title desc">
+  <title id="title">DDC packet, timestamp and burst flow</title>
+  <desc id="desc">With equal packet sizes and decimation by two, four timed input packets starting at T0, T1, T2 and T3 become two output packets stamped T0 and T2. End of burst follows the final packet.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#252b31"/>
+    </marker>
+    <style>
+      text { font-family: "DejaVu Sans", sans-serif; fill: #303940; }
+      .heading { font-size: 19px; font-weight: 700; }
+      .detail { font-size: 16px; }
+      .box { fill: #f2f3f5; stroke: #252b31; stroke-width: 2; }
+      .last { fill: #f2f3f5; stroke: #008a0e; stroke-width: 2; }
+      .flow { fill: none; stroke: #252b31; stroke-width: 2.5; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="1200" height="470" fill="#ffffff"/>
+  <text x="56" y="55" class="heading">CHDR input: 4 equal-length packets</text>
+  <rect class="box" x="100" y="110" width="190" height="81" rx="6"/>
+  <rect class="box" x="370" y="110" width="190" height="81" rx="6"/>
+  <rect class="box" x="640" y="110" width="190" height="81" rx="6"/>
+  <rect class="last" x="910" y="110" width="190" height="81" rx="6"/>
+  <text x="90" y="155" text-anchor="end" class="detail">T0</text>
+  <text x="360" y="155" text-anchor="end" class="detail">T1</text>
+  <text x="630" y="155" text-anchor="end" class="detail">T2</text>
+  <text x="900" y="155" text-anchor="end" class="detail">T3</text>
+  <text x="195" y="155" text-anchor="middle" class="heading">Packet 0</text>
+  <text x="465" y="155" text-anchor="middle" class="heading">Packet 1</text>
+  <text x="735" y="155" text-anchor="middle" class="heading">Packet 2</text>
+  <text x="1005" y="155" text-anchor="middle" class="heading">Packet 3</text>
+  <text x="1110" y="155" class="detail">EOB</text>
+  <path class="flow" d="M 290 174 H 366 M 560 174 H 636 M 830 174 H 906 M 600 272 V 296"/>
+  <path d="M 600 205 V 228" fill="none" stroke="#252b31" stroke-width="2.5"/>
+  <text x="600" y="257" text-anchor="middle" class="heading">Decimation factor 2</text>
+
+  <text x="56" y="283" class="heading">CHDR output: 2 equal-length packets</text>
+  <rect class="box" x="310" y="315" width="235" height="81" rx="6"/>
+  <rect class="last" x="685" y="315" width="235" height="81" rx="6"/>
+  <text x="300" y="360" text-anchor="end" class="detail">T0</text>
+  <text x="675" y="360" text-anchor="end" class="detail">T2</text>
+  <text x="427" y="360" text-anchor="middle" class="heading">Packet 0</text>
+  <text x="802" y="360" text-anchor="middle" class="heading">Packet 1</text>
+  <text x="930" y="360" class="detail">EOB</text>
+  <path class="flow" d="M 545 378 H 681"/>
+  <text x="600" y="442" text-anchor="middle" class="detail">Each output packet carries the starting timestamp corresponding to the original timestamp of the first sample before decimation.</text>
+</svg>

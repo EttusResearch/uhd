@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="470" viewBox="0 0 1200 470" role="img" aria-labelledby="title desc">
+  <title id="title">Multisample DUC packet, timestamp and burst flow</title>
+  <desc id="desc">This multisample DUC example shows two equal-size input packets with interpolation by two becoming four output packets. Only the first output packet carries a CHDR timestamp; end of burst follows the fourth output packet.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#252b31"/>
+    </marker>
+    <style>
+      text { font-family: "DejaVu Sans", sans-serif; fill: #303940; }
+      .heading { font-size: 19px; font-weight: 700; }
+      .detail { font-size: 16px; }
+      .box { fill: #f2f3f5; stroke: #252b31; stroke-width: 2; }
+      .last { fill: #f2f3f5; stroke: #008a0e; stroke-width: 2; }
+      .flow { fill: none; stroke: #252b31; stroke-width: 2.5; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="1200" height="470" fill="#ffffff"/>
+  <text x="56" y="55" class="heading">CHDR input: 2 equal-length packets</text>
+  <rect class="box" x="310" y="110" width="235" height="81" rx="6"/>
+  <rect class="last" x="685" y="110" width="235" height="81" rx="6"/>
+  <text x="300" y="155" text-anchor="end" class="detail">T0</text>
+  <text x="675" y="155" text-anchor="end" class="detail">T1</text>
+  <text x="427" y="155" text-anchor="middle" class="heading">Packet 0</text>
+  <text x="802" y="155" text-anchor="middle" class="heading">Packet 1</text>
+  <text x="930" y="155" class="detail">EOB</text>
+  <path class="flow" d="M 545 174 H 681 M 600 272 V 296"/>
+  <path d="M 600 205 V 228" fill="none" stroke="#252b31" stroke-width="2.5"/>
+  <text x="600" y="257" text-anchor="middle" class="heading">Interpolation factor 2</text>
+
+  <text x="56" y="283" class="heading">CHDR output: 4 equal-length packets</text>
+  <rect class="box" x="100" y="315" width="190" height="81" rx="6"/>
+  <rect class="box" x="370" y="315" width="190" height="81" rx="6"/>
+  <rect class="box" x="640" y="315" width="190" height="81" rx="6"/>
+  <rect class="last" x="910" y="315" width="190" height="81" rx="6"/>
+  <text x="90" y="348" text-anchor="end" class="detail">T0</text>
+  <text x="195" y="348" text-anchor="middle" class="heading">Packet 0</text>
+  <text x="465" y="348" text-anchor="middle" class="heading">Packet 1</text>
+  <text x="735" y="348" text-anchor="middle" class="heading">Packet 2</text>
+  <text x="1005" y="348" text-anchor="middle" class="heading">Packet 3</text>
+  <text x="465" y="375" text-anchor="middle" class="detail">no timestamp</text>
+  <text x="735" y="375" text-anchor="middle" class="detail">no timestamp</text>
+  <text x="1005" y="375" text-anchor="middle" class="detail">no timestamp</text>
+  <text x="1110" y="348" class="detail">EOB</text>
+  <path class="flow" d="M 290 379 H 366 M 560 379 H 636 M 830 379 H 906"/>
+  <text x="600" y="442" text-anchor="middle" class="detail">Only the first output packet carries a CHDR timestamp</text>
+</svg>

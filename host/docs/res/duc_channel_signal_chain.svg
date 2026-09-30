@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="440" viewBox="0 0 1500 440" role="img" aria-labelledby="title desc">
+  <title id="title">Multisample DUC per-channel dataflow</title>
+  <desc id="desc">Samples from the input NoC shell pass through the half-band interpolation cascade, CIC interpolator, IQ scaling, and frequency-shift command alignment before the DDS frequency shifter returns the samples to the output NoC shell. Per-channel controls configure interpolation, scaling, and frequency shift.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#252b31"/>
+    </marker>
+    <marker id="control-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#008a0e"/>
+    </marker>
+    <style>
+      text { font-family: "DejaVu Sans", sans-serif; fill: #303940; }
+      .heading { font-size: 20px; font-weight: 700; }
+      .label { font-size: 16px; }
+      .box { fill: #f2f3f5; stroke: #252b31; stroke-width: 2; }
+      .group { fill: none; stroke: #79868d; stroke-width: 2; }
+      .data { fill: none; stroke: #252b31; stroke-width: 2.5; marker-end: url(#arrow); }
+      .control { fill: none; stroke: #008a0e; stroke-width: 2; stroke-dasharray: 6 5; marker-end: url(#control-arrow); }
+    </style>
+  </defs>
+  <rect width="1500" height="440" fill="#ffffff"/>
+
+  <rect class="box" x="150" y="32" width="1205" height="68" rx="6"/>
+  <text x="752" y="73" text-anchor="middle" class="heading">Per-channel control</text>
+  <path class="control" d="M 280 100 V 221"/>
+  <path class="control" d="M 515 100 V 221"/>
+  <path class="control" d="M 720 100 V 221"/>
+  <path class="control" d="M 925 100 V 221"/>
+  <path class="control" d="M 970 221 V 150 H 1130 V 221"/>
+
+  <rect class="group" x="168" y="174" width="660" height="187" rx="6"/>
+  <rect class="box" x="190" y="225" width="180" height="92" rx="6"/>
+  <rect class="box" x="425" y="225" width="180" height="92" rx="6"/>
+  <rect class="box" x="630" y="225" width="180" height="92" rx="6"/>
+  <rect class="box" x="835" y="225" width="180" height="92" rx="6"/>
+  <rect class="box" x="1040" y="225" width="180" height="92" rx="6"/>
+
+  <text x="280" y="263" text-anchor="middle" class="heading">Half-band</text>
+  <text x="280" y="287" text-anchor="middle" class="heading">interpolator</text>
+  <text x="515" y="263" text-anchor="middle" class="heading">CIC</text>
+  <text x="515" y="287" text-anchor="middle" class="heading">interpolator</text>
+  <text x="720" y="278" text-anchor="middle" class="heading">IQ scaling</text>
+  <text x="925" y="263" text-anchor="middle" class="heading">Freq shift cmd</text>
+  <text x="925" y="287" text-anchor="middle" class="heading">alignment</text>
+  <text x="1130" y="263" text-anchor="middle" class="heading">DDS frequency</text>
+  <text x="1130" y="287" text-anchor="middle" class="heading">shifter</text>
+  <text x="85" y="253" text-anchor="middle" class="label">from NoC shell</text>
+  <text x="1415" y="253" text-anchor="middle" class="label">to NoC shell</text>
+  <path class="data" d="M 25 271 H 186 M 370 271 H 421 M 605 271 H 626 M 810 271 H 831 M 1015 271 H 1036 M 1220 271 H 1475"/>
+</svg>
