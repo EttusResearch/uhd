@@ -64,6 +64,41 @@ static uint32_t chksum_buffer(uint16_t* buf, size_t nshorts, uint32_t initial_ch
     return chksum;
 }
 
+static uint32_t chksum_bytes(
+    const uint8_t* buf, size_t num_bytes, uint32_t initial_chksum)
+{
+    uint32_t chksum = initial_chksum;
+    while (num_bytes >= 2) {
+        chksum += ((uint16_t)buf[0] << 8) | buf[1];
+        buf += 2;
+        num_bytes -= 2;
+    }
+    if (num_bytes != 0)
+        chksum += (uint16_t)buf[0] << 8;
+
+    while (chksum >> 16)
+        chksum = (chksum & 0xffff) + (chksum >> 16);
+
+    return chksum;
+}
+
+static bool udp_checksum_valid(
+    const struct ip_hdr* ip, const struct udp_hdr* udp, const size_t udp_len)
+{
+    // A zero UDP checksum is valid for IPv4 and is used by this firmware on TX.
+    if (udp->chksum == 0)
+        return true;
+
+    const uint8_t protocol_bytes[2] = {0, IP_PROTO_UDP};
+    uint32_t chksum                 = 0;
+    chksum = chksum_bytes((const uint8_t*)&ip->src, sizeof(ip->src), chksum);
+    chksum = chksum_bytes((const uint8_t*)&ip->dest, sizeof(ip->dest), chksum);
+    chksum = chksum_bytes(protocol_bytes, sizeof(protocol_bytes), chksum);
+    chksum = chksum_bytes((const uint8_t*)&udp->len, sizeof(udp->len), chksum);
+    chksum = chksum_bytes((const uint8_t*)udp, udp_len, chksum);
+    return chksum == 0xffff;
+}
+
 /***********************************************************************
  * ARP Cache implementation
  **********************************************************************/
@@ -282,6 +317,9 @@ static void handle_arp_packet(const uint8_t ethno, const struct arp_eth_ipv4* p)
     // got an arp reply -- injest it into the arp cache
     if (p->ar_op == ARPOP_REPLY) {
         UHD_FW_TRACE(DEBUG, "ARPOP_REPLY");
+        // Only learn an ARP mapping from a reply addressed to this port.
+        if (memcmp(p->ar_tip, u3_net_stack_get_ip_addr(ethno), 4) != 0)
+            return;
         ip_addr_t ip_addr;
         memcpy(&ip_addr, p->ar_sip, sizeof(ip_addr));
         eth_mac_addr_t mac_addr;
@@ -568,7 +606,14 @@ static void handle_eth_packet(const void* buff, const size_t num_bytes)
         src_ip.addr                 = ip->src.addr;
         dst_ip.addr                 = ip->dest.addr;
 
-        // TODO -- only handle when the mac is bcast or IP is for us
+        // Do not let traffic for another host update state or reach handlers.
+        if (dst_ip.addr != u3_net_stack_get_ip_addr(eth_hdr->ethno)->addr
+            && dst_ip.addr != u3_net_stack_get_bcast(eth_hdr->ethno)->addr)
+            return;
+
+        // The header checksum covers the fixed 20-byte IPv4 header.
+        if (chksum_bytes((const uint8_t*)ip, IP_HLEN, 0) != 0xffff)
+            return;
 
         u3_net_stack_arp_cache_update(&src_ip, &eth_hdr->src, eth_hdr->ethno);
 
@@ -581,11 +626,15 @@ static void handle_eth_packet(const void* buff, const size_t num_bytes)
             // payload, otherwise handler payload subtraction can underflow.
             if (udp_len < UDP_HLEN || udp_len > ip_payload_len)
                 return;
+            if (!udp_checksum_valid(ip, udp, udp_len))
+                return;
             handle_udp_packet(eth_hdr->ethno, &src_ip, &dst_ip, udp, udp_len);
         }
 
         if (IPH_PROTO(ip) == IP_PROTO_ICMP) {
             if (ip_payload_len < sizeof(struct icmp_echo_hdr))
+                return;
+            if (chksum_bytes(ip_body, ip_payload_len, 0) != 0xffff)
                 return;
             handle_icmp_packet(eth_hdr->ethno,
                 &src_ip,
