@@ -45,6 +45,21 @@ static inline size_t sizeof_ls_data(const ls_data_t* ls_data)
            + 4 * ls_data->num_nbors;
 }
 
+static bool ls_data_is_valid(const ls_data_t* ls_data, const size_t num_bytes)
+{
+    if (num_bytes < sizeof(*ls_data))
+        return false;
+
+    // Bound the count before calculating the variable-length wire size, and
+    // ensure the local-port prefix cannot extend past the neighbor list.
+    const size_t max_nbors = (LS_PAYLOAD_MTU - sizeof(*ls_data)) / sizeof(ip_addr_t);
+    if (ls_data->num_nbors > max_nbors || ls_data->num_ports > ls_data->num_nbors)
+        return false;
+
+    const size_t data_size = sizeof_ls_data(ls_data);
+    return data_size <= num_bytes && data_size <= LS_PAYLOAD_MTU;
+}
+
 /***********************************************************************
  * sequence and tick counter monitor
  **********************************************************************/
@@ -285,6 +300,8 @@ static void handle_icmp_irq(const uint8_t ethno,
         case LS_ID_INFORM:
             // printf("GOT LS_ID_INFORM REQ - IP%u: %s\n", (int)ethno,
             // ip_addr_to_str(u3_net_stack_get_ip_addr(ethno)));
+            if (buff == NULL || !ls_data_is_valid((const ls_data_t*)buff, num_bytes))
+                return;
             send_link_state_data_to_all_neighbors(ethno, seq, (const ls_data_t*)buff);
             break;
     };
