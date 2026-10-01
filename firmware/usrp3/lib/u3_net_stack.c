@@ -446,6 +446,9 @@ static void handle_icmp_dur_packet(const uint8_t ethno,
     const void* buff,
     const size_t num_bytes)
 {
+    if (num_bytes < IP_HLEN + UDP_HLEN)
+        return;
+
     struct ip_hdr* ip   = (struct ip_hdr*)buff;
     struct udp_hdr* udp = (struct udp_hdr*)(((char*)ip) + IP_HLEN);
     if (IPH_PROTO(ip) != IP_PROTO_UDP)
@@ -521,48 +524,74 @@ void u3_net_stack_send_icmp_pkt(const uint8_t ethno,
  **********************************************************************/
 static void handle_eth_packet(const void* buff, const size_t num_bytes)
 {
+    if (num_bytes < sizeof(padded_eth_hdr_t))
+        return;
+
     const padded_eth_hdr_t* eth_hdr = (padded_eth_hdr_t*)buff;
-    const uint8_t* eth_body         = ((const uint8_t*)buff) + sizeof(padded_eth_hdr_t);
+    // ethno comes from the FPGA packet preamble and is used as an array
+    // index throughout the network stack.
+    if (eth_hdr->ethno >= MAX_NETHS)
+        return;
+
+    const uint8_t* eth_body = ((const uint8_t*)buff) + sizeof(padded_eth_hdr_t);
     UHD_FW_TRACE_FSTR(
         DEBUG, "handle_eth_packet got ethertype 0x%x", (unsigned)eth_hdr->ethertype);
 
     if (eth_hdr->ethertype == ETHERTYPE_ARP) {
         UHD_FW_TRACE(DEBUG, "eth_hdr->ethertype == ETHERTYPE_ARP");
+        if (num_bytes < sizeof(padded_eth_hdr_t) + sizeof(struct arp_eth_ipv4))
+            return;
         const struct arp_eth_ipv4* arp = (const struct arp_eth_ipv4*)eth_body;
         handle_arp_packet(eth_hdr->ethno, arp);
     } else if (eth_hdr->ethertype == ETHERTYPE_IPV4) {
         UHD_FW_TRACE(DEBUG, "eth_hdr->ethertype == ETHERTYPE_IPV4");
+        if (num_bytes < sizeof(padded_eth_hdr_t) + IP_HLEN)
+            return;
         const struct ip_hdr* ip = (const struct ip_hdr*)eth_body;
-        const uint8_t* ip_body  = eth_body + IP_HLEN;
         ip_addr_t src_ip;
         ip_addr_t dst_ip;
-
-        src_ip.addr = ip->src.addr;
-        dst_ip.addr = ip->dest.addr;
 
         if (IPH_V(ip) != 4 || IPH_HL(ip) != 5)
             return; // ignore pkts w/ bad version or options
         if (IPH_OFFSET(ip) & (IP_MF | IP_OFFMASK))
             return; // ignore fragmented packets
 
+        const size_t ip_bytes = num_bytes - sizeof(padded_eth_hdr_t);
+        const size_t ip_len   = IPH_LEN(ip);
+        // The IP length must describe bytes present in this frame before it is
+        // used to derive a transport length.
+        if (ip_len < IP_HLEN || ip_len > ip_bytes)
+            return;
+
+        const size_t ip_payload_len = ip_len - IP_HLEN;
+        const uint8_t* ip_body      = eth_body + IP_HLEN;
+        src_ip.addr                 = ip->src.addr;
+        dst_ip.addr                 = ip->dest.addr;
+
         // TODO -- only handle when the mac is bcast or IP is for us
 
         u3_net_stack_arp_cache_update(&src_ip, &eth_hdr->src, eth_hdr->ethno);
 
         if (IPH_PROTO(ip) == IP_PROTO_UDP) {
-            handle_udp_packet(eth_hdr->ethno,
-                &src_ip,
-                &dst_ip,
-                (const struct udp_hdr*)ip_body,
-                IPH_LEN(ip) - IP_HLEN);
+            if (ip_payload_len < UDP_HLEN)
+                return;
+            const struct udp_hdr* udp = (const struct udp_hdr*)ip_body;
+            const size_t udp_len      = udp->len;
+            // UDP length includes its header and must stay within the IP
+            // payload, otherwise handler payload subtraction can underflow.
+            if (udp_len < UDP_HLEN || udp_len > ip_payload_len)
+                return;
+            handle_udp_packet(eth_hdr->ethno, &src_ip, &dst_ip, udp, udp_len);
         }
 
         if (IPH_PROTO(ip) == IP_PROTO_ICMP) {
+            if (ip_payload_len < sizeof(struct icmp_echo_hdr))
+                return;
             handle_icmp_packet(eth_hdr->ethno,
                 &src_ip,
                 &dst_ip,
                 (const struct icmp_echo_hdr*)ip_body,
-                IPH_LEN(ip) - IP_HLEN);
+                ip_payload_len);
         }
     } else
         return; // Not ARP or IPV4, ignore
@@ -575,7 +604,10 @@ void u3_net_stack_handle_one(void)
     if (ptr != NULL) {
         UHD_FW_TRACE_FSTR(
             DEBUG, "u3_net_stack_handle_one got %u bytes", (unsigned)num_bytes);
-        incr_stat_counts(ptr);
+        // Statistics read the Ethernet preamble, so do not inspect it until
+        // the receive path has established that the preamble is present.
+        if (num_bytes >= sizeof(padded_eth_hdr_t))
+            incr_stat_counts(ptr);
         handle_eth_packet(ptr, num_bytes);
         wb_pkt_iface64_rx_release(pkt_iface_config);
     }
