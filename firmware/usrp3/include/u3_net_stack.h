@@ -71,6 +71,14 @@ void u3_net_stack_send_udp_pkt(const uint8_t ethno,
     const void* buff,
     const size_t num_bytes);
 
+void u3_net_stack_send_udp_pkt_w_padding(const uint8_t ethno,
+    const ip_addr_t* dst,
+    const uint16_t src_port,
+    const uint16_t dst_port,
+    const void* buff,
+    const size_t num_bytes,
+    const size_t bytes_padding);
+
 //------------------ icmp handling ------------------------------------
 
 typedef void (*u3_net_stack_icmp_handler_t)(const uint8_t,

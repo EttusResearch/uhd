@@ -1,6 +1,7 @@
 // Copyright 2013-2017 Ettus Research
 
 #include "chinch.h"
+#include "cron.h"
 #include "ethernet.h"
 #include "x300_defs.h"
 #include "x300_fw_common.h"
@@ -135,6 +136,8 @@ void handle_udp_fpga_prog(const uint8_t ethno,
 
     if (buff == NULL) {
         return;
+        // size is measured in 16-bit words and must fit both the fixed request
+        // buffer and the bytes actually received on the wire.
     } else if (num_bytes < offsetof(x300_fpga_prog_t, data)
                || request->size > (sizeof(request->data) / sizeof(request->data[0]))
                || num_bytes < offsetof(x300_fpga_prog_t, data)
@@ -223,6 +226,8 @@ void handle_udp_fpga_read(const uint8_t ethno,
 
     if (buff == NULL) {
         return;
+        // The reply contains 128 words of storage, so never let the flash read
+        // write more words than the wire format can return.
     } else if (num_bytes < sizeof(x300_fpga_read_t)
                || request->size > (sizeof(reply.data) / sizeof(reply.data[0]))) {
         reply.flags |= X300_FPGA_READ_FLAGS_ERROR;
@@ -263,6 +268,8 @@ fpga_read_done:
 /***********************************************************************
  * Handler for MTU detection
  **********************************************************************/
+#define X300_MTU_DETECT_MAX_REPLY_SIZE 8000
+
 void handle_udp_mtu_detect(const uint8_t ethno,
     const ip_addr_t* src,
     const ip_addr_t* dst,
@@ -271,20 +278,47 @@ void handle_udp_mtu_detect(const uint8_t ethno,
     const void* buff,
     const size_t num_bytes)
 {
-    const x300_mtu_t* request = (const x300_mtu_t*)buff;
+    x300_mtu_t request;
     x300_mtu_t reply;
 
     if (buff == NULL) {
         return;
-    } else if (!(request->flags & X300_MTU_DETECT_ECHO_REQUEST)) {
+    }
+
+    reply.size  = num_bytes;
+    reply.flags = 0;
+
+    if (num_bytes < sizeof(x300_mtu_t)) {
+        reply.flags = X300_MTU_DETECT_ERROR | X300_MTU_DETECT_ECHO_REPLY;
+        u3_net_stack_send_udp_pkt(
+            ethno, src, dst_port, src_port, &reply, sizeof(x300_mtu_t));
+        return;
+    }
+    request = *(const x300_mtu_t*)buff;
+
+    if (request.size < sizeof(x300_mtu_t)
+        || request.size > X300_MTU_DETECT_MAX_REPLY_SIZE) {
+        // Invalid requests get a fixed-size response, never attacker-sized data.
+        reply.flags |= X300_MTU_DETECT_ERROR | X300_MTU_DETECT_ECHO_REPLY;
+        u3_net_stack_send_udp_pkt(
+            ethno, src, dst_port, src_port, &reply, sizeof(x300_mtu_t));
+        return;
+    }
+
+    if (!(request.flags & X300_MTU_DETECT_ECHO_REQUEST)) {
         UHD_FW_TRACE(WARN, "MTU detect got unknown request");
         reply.flags |= X300_MTU_DETECT_ERROR;
     }
 
     reply.flags |= X300_MTU_DETECT_ECHO_REPLY;
-    reply.size = num_bytes;
 
-    u3_net_stack_send_udp_pkt(ethno, src, dst_port, src_port, &reply, request->size);
+    u3_net_stack_send_udp_pkt_w_padding(ethno,
+        src,
+        dst_port,
+        src_port,
+        &reply,
+        sizeof(reply),
+        request.size - sizeof(reply));
 }
 
 

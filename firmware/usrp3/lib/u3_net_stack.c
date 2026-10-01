@@ -215,7 +215,7 @@ static void send_eth_pkt(const void* p0,
         buff32[buff_i++] = ((const uint32_t*)p1)[i];
     }
     for (size_t i = 0; i < (l2 + 3) / 4; i++) {
-        buff32[buff_i++] = ((const uint32_t*)p2)[i];
+        buff32[buff_i++] = ((const uint32_t*)p2 == NULL ? 0 : ((const uint32_t*)p2)[i]);
     }
 
     // Fixes issue where we don't write an even number of 32bit words leaving last data
@@ -324,6 +324,18 @@ void u3_net_stack_send_udp_pkt(const uint8_t ethno,
     const void* buff,
     const size_t num_bytes)
 {
+    u3_net_stack_send_udp_pkt_w_padding(
+        ethno, dst, src_port, dst_port, buff, num_bytes, 0);
+}
+
+void u3_net_stack_send_udp_pkt_w_padding(const uint8_t ethno,
+    const ip_addr_t* dst,
+    const uint16_t src_port,
+    const uint16_t dst_port,
+    const void* buff,
+    const size_t num_bytes,
+    const size_t bytes_padding)
+{
     eth_mac_addr_t dst_mac_addr;
     if (!resolve_ip(dst, &dst_mac_addr)) {
         UHD_FW_TRACE(WARN, "u3_net_stack_send_udp_pkt arp_cache_lookup fail");
@@ -331,6 +343,7 @@ void u3_net_stack_send_udp_pkt(const uint8_t ethno,
     }
 
     padded_udp_t pkt;
+    const size_t payload_len = num_bytes + bytes_padding;
 
     pkt.eth.ethno = ethno;
     memcpy(&pkt.eth.dst, &dst_mac_addr, sizeof(eth_mac_addr_t));
@@ -339,7 +352,7 @@ void u3_net_stack_send_udp_pkt(const uint8_t ethno,
 
     IPH_VHL_SET(&pkt.ip, 4, 5);
     IPH_TOS_SET(&pkt.ip, 0);
-    IPH_LEN_SET(&pkt.ip, IP_HLEN + UDP_HLEN + num_bytes);
+    IPH_LEN_SET(&pkt.ip, IP_HLEN + UDP_HLEN + payload_len);
     IPH_ID_SET(&pkt.ip, 0);
     IPH_OFFSET_SET(&pkt.ip, IP_DF); /* don't fragment */
     IPH_TTL_SET(&pkt.ip, 32);
@@ -353,10 +366,12 @@ void u3_net_stack_send_udp_pkt(const uint8_t ethno,
 
     pkt.udp.src    = src_port;
     pkt.udp.dest   = dst_port;
-    pkt.udp.len    = UDP_HLEN + num_bytes;
+    pkt.udp.len    = UDP_HLEN + payload_len;
     pkt.udp.chksum = 0;
 
-    send_eth_pkt(&pkt, sizeof(pkt), buff, num_bytes, NULL, 0);
+    // Since send_eth_ptk() rounds each segment up to whole 32-bit words,
+    // the payload must be a multiple of 4 bytes to avoid creating a malformed packet.
+    send_eth_pkt(&pkt, sizeof(pkt), buff, num_bytes, NULL, bytes_padding);
 }
 
 static void handle_udp_packet(const uint8_t ethno,
