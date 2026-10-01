@@ -15,6 +15,10 @@
 #include <wb_uart.h>
 #include <wb_utils.h>
 
+#define X300_FPGA_FLASH_SECTOR_START 32
+#define X300_FPGA_FLASH_SECTOR_COUNT 122
+#define X300_FPGA_FLASH_SECTOR_WORDS (131072 / sizeof(uint16_t))
+
 static uint32_t* shmem = (uint32_t*)X300_FW_SHMEM_BASE;
 
 /***********************************************************************
@@ -131,7 +135,10 @@ void handle_udp_fpga_prog(const uint8_t ethno,
 
     if (buff == NULL) {
         return;
-    } else if (num_bytes < offsetof(x300_fpga_prog_t, data)) {
+    } else if (num_bytes < offsetof(x300_fpga_prog_t, data)
+               || request->size > (sizeof(request->data) / sizeof(request->data[0]))
+               || num_bytes < offsetof(x300_fpga_prog_t, data)
+                                  + request->size * sizeof(request->data[0])) {
         reply.flags |= X300_FPGA_PROG_FLAGS_ERROR;
     } else {
         if (request->flags & X300_FPGA_PROG_FLAGS_INIT) {
@@ -146,6 +153,16 @@ void handle_udp_fpga_prog(const uint8_t ethno,
             if (chinch_get_config_status() != CHINCH_CONFIG_COMPLETED)
                 reply.flags |= X300_FPGA_PROG_FLAGS_ERROR;
         } else {
+            // The FPGA image occupies a fixed flash partition. Keep the
+            // sector and word range inside it before doing any flash access.
+            if (request->sector < X300_FPGA_FLASH_SECTOR_START
+                || request->sector
+                       >= X300_FPGA_FLASH_SECTOR_START + X300_FPGA_FLASH_SECTOR_COUNT
+                || request->index > X300_FPGA_FLASH_SECTOR_WORDS - request->size) {
+                reply.flags |= X300_FPGA_PROG_FLAGS_ERROR;
+                goto fpga_prog_done;
+            }
+
             STATUS_MERGE(chinch_flash_select_sector(request->sector), status);
             if (request->flags & X300_FPGA_PROG_FLAGS_ERASE)
                 STATUS_CHAIN(chinch_flash_erase_sector(), status);
@@ -169,7 +186,7 @@ void handle_udp_fpga_prog(const uint8_t ethno,
             }
 
             if (request->flags & X300_FPGA_PROG_FLAGS_VERIFY) {
-                uint16_t data[request->size];
+                uint16_t data[sizeof(request->data) / sizeof(request->data[0])];
                 STATUS_MERGE(
                     chinch_flash_read_buf(request->index * 2, data, request->size),
                     status);
@@ -179,6 +196,7 @@ void handle_udp_fpga_prog(const uint8_t ethno,
             }
         }
     }
+fpga_prog_done:
     if (!status)
         reply.flags |= X300_FPGA_PROG_FLAGS_ERROR;
 
@@ -205,7 +223,8 @@ void handle_udp_fpga_read(const uint8_t ethno,
 
     if (buff == NULL) {
         return;
-    } else if (num_bytes < offsetof(x300_fpga_read_t, size)) {
+    } else if (num_bytes < sizeof(x300_fpga_read_t)
+               || request->size > (sizeof(reply.data) / sizeof(reply.data[0]))) {
         reply.flags |= X300_FPGA_READ_FLAGS_ERROR;
     } else {
         if (request->flags & X300_FPGA_READ_FLAGS_INIT) {
@@ -213,6 +232,16 @@ void handle_udp_fpga_read(const uint8_t ethno,
         } else if (request->flags & X300_FPGA_READ_FLAGS_CLEANUP) {
             chinch_flash_cleanup();
         } else {
+            // Keep the read entirely inside the selected image sector; this
+            // also makes the index arithmetic below safe.
+            if (request->sector < X300_FPGA_FLASH_SECTOR_START
+                || request->sector
+                       >= X300_FPGA_FLASH_SECTOR_START + X300_FPGA_FLASH_SECTOR_COUNT
+                || request->index > X300_FPGA_FLASH_SECTOR_WORDS - request->size) {
+                reply.flags |= X300_FPGA_READ_FLAGS_ERROR;
+                goto fpga_read_done;
+            }
+
             reply.flags |= X300_FPGA_READ_FLAGS_ACK;
             reply.sector = request->sector;
             reply.index  = request->index;
@@ -225,6 +254,7 @@ void handle_udp_fpga_read(const uint8_t ethno,
         }
     }
 
+fpga_read_done:
     if (!status)
         reply.flags |= X300_FPGA_READ_FLAGS_ERROR;
     u3_net_stack_send_udp_pkt(ethno, src, dst_port, src_port, &reply, sizeof(reply));
