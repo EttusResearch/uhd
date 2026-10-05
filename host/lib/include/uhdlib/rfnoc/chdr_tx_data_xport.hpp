@@ -414,7 +414,8 @@ private:
      * \param buff the frame buffer to release
      * \param send_link the send link for flow control messages
      */
-    void _send_callback(buff_t::uptr buff, transport::send_link_if* send_link)
+    void _send_callback(
+        buff_t::uptr buff, transport::send_link_if* send_link, const bool fc_disabled)
     {
         // If the packet size is not a multiple of the word size, then we will
         // still occupy an integer multiple of word size bytes in the FPGA, so
@@ -422,15 +423,17 @@ private:
         const size_t packet_size_rounded = _round_pkt_size(buff->packet_size());
         send_link->release_send_buff(std::move(buff));
 
-        _fc_state.data_sent(packet_size_rounded);
+        if (!fc_disabled) {
+            _fc_state.data_sent(packet_size_rounded);
 
-        if (_fc_state.get_fc_resync_req_pending()
-            && _fc_state.dest_has_space(chdr::strc_payload::MAX_PACKET_SIZE)) {
-            const auto& xfer_counts = _fc_state.get_xfer_counts();
-            const size_t strc_size =
-                _round_pkt_size(_fc_sender.send_strc_resync(send_link, xfer_counts));
-            _fc_state.clear_fc_resync_req_pending();
-            _fc_state.data_sent(strc_size);
+            if (_fc_state.get_fc_resync_req_pending()
+                && _fc_state.dest_has_space(chdr::strc_payload::MAX_PACKET_SIZE)) {
+                const auto& xfer_counts = _fc_state.get_xfer_counts();
+                const size_t strc_size =
+                    _round_pkt_size(_fc_sender.send_strc_resync(send_link, xfer_counts));
+                _fc_state.clear_fc_resync_req_pending();
+                _fc_state.data_sent(strc_size);
+            }
         }
     }
 

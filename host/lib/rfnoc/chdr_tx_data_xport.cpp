@@ -60,9 +60,13 @@ chdr_tx_data_xport::chdr_tx_data_xport(uhd::transport::io_service::sptr io_srv,
     _hdr_len = _send_packet->calculate_payload_offset(chdr::PKT_TYPE_DATA_WITH_TS);
     UHD_ASSERT_THROW(_hdr_len);
 
+    const bool fc_disabled = _fc_params.buff_capacity.bytes == 0
+                             && _fc_params.buff_capacity.packets == 0;
+
     // Now create the send I/O we will use for data
-    auto send_cb = [this](buff_t::uptr buff, transport::send_link_if* send_link) {
-        this->_send_callback(std::move(buff), send_link);
+    auto send_cb = [this, fc_disabled](
+                       buff_t::uptr buff, transport::send_link_if* send_link) {
+        this->_send_callback(std::move(buff), send_link, fc_disabled);
     };
 
     auto recv_cb = [this](buff_t::uptr& buff,
@@ -71,7 +75,13 @@ chdr_tx_data_xport::chdr_tx_data_xport(uhd::transport::io_service::sptr io_srv,
         return this->_recv_callback(buff, recv_link, send_link);
     };
 
-    auto fc_cb = [this](size_t num_bytes) { return this->_fc_callback(num_bytes); };
+    std::function<bool(size_t)> fc_cb;
+    if (fc_disabled) {
+        // Flow control is disabled, always return true
+        fc_cb = [](size_t) { return true; };
+    } else {
+        fc_cb = [this](size_t num_bytes) { return this->_fc_callback(num_bytes); };
+    }
 
     // Needs just a single recv frame for strs packets
     _send_io = io_srv->make_send_client(send_link,
@@ -234,22 +244,34 @@ static std::pair<chdr_tx_data_xport::fc_params_t, chdr::strc_payload> configure_
     UHD_LOG_TRACE("XPORT::TX_DATA_XPORT",
         "Received strs initializing buffer capacity to " << capacity.bytes << " bytes");
 
-    // Use user-specified values if passed in via stream args
-    capacity.bytes   = xport_args.cast<uint64_t>("fc_capacity_bytes", capacity.bytes);
-    capacity.packets = xport_args.cast<uint32_t>("fc_capacity_packets", capacity.packets);
+    // Check if TX flow control is enabled. Default to true (enabled).
+    const bool enable_fc = uhd::cast::from_str<bool>(xport_args.get("enable_fc", "1"));
 
-    // Calculate the requested fc_freq parameters
-    stream_buff_params_t fc_freq = {
-        static_cast<uint64_t>(std::ceil(double(capacity.bytes) * fc_freq_ratio)),
-        static_cast<uint32_t>(std::ceil(double(capacity.packets) * fc_freq_ratio))};
+    // If flow control is explicitly disabled, then set fc_freq to zero to effectively
+    // disable it.
+    stream_buff_params_t fc_freq = {0, 0};
 
-    const size_t headroom_bytes =
-        static_cast<uint64_t>(std::ceil(double(capacity.bytes) * fc_headroom_ratio));
-    const size_t headroom_packets =
-        static_cast<uint32_t>(std::ceil(double(capacity.packets) * fc_headroom_ratio));
+    if (enable_fc) {
+        // Use user-specified values if passed in via stream args
+        capacity.bytes = xport_args.cast<uint64_t>("fc_capacity_bytes", capacity.bytes);
+        capacity.packets =
+            xport_args.cast<uint32_t>("fc_capacity_packets", capacity.packets);
 
-    fc_freq.bytes -= headroom_bytes;
-    fc_freq.packets -= headroom_packets;
+        // Calculate the requested fc_freq parameters
+        fc_freq = {
+            static_cast<uint64_t>(std::ceil(double(capacity.bytes) * fc_freq_ratio)),
+            static_cast<uint32_t>(std::ceil(double(capacity.packets) * fc_freq_ratio))};
+
+        const size_t headroom_bytes =
+            static_cast<uint64_t>(std::ceil(double(capacity.bytes) * fc_headroom_ratio));
+        const size_t headroom_packets = static_cast<uint32_t>(
+            std::ceil(double(capacity.packets) * fc_headroom_ratio));
+
+        fc_freq.bytes -= headroom_bytes;
+        fc_freq.packets -= headroom_packets;
+    } else {
+        capacity = {0, 0};
+    }
 
     // Send a strc init to configure fc freq
     send_strc_init(fc_freq);

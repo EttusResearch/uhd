@@ -251,6 +251,19 @@ The following parameters are supported:
   block).
 - `mtu` (applies to RFNoC devices only): Overrides the MTU value for this
   streamer, ignoring limits from the underlying link.
+- `enable_fc` (applies to RFNoC devices only): Enable (1) or disable (0) credit-based 
+  flow control between the host and the device stream endpoint. Default varies by
+  implementation.
+  - TX: When enabled, the host only sends data when the device has buffer
+    space, as reported by stream status (STRS) packets. When disabled, the
+    host sends as fast as the link allows.  STRS packets are also not processed, so
+    sequence errors (EVENT_CODE_SEQ_ERROR) are not reported, meaning data packets
+    could be dropped without an error being thrown. Radio events (underflow, late,
+    burst ACK) are still reported. This allows the device to become overwhelmed or 
+    even crash if used improperly. Use with caution.
+  - RX: When enabled, the host returns credits to the device as it
+    consumes packets. When disabled, the device sends without waiting for
+    the host, and slow consumption can cause host-side overflows.
 - `fc_capacity_bytes` (applies to RFNoC devices only, TX only): Override the 
   device-reported buffer capacity in bytes for flow control. The same side effects 
   can happen with fc_capacity_bytes as with enable_fc if used improperly. Use with caution.
