@@ -1,0 +1,371 @@
+parameters:
+- name: toolset
+  type: string
+  values:
+    - make
+  default: make
+- name: uhdSrcDir
+  type: string
+- name: uhdArtifactSource
+  type: string
+  default: current
+- name: uhdFpgaArtifactSource
+  type: string
+  default: current
+- name: testLength
+  type: string
+  values:
+    - 'smoke'
+    - 'full'
+    - 'stress'
+- name: selectedTests
+  type: object
+- name: dutMatrix
+  type: object
+  default:
+    B310:
+      timeoutInMinutes: 60
+      pipelineAgent: 'b310-ats-streaming'
+      remoteHost: 'b310-dev2'
+      remoteUser: 'nitest'
+      dutName: 'streaming-b310'
+      dutFamily: 'b3xx'
+      dutType: 'b310'
+      dutFPGA: 'replay'
+      dutNameId: 'streaming-b310'
+      dutNumRecvFrames: ''
+      dutNumSendFrames: ''
+
+jobs:
+- ${{ each dutEntry in parameters.dutMatrix }}:
+  - ${{ if containsValue(parameters.selectedTests, dutEntry.key) }}:
+    - job: uhd_tests_streaming_remote_${{ lower(replace(replace(dutEntry.key, ' ', '_'), '-', '_')) }}
+      displayName: uhd streaming tests ${{ dutEntry.key }}
+      timeoutInMinutes: ${{ coalesce(dutEntry.value.timeoutInMinutes, 150) }}
+      pool:
+        name: de-dre-lab
+        demands:
+        - ${{ if ne(coalesce(dutEntry.value.pipelineAgent, ''), '') }}:
+          - uhd_ats -equals ${{ dutEntry.value.pipelineAgent }}
+        - ${{ else }}:
+          - streaming_${{ dutEntry.value.dutType }}
+      variables:
+      - group: sdr-pipeline-vars
+      - name: remoteHost
+        value: ${{ dutEntry.value.remoteHost }}
+      - name: remoteUser
+        value: ${{ dutEntry.value.remoteUser }}
+      - name: dutName
+        value: ${{ dutEntry.value.dutName }}
+      - name: dutFamily
+        value: ${{ dutEntry.value.dutFamily }}
+      - name: dutType
+        value: ${{ dutEntry.value.dutType }}
+      - name: dutNicType
+        value: ${{ dutEntry.value.dutNicType }}
+      - name: dutAddr
+        value: ${{ dutEntry.value.dutAddr }}
+      - name: dutSecondAddr
+        value: ${{ dutEntry.value.dutSecondAddr }}
+      - name: dutFPGA
+        value: ${{ dutEntry.value.dutFPGA }}
+      - name: dutNameId
+        value: ${{ dutEntry.value.dutNameId }}
+      - name: dutNumRecvFrames
+        value: ${{ dutEntry.value.dutNumRecvFrames }}
+      - name: dutNumSendFrames
+        value: ${{ dutEntry.value.dutNumSendFrames }}
+      - name: dutGetFpgaImagesMethod
+        value: ${{ dutEntry.value.dutGetFpgaImagesMethod }}
+      workspace:
+        clean: outputs
+      steps:
+      - checkout: self
+        clean: true
+
+      - checkout: ettus-rts
+        clean: true
+
+      #######################################################################
+      # Agent side: prepare connection, fetch artifacts
+      #######################################################################
+      - script: |
+          set -euo pipefail
+          REMOTE_TARGET="$(remoteUser)@$(remoteHost)"
+          REMOTE_SSH_OPTS="-o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 -o ServerAliveCountMax=10"
+          REMOTE_HOME=$(ssh -n $REMOTE_SSH_OPTS "$REMOTE_TARGET" 'echo $HOME')
+          REMOTE_WS="$REMOTE_HOME/uhd-streaming-remote/$(dutName)"
+          ssh -n $REMOTE_SSH_OPTS "$REMOTE_TARGET" "mkdir -p '$REMOTE_WS/steps' && hostname && uname -a"
+
+          RUN_REMOTE="$(Agent.TempDirectory)/run_remote.sh"
+          cat > "$RUN_REMOTE" <<'EOS'
+          #!/bin/bash
+          # Runs the script read from stdin on the remote system. The script is
+          # copied rather than piped so nested ssh/sudo calls cannot consume it.
+          set -euo pipefail
+          local_script=$(mktemp)
+          {
+            echo "[ -f '$REMOTE_WS/remote_env.sh' ] && source '$REMOTE_WS/remote_env.sh'"
+            cat
+          } > "$local_script"
+          remote_script="$REMOTE_WS/steps/$(basename "$local_script").sh"
+          scp -q $REMOTE_SSH_OPTS "$local_script" "$REMOTE_TARGET:$remote_script"
+          rm -f "$local_script"
+          exec ssh -n $REMOTE_SSH_OPTS "$REMOTE_TARGET" "bash '$remote_script'"
+          EOS
+          chmod +x "$RUN_REMOTE"
+
+          echo "##vso[task.setvariable variable=REMOTE_TARGET]$REMOTE_TARGET"
+          echo "##vso[task.setvariable variable=REMOTE_SSH_OPTS]$REMOTE_SSH_OPTS"
+          echo "##vso[task.setvariable variable=REMOTE_WS]$REMOTE_WS"
+          echo "##vso[task.setvariable variable=RUN_REMOTE]$RUN_REMOTE"
+          echo "REMOTE_TARGET=$REMOTE_TARGET"
+          echo "REMOTE_WS=$REMOTE_WS"
+        displayName: Set up connection to remote system $(remoteHost)
+
+      - script: |
+          if [ "${{ parameters.uhdArtifactSource }}" = "current" ]; then
+            echo '##vso[task.setvariable variable=uhd_artifact_directory]'$(Agent.BuildDirectory)
+          else
+            echo '##vso[task.setvariable variable=uhd_artifact_directory]'$(Agent.BuildDirectory)/${{ parameters.uhdArtifactSource }}
+          fi
+        displayName: Set uhddev pipeline artifact location
+
+      - script: |
+          if [ "${{ parameters.uhdFpgaArtifactSource }}" = "current" ]; then
+            echo '##vso[task.setvariable variable=uhd_fpga_artifact_directory]'$(Agent.BuildDirectory)
+            echo "uhd_fpga_artifact_directory=$(Agent.BuildDirectory)"
+          else
+            echo '##vso[task.setvariable variable=uhd_fpga_artifact_directory]'$(Agent.BuildDirectory)/${{ parameters.uhdFpgaArtifactSource }}
+            echo "uhd_fpga_artifact_directory=$(Agent.BuildDirectory)/${{ parameters.uhdFpgaArtifactSource }}"
+          fi
+        displayName: Set uhddev FPGA pipeline artifact location
+
+      - script: |
+          if [[ -n "$(dutFPGA)" ]]; then
+            FPGA_NAME=usrp_$(dutType)_fpga_$(dutFPGA)
+            FPGA_ARTIFACT=$(dutType)_$(dutFPGA)
+          else
+            FPGA_NAME=usrp_$(dutType)_fpga
+            FPGA_ARTIFACT=$(dutType)
+          fi
+          echo '##vso[task.setvariable variable=FPGA_NAME]'$FPGA_NAME
+          echo FPGA_NAME=$FPGA_NAME
+          echo '##vso[task.setvariable variable=FPGA_ARTIFACT]'$FPGA_ARTIFACT
+          echo FPGA_ARTIFACT=$FPGA_ARTIFACT
+          if [ "$(dutGetFpgaImagesMethod)" = "uhd_images_downloader" ]; then
+            LOCAL_UHD_IMAGES_DIR=$(Agent.BuildDirectory)/uhd-images
+          else
+            LOCAL_UHD_IMAGES_DIR=$(uhd_fpga_artifact_directory)/$FPGA_ARTIFACT
+          fi
+          echo '##vso[task.setvariable variable=LOCAL_UHD_IMAGES_DIR]'$LOCAL_UHD_IMAGES_DIR
+          echo LOCAL_UHD_IMAGES_DIR=$LOCAL_UHD_IMAGES_DIR
+        displayName: Set FPGA variables
+
+      - script: |
+          set -euo pipefail
+          LOCAL_UHD_IMAGES_DIR="$(LOCAL_UHD_IMAGES_DIR)"
+          if [ -z "$LOCAL_UHD_IMAGES_DIR" ] || [ "$LOCAL_UHD_IMAGES_DIR" = "/" ]; then
+            echo "##vso[task.logissue type=error]LOCAL_UHD_IMAGES_DIR is not set or invalid: '$LOCAL_UHD_IMAGES_DIR'"
+            exit 1
+          fi
+          rm -rf "$LOCAL_UHD_IMAGES_DIR"
+          mkdir -p "$LOCAL_UHD_IMAGES_DIR"
+        displayName: Create empty UHD images directory
+
+      - download: ${{ parameters.uhdFpgaArtifactSource }}
+        artifact: $(FPGA_ARTIFACT)
+        displayName: Download FPGA images (from artifacts)
+        condition: and(not(or(failed(), canceled())), ne(variables.dutGetFpgaImagesMethod, 'uhd_images_downloader'))
+
+      - download: ${{ parameters.uhdArtifactSource }}
+        artifact: uhddev-$(remoteOS)-${{ parameters.toolset }}
+        displayName: Download uhddev-$(remoteOS)-${{ parameters.toolset }} artifact
+
+      - task: ExtractFiles@1
+        inputs:
+          archiveFilePatterns: $(uhd_artifact_directory)/uhddev-$(remoteOS)-${{ parameters.toolset }}/uhddev-$(remoteOS)-${{ parameters.toolset }}.tar.gz
+          destinationFolder: $(Build.BinariesDirectory)
+          cleanDestinationFolder: true
+        displayName: Extract uhddev-$(remoteOS)-${{ parameters.toolset }} artifact
+
+      #######################################################################
+      # Install software on the remote system
+      #######################################################################
+      - script: |
+          set -euo pipefail
+          RSYNC="rsync -a --delete -e"
+          RSH="ssh $REMOTE_SSH_OPTS"
+          ssh -n $REMOTE_SSH_OPTS "$REMOTE_TARGET" "mkdir -p \
+            $REMOTE_WS/src/uhddev \
+            $REMOTE_WS/src/ettus-rts/config/remote/streaming \
+            $REMOTE_WS/src/meta-ettus-dev/contrib/test/usrp_emb \
+            $REMOTE_WS/uhddev \
+            $REMOTE_WS/uhd-images \
+            $REMOTE_WS/emb-images \
+            $REMOTE_WS/results \
+            $REMOTE_WS/venv"
+
+          echo "Syncing UHD sources"
+          $RSYNC "$RSH" --exclude=/.git --exclude=/host/build \
+            ${{ parameters.uhdSrcDir }}/ "$REMOTE_TARGET:$REMOTE_WS/src/uhddev/"
+          echo "Syncing ettus-rts streaming config"
+          $RSYNC "$RSH" $(Build.SourcesDirectory)/ettus-rts/config/remote/streaming/ \
+            "$REMOTE_TARGET:$REMOTE_WS/src/ettus-rts/config/remote/streaming/"
+          echo "Syncing UHD build artifact"
+          $RSYNC "$RSH" $(Build.BinariesDirectory)/uhddev/ "$REMOTE_TARGET:$REMOTE_WS/uhddev/"
+          echo "Syncing UHD images"
+          $RSYNC "$RSH" $(LOCAL_UHD_IMAGES_DIR)/ "$REMOTE_TARGET:$REMOTE_WS/uhd-images/"
+        displayName: Install UHD and test sources on $(remoteHost)
+
+      - script: |
+          $(RUN_REMOTE) <<'REMOTE'
+          set -e
+          RWS=$(REMOTE_WS)
+          cat > $RWS/remote_env.sh <<EOF
+          export RWS=$RWS
+          export UHD_SRC_DIR=$RWS/src/uhddev
+          export ETTUS_RTS_DIR=$RWS/src/ettus-rts
+          export META_ETTUS_DIR=$RWS/src/meta-ettus-dev
+          export UHD_BIN_DIR=$RWS/uhddev
+          export UHD_IMAGES_DIR=$RWS/uhd-images
+          export RESULTS_DIR=$RWS/results
+          export PYTEST_VENV=$RWS/venv/pytest_venv
+          export FPGA_NAME=$(FPGA_NAME)
+          EOF
+          cat $RWS/remote_env.sh
+          REMOTE
+        displayName: Create remote environment file
+
+      - script: |
+          $(RUN_REMOTE) <<'REMOTE'
+          set -e
+          DUTTYPE=$(dutType)
+          python3 $UHD_BIN_DIR/build-installed/bin/uhd_images_downloader -t ${DUTTYPE,,} -t fpga
+          REMOTE
+        displayName: Download FPGA images (uhd_images_downloader) on $(remoteHost)
+        condition: and(succeeded(), eq(variables.dutGetFpgaImagesMethod, 'uhd_images_downloader'))
+
+      - script: |
+          $(RUN_REMOTE) <<'REMOTE'
+          set -e
+          python3 $UHD_BIN_DIR/build-installed/bin/uhd_images_downloader -t b3xx -t fw
+          REMOTE
+        displayName: Download B3xx firmware images on $(remoteHost)
+        condition: and(succeeded(), eq(variables.dutFamily, 'b3xx'))
+
+      - script: |
+          $(RUN_REMOTE) <<'REMOTE'
+          set -e
+          export LD_LIBRARY_PATH=$UHD_BIN_DIR/build-installed/lib
+          $UHD_BIN_DIR/build-installed/bin/uhd_image_loader --args type=$(dutFamily),fpga=$(dutFPGA)
+          REMOTE
+        displayName: Load B3xx FPGA image on $(remoteHost)
+        condition: and(succeeded(), eq(variables.dutFamily, 'b3xx'))
+
+      - script: |
+          set -euo pipefail
+          BOOT_ID=$(ssh -n $REMOTE_SSH_OPTS "$REMOTE_TARGET" 'cat /proc/sys/kernel/random/boot_id')
+          # ssh usually drops when the host goes down, so ignore its exit code
+          ssh -n $REMOTE_SSH_OPTS "$REMOTE_TARGET" 'sudo -n systemctl reboot' || true
+          echo "Waiting for $(remoteHost) to come back"
+          for i in $(seq 1 60); do
+            sleep 10
+            NEW_ID=$(ssh -n $REMOTE_SSH_OPTS -o ConnectTimeout=5 "$REMOTE_TARGET" 'cat /proc/sys/kernel/random/boot_id' 2>/dev/null) || continue
+            if [ -n "$NEW_ID" ] && [ "$NEW_ID" != "$BOOT_ID" ]; then
+              echo "$(remoteHost) is back after ~$((i * 10)) s"
+              ssh -n $REMOTE_SSH_OPTS "$REMOTE_TARGET" 'uptime'
+              exit 0
+            fi
+          done
+          echo "##vso[task.logissue type=error]$(remoteHost) did not come back within 10 minutes"
+          exit 1
+        displayName: Reboot $(remoteHost) and wait for it
+        timeoutInMinutes: 12
+
+      - script: |
+          $(RUN_REMOTE) <<'REMOTE'
+          set -e
+          cd $RWS/venv
+          python3 -m venv --clear pytest_venv
+          source pytest_venv/bin/activate
+          python3 -m pip install -U pip
+          pip3 install -r $ETTUS_RTS_DIR/config/remote/streaming/requirements.txt
+          REMOTE
+        displayName: Create pytest venv on $(remoteHost)
+
+      #######################################################################
+      # Streaming tests (on the remote system)
+      #######################################################################
+      - script: |
+          $(RUN_REMOTE) <<'REMOTE'
+          cd $UHD_SRC_DIR/host/tests/streaming_performance
+          sudo ./setupPCIe.sh -v -s
+          EXITCODE=$?
+          sleep 5
+          exit $EXITCODE
+          REMOTE
+        displayName: setup B310 PCIe interface
+        condition: and(succeeded(), eq(variables.dutFamily, 'b3xx'))
+        timeoutInMinutes: 1
+
+      - script: |
+          $(RUN_REMOTE) <<'REMOTE'
+          cd $RESULTS_DIR && rm -fv TEST-*
+          REMOTE
+        displayName: remove old test results
+
+      - script: |
+          $(RUN_REMOTE) <<'REMOTE'
+          export PYTHONPATH=$UHD_SRC_DIR/host/tests/streaming_performance
+          export LD_LIBRARY_PATH=$UHD_BIN_DIR/build-installed/lib
+          export PATH=$UHD_BIN_DIR/build-installed/bin:$PATH
+          echo "##[group]Printing Environment"
+          printenv
+          echo "##[endgroup]"
+          set -x
+          source $PYTEST_VENV/bin/activate
+          cd $UHD_SRC_DIR/host/tests/pytests
+          uhd_usrp_probe --args type=$(dutFamily),name=$(dutNameId),init_cals=off
+          # Disable creation of __pycache__ files using -B to avoid errors on clean up during next run
+          # as using sudo below creates them with root privileges.
+          sudo -n -E LD_LIBRARY_PATH=$LD_LIBRARY_PATH PYTHONPATH=$PYTHONPATH $PYTEST_VENV/bin/python3 -B -m pytest test_streaming.py -v \
+            --capture=tee-sys -o junit_logging=all \
+            --dut_type $(dutType) --test_length ${{ parameters.testLength }} \
+            --uhd_build_dir $UHD_BIN_DIR/build --junitxml $RESULTS_DIR/TEST-$(dutName).xml \
+            --addr $(dutAddr) --second_addr $(dutSecondAddr) --mgmt_addr $USRP_EMB_TARGET_IP --name $(dutNameId) \
+            --result_csv $RESULTS_DIR/TEST-$(dutName).csv \
+            --num_recv_frames $(dutNumRecvFrames) --num_send_frames $(dutNumSendFrames)
+          REMOTE
+        continueOnError: true
+        displayName: Run streaming tests on $(dutName)
+        condition: succeeded()
+
+      - script: |
+          mkdir -p $(Common.TestResultsDirectory)
+          rsync -a --delete -e "ssh $REMOTE_SSH_OPTS" "$REMOTE_TARGET:$REMOTE_WS/results/" "$(Common.TestResultsDirectory)/"
+          ls -l $(Common.TestResultsDirectory)
+        displayName: Fetch test results from $(remoteHost)
+        condition: succeededOrFailed()
+
+      - publish: $(Common.TestResultsDirectory)
+        artifact: test-logs-streamingtest-$(dutName)-$(dutFpga)-run$(System.JobAttempt)
+        displayName: Upload Test Logs
+        condition: succeededOrFailed()
+
+      - task: PublishTestResults@2
+        inputs:
+          testResultsFormat: 'JUnit'
+          testResultsFiles: '$(Common.TestResultsDirectory)/TEST-*.xml'
+          testRunTitle: $(dutName) streaming tests
+          buildConfiguration: 'Release'
+          mergeTestResults: true
+          failTaskOnFailedTests: false
+        displayName: Upload streaming test results
+
+      - script: |
+          echo "A previous step failed. See steps with warnings."
+          echo "Marking the overall build status as a failure."
+          exit 1
+        condition: in(variables['Agent.JobStatus'],  'SucceededWithIssues')
+        displayName: Mark build as failure

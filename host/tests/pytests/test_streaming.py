@@ -144,12 +144,12 @@ def _generate_b310_test_cases(metafunc, test_length):
         # fmt: off
         # Test Lengths                                         dual_sfp  rate     rx_rate  rx_channels tx_rate  tx_channels tx_sample_align test case ID          # noqa: W505
         # ---------------------------------------------------------------------------------------------------------------------------------------- # noqa: W505
-        [{Test_Length_Smoke},                     pytest.param(False,    122.88e6, 122.88e6, "0",        0,        "",         None,           id="1xRX@122.88e6")],
-        [{Test_Length_Smoke},                     pytest.param(False,    122.88e6, 122.88e6, "0,1",      0,        "",         None,           id="2xRX@122.88e6")],
-        [{Test_Length_Smoke},                     pytest.param(False,    122.88e6, 0,        "",         122.88e6, "0",        None,           id="1xTX@122.88e6")],
-        [{Test_Length_Smoke},                     pytest.param(False,    122.88e6, 0,        "",         122.88e6, "0,1",      None,           id="2xTX@122.88e6")],
-        [{Test_Length_Stress, Test_Length_Smoke}, pytest.param(False,    122.88e6, 122.88e6, "0",        122.88e6, "0",        None,           id="1xTRX@122.88e6")],
-        [{Test_Length_Stress, Test_Length_Smoke}, pytest.param(False,    122.88e6, 61.44e6,  "0,1",      61.44e6,  "0,1",      None,           id="2xTRX@61.44e6")],
+        [{Test_Length_Smoke},                     pytest.param(False,    125e6,   125e6,   "0",        0,        "",         None,           id="1xRX@125e6")],
+        [{Test_Length_Smoke},                     pytest.param(False,    125e6,   125e6,   "0,1",      0,        "",         None,           id="2xRX@125e6")],
+        [{Test_Length_Smoke},                     pytest.param(False,    125e6,   0,       "",         125e6,    "0",        None,           id="1xTX@125e6")],
+        [{Test_Length_Smoke},                     pytest.param(False,    125e6,   0,       "",         125e6,    "0,1",      None,           id="2xTX@125e6")],
+        [{Test_Length_Stress, Test_Length_Smoke}, pytest.param(False,    125e6,   125e6,   "0",        125e6,    "0",        None,           id="1xTRX@125e6")],
+        [{Test_Length_Stress, Test_Length_Smoke}, pytest.param(False,    125e6,   125e6,   "0,1",      125e6,    "0,1",      None,           id="2xTRX@125e6")],
         # fmt: on
     ]
 
@@ -386,7 +386,7 @@ def test_streaming(
     if dut_type in ["B210", "B206"]:
         device_args += f"type=b200,name={pytestconfig.getoption('name')},"
     elif dut_type.lower() in ["b310"]:
-        device_args += f"type=b3xx,resource={pytestconfig.getoption('resource')},"
+        device_args += f"type=b3xx,name={pytestconfig.getoption('name')},"
     else:
         device_args += f"addr={pytestconfig.getoption('addr')},"
 
@@ -471,9 +471,7 @@ def test_streaming(
     # TODO: define custom failed assertion explanations to avoid extra output
     # https://docs.pytest.org/en/6.2.x/assert.html#defining-your-own-explanation-for-failed-assertions
 
-    assert (
-        len(good_results) == iterations
-    ), f"""Number of good results is not equal to iterations.
+    assert len(good_results) == iterations, f"""Number of good results is not equal to iterations.
             Actual test iterations: {len(results)}   (including additional trials)
             Expected good results:  {iterations}   (requested iterations)
             Actual good results:    {len(good_results)}"""

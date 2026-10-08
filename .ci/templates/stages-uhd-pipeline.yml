@@ -29,7 +29,11 @@ parameters:
 - name: selected_streaming_tests
   type: string
   displayName: Streaming Tests Multi-Select (comma-separated)
-  default: 'B206,B210,B310,X310_XG,X410_CG_400,X410_UC_200,X440_CG_400,X440_CG_1600'
+  default: 'B206,B210,X310_XG,X410_CG_400,X410_UC_200,X440_CG_400,X440_CG_1600'
+- name: selected_remote_streaming_tests
+  type: string
+  displayName: Remote Streaming Tests Multi-Select (comma-separated)
+  default: 'B310'
 - name: create_sbom
   type: boolean
   displayName: Create SBOMs
@@ -1099,6 +1103,7 @@ stages:
   - build_uhd_embedded_system_images_e320
   - build_uhd_embedded_system_images_n3xx
   - build_uhd_embedded_system_images_x4xx
+  - provide_b310_fpga_images_stage
   - provide_e320_fpga_images_stage
   - provide_n300_fpga_images_stage
   - provide_n310_fpga_images_stage
@@ -1118,6 +1123,11 @@ stages:
       uhdSrcDir: $(Build.SourcesDirectory)/uhddev
       testLength: ${{ parameters.testLength }}
       selectedTests: ${{ split(replace(parameters.selected_streaming_tests, ' ', ''), ',') }}
+  - template: job-uhd-streaming-tests-remote.yml
+    parameters:
+      uhdSrcDir: $(Build.SourcesDirectory)/uhddev
+      testLength: ${{ parameters.testLength }}
+      selectedTests: ${{ split(replace(parameters.selected_remote_streaming_tests, ' ', ''), ',') }}
 
 - stage: test_labview_usrp_examples
   displayName: Test LabVIEW USRP Examples
