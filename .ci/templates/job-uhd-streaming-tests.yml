@@ -200,8 +200,20 @@ jobs:
         displayName: Set uhddev FPGA pipeline artifact location
     
       - script: |
-          rm -rf $(uhd_artifact_directory)/$(dutEmbeddedImagesArtifact)
-          rm -rf $(uhd_artifact_directory)/uhddev-$(testOS)-${{ parameters.toolset }}
+          set -euo pipefail
+          UHD_ARTIFACT_DIR="$(uhd_artifact_directory)"
+          EMB_ARTIFACT="$(dutEmbeddedImagesArtifact)"
+          TEST_OS="$(testOS)"
+          if [ -z "$UHD_ARTIFACT_DIR" ] || [ "$UHD_ARTIFACT_DIR" = "/" ]; then
+            echo "##vso[task.logissue type=error]uhd_artifact_directory is not set or invalid: '$UHD_ARTIFACT_DIR'"
+            exit 1
+          fi
+          if [ -z "$EMB_ARTIFACT" ] || [ -z "$TEST_OS" ]; then
+            echo "##vso[task.logissue type=error]dutEmbeddedImagesArtifact ('$EMB_ARTIFACT') or testOS ('$TEST_OS') is not set"
+            exit 1
+          fi
+          rm -rf "$UHD_ARTIFACT_DIR/$EMB_ARTIFACT"
+          rm -rf "$UHD_ARTIFACT_DIR/uhddev-$TEST_OS-${{ parameters.toolset }}"
         displayName: Cleanup from prior run
         condition: and(succeeded(), eq(variables.dutFamily, 'x4xx'))
     
@@ -232,8 +244,14 @@ jobs:
         displayName: Set FPGA variables
     
       - script: |
-          rm -rf $(UHD_IMAGES_DIR)
-          mkdir -p $(UHD_IMAGES_DIR)
+          set -euo pipefail
+          UHD_IMAGES_DIR="$(UHD_IMAGES_DIR)"
+          if [ -z "$UHD_IMAGES_DIR" ] || [ "$UHD_IMAGES_DIR" = "/" ]; then
+            echo "##vso[task.logissue type=error]UHD_IMAGES_DIR is not set or invalid: '$UHD_IMAGES_DIR'"
+            exit 1
+          fi
+          rm -rf "$UHD_IMAGES_DIR"
+          mkdir -p "$UHD_IMAGES_DIR"
         displayName: Create empty UHD images directory
     
       - download: ${{ parameters.uhdFpgaArtifactSource }}
