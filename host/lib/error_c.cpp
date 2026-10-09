@@ -8,6 +8,7 @@
 #include <uhd/error.h>
 #include <uhd/exception.hpp>
 #include <uhd/utils/static.hpp>
+#include <uhdlib/utils/c_str_copy.hpp>
 #include <cstring>
 #include <mutex>
 
@@ -58,8 +59,7 @@ uhd_error uhd_get_last_error(char* error_out, size_t strbuffer_len)
 {
     try {
         auto error_str = get_c_global_error_string();
-        memset(error_out, '\0', strbuffer_len);
-        strncpy(error_out, error_str.c_str(), strbuffer_len);
+        uhd::c_str_copy(error_out, strbuffer_len, error_str);
     } catch (...) {
         return UHD_ERROR_UNKNOWN;
     }

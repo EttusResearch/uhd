@@ -7,6 +7,7 @@
 
 #include <uhd/exception.hpp>
 #include <uhd/usrp/mboard_eeprom.h>
+#include <uhdlib/utils/c_str_copy.hpp>
 #include <string.h>
 
 uhd_error uhd_mboard_eeprom_make(uhd_mboard_eeprom_handle* h)
@@ -23,7 +24,7 @@ uhd_error uhd_mboard_eeprom_get_value(
     uhd_mboard_eeprom_handle h, const char* key, char* value_out, size_t strbuffer_len)
 {
     UHD_SAFE_C_SAVE_ERROR(h, std::string value_cpp = h->mboard_eeprom_cpp.get(key);
-                          strncpy(value_out, value_cpp.c_str(), strbuffer_len);)
+                          uhd::c_str_copy(value_out, strbuffer_len, value_cpp);)
 }
 
 uhd_error uhd_mboard_eeprom_set_value(
@@ -35,6 +36,5 @@ uhd_error uhd_mboard_eeprom_set_value(
 uhd_error uhd_mboard_eeprom_last_error(
     uhd_mboard_eeprom_handle h, char* error_out, size_t strbuffer_len)
 {
-    UHD_SAFE_C(memset(error_out, '\0', strbuffer_len);
-               strncpy(error_out, h->last_error.c_str(), strbuffer_len);)
+    UHD_SAFE_C(uhd::c_str_copy(error_out, strbuffer_len, h->last_error);)
 }

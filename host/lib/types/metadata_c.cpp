@@ -7,6 +7,7 @@
 
 #include <uhd/types/metadata.h>
 #include <uhd/types/time_spec.hpp>
+#include <uhdlib/utils/c_str_copy.hpp>
 #include <string.h>
 
 /*
@@ -68,8 +69,7 @@ uhd_error uhd_rx_metadata_to_pp_string(
 {
     UHD_SAFE_C_SAVE_ERROR(
         h, std::string pp_string_cpp = h->rx_metadata_cpp.to_pp_string();
-        memset(pp_string_out, '\0', strbuffer_len);
-        strncpy(pp_string_out, pp_string_cpp.c_str(), strbuffer_len);)
+        uhd::c_str_copy(pp_string_out, strbuffer_len, pp_string_cpp);)
 }
 
 uhd_error uhd_rx_metadata_error_code(
@@ -83,15 +83,13 @@ uhd_error uhd_rx_metadata_strerror(
     uhd_rx_metadata_handle h, char* strerror_out, size_t strbuffer_len)
 {
     UHD_SAFE_C_SAVE_ERROR(h, std::string strerror_cpp = h->rx_metadata_cpp.strerror();
-                          memset(strerror_out, '\0', strbuffer_len);
-                          strncpy(strerror_out, strerror_cpp.c_str(), strbuffer_len);)
+                          uhd::c_str_copy(strerror_out, strbuffer_len, strerror_cpp);)
 }
 
 uhd_error uhd_rx_metadata_last_error(
     uhd_rx_metadata_handle h, char* error_out, size_t strbuffer_len)
 {
-    UHD_SAFE_C(memset(error_out, '\0', strbuffer_len);
-               strncpy(error_out, h->last_error.c_str(), strbuffer_len);)
+    UHD_SAFE_C(uhd::c_str_copy(error_out, strbuffer_len, h->last_error);)
 }
 
 /*
@@ -147,8 +145,7 @@ uhd_error uhd_tx_metadata_end_of_burst(uhd_tx_metadata_handle h, bool* result_ou
 uhd_error uhd_tx_metadata_last_error(
     uhd_tx_metadata_handle h, char* error_out, size_t strbuffer_len)
 {
-    UHD_SAFE_C(memset(error_out, '\0', strbuffer_len);
-               strncpy(error_out, h->last_error.c_str(), strbuffer_len);)
+    UHD_SAFE_C(uhd::c_str_copy(error_out, strbuffer_len, h->last_error);)
 }
 
 /*
@@ -204,6 +201,5 @@ uhd_error uhd_async_metadata_user_payload(
 uhd_error uhd_async_metadata_last_error(
     uhd_async_metadata_handle h, char* error_out, size_t strbuffer_len)
 {
-    UHD_SAFE_C(memset(error_out, '\0', strbuffer_len);
-               strncpy(error_out, h->last_error.c_str(), strbuffer_len);)
+    UHD_SAFE_C(uhd::c_str_copy(error_out, strbuffer_len, h->last_error);)
 }

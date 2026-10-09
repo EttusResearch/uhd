@@ -7,6 +7,7 @@
 
 #include <uhd/types/tune_request.h>
 #include <uhd/types/tune_result.h>
+#include <uhdlib/utils/c_str_copy.hpp>
 #include <cstdlib>
 #include <cstring>
 #include <iostream>
@@ -42,8 +43,7 @@ void uhd_tune_result_to_pp_string(
     uhd_tune_result_t* tune_result_c, char* pp_string_out, size_t strbuffer_len)
 {
     std::string pp_string_cpp = uhd_tune_result_c_to_cpp(tune_result_c).to_pp_string();
-    memset(pp_string_out, '\0', strbuffer_len);
-    strncpy(pp_string_out, pp_string_cpp.c_str(), strbuffer_len);
+    uhd::c_str_copy(pp_string_out, strbuffer_len, pp_string_cpp);
 }
 
 uhd::tune_result_t uhd_tune_result_c_to_cpp(uhd_tune_result_t* tune_result_c)

@@ -6,6 +6,7 @@
 //
 
 #include <uhd/types/sensors.h>
+#include <uhdlib/utils/c_str_copy.hpp>
 #include <string.h>
 #include <stdexcept>
 #include <string>
@@ -121,22 +122,22 @@ uhd_error uhd_sensor_value_to_realnum(uhd_sensor_value_handle h, double* value_o
 uhd_error uhd_sensor_value_name(
     uhd_sensor_value_handle h, char* name_out, size_t strbuffer_len)
 {
-    UHD_SAFE_C_SAVE_ERROR(h, memset(name_out, '\0', strbuffer_len); strncpy(
-        name_out, h->sensor_value_cpp->name.c_str(), strbuffer_len);)
+    UHD_SAFE_C_SAVE_ERROR(
+        h, uhd::c_str_copy(name_out, strbuffer_len, h->sensor_value_cpp->name);)
 }
 
 uhd_error uhd_sensor_value_value(
     uhd_sensor_value_handle h, char* value_out, size_t strbuffer_len)
 {
-    UHD_SAFE_C_SAVE_ERROR(h, memset(value_out, '\0', strbuffer_len); strncpy(
-        value_out, h->sensor_value_cpp->value.c_str(), strbuffer_len);)
+    UHD_SAFE_C_SAVE_ERROR(
+        h, uhd::c_str_copy(value_out, strbuffer_len, h->sensor_value_cpp->value);)
 }
 
 uhd_error uhd_sensor_value_unit(
     uhd_sensor_value_handle h, char* unit_out, size_t strbuffer_len)
 {
-    UHD_SAFE_C_SAVE_ERROR(h, memset(unit_out, '\0', strbuffer_len); strncpy(
-        unit_out, h->sensor_value_cpp->unit.c_str(), strbuffer_len);)
+    UHD_SAFE_C_SAVE_ERROR(
+        h, uhd::c_str_copy(unit_out, strbuffer_len, h->sensor_value_cpp->unit);)
 }
 
 uhd_error uhd_sensor_value_data_type(
@@ -151,13 +152,11 @@ uhd_error uhd_sensor_value_to_pp_string(
 {
     UHD_SAFE_C_SAVE_ERROR(
         h, std::string pp_string_cpp = h->sensor_value_cpp->to_pp_string();
-        memset(pp_string_out, '\0', strbuffer_len);
-        strncpy(pp_string_out, pp_string_cpp.c_str(), strbuffer_len);)
+        uhd::c_str_copy(pp_string_out, strbuffer_len, pp_string_cpp);)
 }
 
 uhd_error uhd_sensor_value_last_error(
     uhd_sensor_value_handle h, char* error_out, size_t strbuffer_len)
 {
-    UHD_SAFE_C(memset(error_out, '\0', strbuffer_len);
-               strncpy(error_out, h->last_error.c_str(), strbuffer_len);)
+    UHD_SAFE_C(uhd::c_str_copy(error_out, strbuffer_len, h->last_error);)
 }

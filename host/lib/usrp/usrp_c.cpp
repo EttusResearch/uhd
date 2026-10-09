@@ -11,6 +11,7 @@
 #include <uhd/usrp/multi_usrp.hpp>
 #include <uhd/usrp/usrp.h>
 #include <uhd/utils/static.hpp>
+#include <uhdlib/utils/c_str_copy.hpp>
 #include <string.h>
 #include <map>
 #include <mutex>
@@ -135,8 +136,7 @@ uhd_error uhd_rx_streamer_issue_stream_cmd(
 uhd_error uhd_rx_streamer_last_error(
     uhd_rx_streamer_handle h, char* error_out, size_t strbuffer_len)
 {
-    UHD_SAFE_C(memset(error_out, '\0', strbuffer_len);
-               strncpy(error_out, h->last_error.c_str(), strbuffer_len);)
+    UHD_SAFE_C(uhd::c_str_copy(error_out, strbuffer_len, h->last_error);)
 }
 
 /****************************************************************************
@@ -192,8 +192,7 @@ uhd_error uhd_tx_streamer_recv_async_msg(uhd_tx_streamer_handle h,
 uhd_error uhd_tx_streamer_last_error(
     uhd_tx_streamer_handle h, char* error_out, size_t strbuffer_len)
 {
-    UHD_SAFE_C(memset(error_out, '\0', strbuffer_len);
-               strncpy(error_out, h->last_error.c_str(), strbuffer_len);)
+    UHD_SAFE_C(uhd::c_str_copy(error_out, strbuffer_len, h->last_error);)
 }
 
 /****************************************************************************
@@ -249,8 +248,7 @@ uhd_error uhd_usrp_free(uhd_usrp_handle* h)
 
 uhd_error uhd_usrp_last_error(uhd_usrp_handle h, char* error_out, size_t strbuffer_len)
 {
-    UHD_SAFE_C(memset(error_out, '\0', strbuffer_len);
-               strncpy(error_out, h->last_error.c_str(), strbuffer_len);)
+    UHD_SAFE_C(uhd::c_str_copy(error_out, strbuffer_len, h->last_error);)
 }
 
 static std::mutex _usrp_get_rx_stream_mutex;
@@ -344,7 +342,7 @@ uhd_error uhd_usrp_get_pp_string(
     uhd_usrp_handle h, char* pp_string_out, size_t strbuffer_len)
 {
     UHD_SAFE_C_SAVE_ERROR(
-        h, strncpy(pp_string_out, USRP(h)->get_pp_string().c_str(), strbuffer_len);)
+        h, uhd::c_str_copy(pp_string_out, strbuffer_len, USRP(h)->get_pp_string());)
 }
 
 uhd_error uhd_usrp_get_mboard_name(
@@ -352,8 +350,8 @@ uhd_error uhd_usrp_get_mboard_name(
 {
     UHD_SAFE_C_SAVE_ERROR(
         h,
-        strncpy(
-            mboard_name_out, USRP(h)->get_mboard_name(mboard).c_str(), strbuffer_len);)
+        uhd::c_str_copy(
+            mboard_name_out, strbuffer_len, USRP(h)->get_mboard_name(mboard));)
 }
 
 uhd_error uhd_usrp_get_time_now(
@@ -424,8 +422,8 @@ uhd_error uhd_usrp_get_time_source(
 {
     UHD_SAFE_C_SAVE_ERROR(
         h,
-        strncpy(
-            time_source_out, USRP(h)->get_time_source(mboard).c_str(), strbuffer_len);)
+        uhd::c_str_copy(
+            time_source_out, strbuffer_len, USRP(h)->get_time_source(mboard));)
 }
 
 uhd_error uhd_usrp_get_time_sources(
@@ -447,8 +445,8 @@ uhd_error uhd_usrp_get_clock_source(
 {
     UHD_SAFE_C_SAVE_ERROR(
         h,
-        strncpy(
-            clock_source_out, USRP(h)->get_clock_source(mboard).c_str(), strbuffer_len);)
+        uhd::c_str_copy(
+            clock_source_out, strbuffer_len, USRP(h)->get_clock_source(mboard));)
 }
 
 uhd_error uhd_usrp_get_clock_sources(
@@ -584,7 +582,7 @@ uhd_error uhd_usrp_get_rx_subdev_name(
 {
     UHD_SAFE_C_SAVE_ERROR(
         h, std::string rx_subdev_name = USRP(h)->get_rx_subdev_name(chan);
-        strncpy(rx_subdev_name_out, rx_subdev_name.c_str(), strbuffer_len);)
+        uhd::c_str_copy(rx_subdev_name_out, strbuffer_len, rx_subdev_name);)
 }
 
 uhd_error uhd_usrp_set_rx_rate(uhd_usrp_handle h, double rate, size_t chan)
@@ -652,10 +650,10 @@ UHD_API uhd_error uhd_usrp_get_rx_lo_source(uhd_usrp_handle h,
     char* rx_lo_source_out,
     size_t strbuffer_len)
 {
-    UHD_SAFE_C_SAVE_ERROR(h,
-                          strncpy(rx_lo_source_out,
-                              USRP(h)->get_rx_lo_source(name, chan).c_str(),
-                              strbuffer_len);)
+    UHD_SAFE_C_SAVE_ERROR(
+        h,
+        uhd::c_str_copy(
+            rx_lo_source_out, strbuffer_len, USRP(h)->get_rx_lo_source(name, chan));)
 }
 
 UHD_API uhd_error uhd_usrp_get_rx_lo_sources(uhd_usrp_handle h,
@@ -755,7 +753,7 @@ uhd_error uhd_usrp_get_rx_antenna(
     uhd_usrp_handle h, size_t chan, char* ant_out, size_t strbuffer_len)
 {
     UHD_SAFE_C_SAVE_ERROR(h, std::string rx_antenna = USRP(h)->get_rx_antenna(chan);
-                          strncpy(ant_out, rx_antenna.c_str(), strbuffer_len);)
+                          uhd::c_str_copy(ant_out, strbuffer_len, rx_antenna);)
 }
 
 uhd_error uhd_usrp_get_rx_antennas(
@@ -839,7 +837,7 @@ uhd_error uhd_usrp_get_tx_subdev_name(
 {
     UHD_SAFE_C_SAVE_ERROR(
         h, std::string tx_subdev_name = USRP(h)->get_tx_subdev_name(chan);
-        strncpy(tx_subdev_name_out, tx_subdev_name.c_str(), strbuffer_len);)
+        uhd::c_str_copy(tx_subdev_name_out, strbuffer_len, tx_subdev_name);)
 }
 
 uhd_error uhd_usrp_set_tx_rate(uhd_usrp_handle h, double rate, size_t chan)
@@ -907,10 +905,10 @@ UHD_API uhd_error uhd_usrp_get_tx_lo_source(uhd_usrp_handle h,
     char* tx_lo_source_out,
     size_t strbuffer_len)
 {
-    UHD_SAFE_C_SAVE_ERROR(h,
-                          strncpy(tx_lo_source_out,
-                              USRP(h)->get_tx_lo_source(name, chan).c_str(),
-                              strbuffer_len);)
+    UHD_SAFE_C_SAVE_ERROR(
+        h,
+        uhd::c_str_copy(
+            tx_lo_source_out, strbuffer_len, USRP(h)->get_tx_lo_source(name, chan));)
 }
 
 UHD_API uhd_error uhd_usrp_get_tx_lo_sources(uhd_usrp_handle h,
@@ -1005,7 +1003,7 @@ uhd_error uhd_usrp_get_tx_antenna(
     uhd_usrp_handle h, size_t chan, char* ant_out, size_t strbuffer_len)
 {
     UHD_SAFE_C_SAVE_ERROR(h, std::string tx_antenna = USRP(h)->get_tx_antenna(chan);
-                          strncpy(ant_out, tx_antenna.c_str(), strbuffer_len);)
+                          uhd::c_str_copy(ant_out, strbuffer_len, tx_antenna);)
 }
 
 uhd_error uhd_usrp_get_tx_antennas(

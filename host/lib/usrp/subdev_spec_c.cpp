@@ -6,6 +6,7 @@
 //
 
 #include <uhd/usrp/subdev_spec.h>
+#include <uhdlib/utils/c_str_copy.hpp>
 #include <string.h>
 
 uhd_error uhd_subdev_spec_pair_free(uhd_subdev_spec_pair_t* subdev_spec_pair)
@@ -65,23 +66,20 @@ uhd_error uhd_subdev_spec_to_pp_string(
 {
     UHD_SAFE_C_SAVE_ERROR(
         h, std::string pp_string_cpp = h->subdev_spec_cpp.to_pp_string();
-        memset(pp_string_out, '\0', strbuffer_len);
-        strncpy(pp_string_out, pp_string_cpp.c_str(), strbuffer_len);)
+        uhd::c_str_copy(pp_string_out, strbuffer_len, pp_string_cpp);)
 }
 
 uhd_error uhd_subdev_spec_to_string(
     uhd_subdev_spec_handle h, char* string_out, size_t strbuffer_len)
 {
     UHD_SAFE_C_SAVE_ERROR(h, std::string string_cpp = h->subdev_spec_cpp.to_string();
-                          memset(string_out, '\0', strbuffer_len);
-                          strncpy(string_out, string_cpp.c_str(), strbuffer_len);)
+                          uhd::c_str_copy(string_out, strbuffer_len, string_cpp);)
 }
 
 uhd_error uhd_subdev_spec_last_error(
     uhd_subdev_spec_handle h, char* error_out, size_t strbuffer_len)
 {
-    UHD_SAFE_C(memset(error_out, '\0', strbuffer_len);
-               strncpy(error_out, h->last_error.c_str(), strbuffer_len);)
+    UHD_SAFE_C(uhd::c_str_copy(error_out, strbuffer_len, h->last_error);)
 }
 
 uhd::usrp::subdev_spec_pair_t uhd_subdev_spec_pair_c_to_cpp(

@@ -6,6 +6,7 @@
 //
 
 #include <uhd/types/ranges.h>
+#include <uhdlib/utils/c_str_copy.hpp>
 #include <string.h>
 
 /*
@@ -17,8 +18,7 @@ uhd_error uhd_range_to_pp_string(
     UHD_SAFE_C(uhd::range_t range_cpp    = uhd_range_c_to_cpp(range);
                std::string pp_string_cpp = range_cpp.to_pp_string();
 
-               memset(pp_string_out, '\0', strbuffer_len);
-               strncpy(pp_string_out, pp_string_cpp.c_str(), strbuffer_len);)
+               uhd::c_str_copy(pp_string_out, strbuffer_len, pp_string_cpp);)
 }
 
 uhd::range_t uhd_range_c_to_cpp(const uhd_range_t* range_c)
@@ -86,13 +86,11 @@ uhd_error uhd_meta_range_to_pp_string(
     uhd_meta_range_handle h, char* pp_string_out, size_t strbuffer_len)
 {
     UHD_SAFE_C_SAVE_ERROR(h, std::string pp_string_cpp = h->meta_range_cpp.to_pp_string();
-                          memset(pp_string_out, '\0', strbuffer_len);
-                          strncpy(pp_string_out, pp_string_cpp.c_str(), strbuffer_len);)
+                          uhd::c_str_copy(pp_string_out, strbuffer_len, pp_string_cpp);)
 }
 
 uhd_error uhd_meta_range_last_error(
     uhd_meta_range_handle h, char* error_out, size_t strbuffer_len)
 {
-    UHD_SAFE_C(memset(error_out, '\0', strbuffer_len);
-               strncpy(error_out, h->last_error.c_str(), strbuffer_len);)
+    UHD_SAFE_C(uhd::c_str_copy(error_out, strbuffer_len, h->last_error);)
 }

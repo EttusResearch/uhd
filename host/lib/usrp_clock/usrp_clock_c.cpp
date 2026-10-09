@@ -10,6 +10,7 @@
 #include <uhd/usrp_clock/multi_usrp_clock.hpp>
 #include <uhd/usrp_clock/usrp_clock.h>
 #include <uhd/utils/static.hpp>
+#include <uhdlib/utils/c_str_copy.hpp>
 #include <string.h>
 #include <map>
 #include <mutex>
@@ -94,15 +95,16 @@ uhd_error uhd_usrp_clock_free(uhd_usrp_clock_handle* h)
 uhd_error uhd_usrp_clock_last_error(
     uhd_usrp_clock_handle h, char* error_out, size_t strbuffer_len)
 {
-    UHD_SAFE_C(memset(error_out, '\0', strbuffer_len);
-               strncpy(error_out, h->last_error.c_str(), strbuffer_len);)
+    UHD_SAFE_C(uhd::c_str_copy(error_out, strbuffer_len, h->last_error);)
 }
 
 uhd_error uhd_usrp_clock_get_pp_string(
     uhd_usrp_clock_handle h, char* pp_string_out, size_t strbuffer_len)
 {
-    UHD_SAFE_C_SAVE_ERROR(h, memset(pp_string_out, '\0', strbuffer_len); strncpy(
-        pp_string_out, USRP_CLOCK(h)->get_pp_string().c_str(), strbuffer_len);)
+    // Leave an empty string behind if get_pp_string() throws
+    UHD_SAFE_C_SAVE_ERROR(
+        h, uhd::c_str_copy(pp_string_out, strbuffer_len, "");
+        uhd::c_str_copy(pp_string_out, strbuffer_len, USRP_CLOCK(h)->get_pp_string());)
 }
 
 uhd_error uhd_usrp_clock_get_num_boards(uhd_usrp_clock_handle h, size_t* num_boards_out)
