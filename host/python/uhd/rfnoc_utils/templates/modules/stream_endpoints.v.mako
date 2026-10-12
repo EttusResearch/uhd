@@ -5,6 +5,11 @@
 
   axis_inputs = {}
   axis_outputs = {}
+  # Port 0 is the core kernel; ctrl-enabled SEPs get ports 1..N in order
+  ctrl_xbar_ports = {}
+  for sep in seps:
+    if seps[sep]["ctrl"]:
+      ctrl_xbar_ports[sep] = len(ctrl_xbar_ports) + 1
   for i, sep in enumerate(seps):
     inputs = ""
     outputs = ""
@@ -51,7 +56,11 @@
     .NUM_DATA_I         (${int(seps[sep]["num_data_i"])}),
     .NUM_DATA_O         (${int(seps[sep]["num_data_o"])}),
     .INST_NUM           (${i}),
-    .CTRL_XBAR_PORT     (${i+1}),
+%if sep in ctrl_xbar_ports:
+    .CTRL_XBAR_PORT     (${ctrl_xbar_ports[sep]}),
+%else:
+    // SEP not connected to control crossbar
+%endif
     .INGRESS_BUFF_DEPTH (INGRESS_BUFF_DEPTH_${ep_name}),
     .MAX_NUM_URAM_BLOCKS(${int(seps[sep]["max_num_uram_blocks"])}),
     .MTU                (${ep_name + "_MTU"}),
