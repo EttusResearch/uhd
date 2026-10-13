@@ -552,7 +552,7 @@ bitfile, not the optional `fifo` image.
 
 \subsubsection b3xx_thunderbolt_validated_hw_sw Validated Hardware and Software Configurations
 
-The Linux Thunderbolt™ results were validated on the following laptop
+These Linux Thunderbolt™ results were validated on the following laptop
 configurations using the default `replay` FPGA bitfile:
 
 - Dell Latitude 7420 running Ubuntu 24.04.4 LTS.
@@ -569,6 +569,20 @@ Configuration             | Rate
 1 Rx + 1 Tx               | 62.5 MS/s
 2 Rx + 2 Tx               | 31.25 MS/s
 
+These Linux Thunderbolt™ results were validated on the following laptop
+configuration using the `fifo` FPGA bitfile and the streaming argument `enable_fc` set to 0 for Tx.
+Please note this argument should be treated with caution as it can overload the device to the point of dropped packets if used improperly.
+
+- Dell Latitude 7420 running Ubuntu 24.04.4 LTS.
+
+
+Configuration             | Rate
+--------------------------|-----
+1 Rx or 1 Tx              | 125 MS/s
+2 Rx                      | 125 MS/s
+2 Tx                      | 62.5 MS/s
+1 Rx + 1 Tx               | 125 MS/s
+2 Rx + 2 Tx               | 62.5 MS/s
 
 \subsection b3xx_streaming_jetson Jetson AGX Orin Linux
 
