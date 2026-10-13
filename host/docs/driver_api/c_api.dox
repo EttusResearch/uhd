@@ -55,7 +55,7 @@ that a boost::exception or std::exception has been thrown, and any other excepti
 indicated by a catch-all ::UHD_ERROR_UNKNOWN code.
 
 All UHD C-level handles store the string representation of the last C++ exception thrown internally.
-These handles have corresponding *_get_last_error() functions that will place the error string into a
+These handles have corresponding *_last_error() functions that will place the error string into a
 supplied string buffer.
 
 For example, if a USRP device's handle throws an exception internally, the following code can access
@@ -68,10 +68,17 @@ double gain;
 // USRP configuration done here
 uhd_error error_code = uhd_usrp_get_rx_gain(usrp, 0, "", &gain);
 if(error_code){
-    uhd_usrp_get_last_error(usrp, err_msg, 256);
+    uhd_usrp_last_error(usrp, err_msg, 256);
     fprintf(stderr, "Error code %d: %s\n", error_code, err_msg);
 }
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Functions that do not operate on a handle, or that fail before a handle exists (such as
+uhd_usrp_make() or uhd_usrp_find()), only store their error string in a single process-wide
+location, which can be read with uhd_get_last_error(). Later C API calls may overwrite this
+string, including successful calls from other threads or on other handles. Read it before making
+another API call; if other threads can invoke the C API, externally synchronize the failing call
+and error retrieval.
 
 All error codes can be found in <uhd/error.h>.
 
