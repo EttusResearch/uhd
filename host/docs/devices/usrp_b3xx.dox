@@ -764,6 +764,14 @@ Then update the FPGA image:
 
     uhd_image_loader --args="type=b3xx,resource=<resource>"
 
+\subsection b3xx_troubleshooting_scratch_reg Scratch register R/W test fails on the Thunderbolt™ variant
+
+On some host computers, the Thunderbolt™ variant may report a scratch register R/W test failure after
+the FPGA image is updated or the Thunderbolt™ cable is unplugged and replugged. This may be caused by
+outdated Thunderbolt™ controller firmware on the host computer. To recover, unplug the B310 from the host
+computer and wait until it is no longer detected (on Linux, check with `lspci`), then plug it back in.
+Alternatively, reboot the host computer.
+
 \subsection b3xx_troubleshooting_recovery Device recovery and bricking
 
 It is possible to put the device into an unusable state by loading bad images ("bricking"). Fortunately, the B310 device can be loaded with a good image temporarily using the JTAG interface.

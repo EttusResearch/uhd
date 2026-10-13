@@ -249,7 +249,8 @@ void b300_pcie_manager::test_pcie_registers()
         UHD_LOG_TRACE(
             "B300", "Scratch LO: 0x" << std::hex << read_lo << ", HI: 0x" << read_hi);
         if (read_lo != test_lo || read_hi != test_hi) {
-            UHD_LOG_WARNING("B300", "Scratch register R/W test failed!");
+            throw uhd::runtime_error(
+                "Scratch register R/W test failed! Please check device connection.");
         } else {
             UHD_LOG_TRACE("B300", "Scratch register R/W test passed.");
         }
