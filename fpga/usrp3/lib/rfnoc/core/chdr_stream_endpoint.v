@@ -104,6 +104,18 @@ module chdr_stream_endpoint #(
   input  wire                           signal_data_err
 );
 
+
+  // ---------------------------------------------------
+  //  Parameter checks
+  // ---------------------------------------------------
+  // Control crossbar port 0 is reserved for client zero,
+  // so if it is set to zero, it's probably because we are
+  // using the parameter default and did not set it correctly
+  // at its instantiation.
+  if (AXIS_CTRL_EN && CTRL_XBAR_PORT == 0) begin
+    ERROR_Invalid_Ctrl_Xbar_Port();
+  end
+
   // ---------------------------------------------------
   //  RFNoC Includes
   // ---------------------------------------------------
