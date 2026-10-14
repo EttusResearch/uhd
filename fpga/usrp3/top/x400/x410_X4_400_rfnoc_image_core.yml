@@ -162,5 +162,5 @@ clk_domains:
   - { srcblk: _device_, srcport: ce,    dstblk: ddc0,    dstport: ce    }
   - { srcblk: _device_, srcport: ce,    dstblk: duc1,    dstport: ce    }
   - { srcblk: _device_, srcport: ce,    dstblk: ddc1,    dstport: ce    }
-  - { srcblk: _device_, srcport: dram,  dstblk: replay0, dstport: mem   }
-  - { srcblk: _device_, srcport: dram,  dstblk: replay1, dstport: mem   }
+  - { srcblk: _device_, srcport: dram0, dstblk: replay0, dstport: mem   }
+  - { srcblk: _device_, srcport: dram1, dstblk: replay1, dstport: mem   }

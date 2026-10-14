@@ -265,6 +265,6 @@ connections:
 #   - dstblk  = Destination block to connect
 #   - dstport = Clock domain on the destination block to connect
 clk_domains:
-  - { srcblk: _device_, srcport: dram,   dstblk: replay0, dstport: mem   }
-  - { srcblk: _device_, srcport: dram,   dstblk: replay1, dstport: mem   }
+  - { srcblk: _device_, srcport: dram0,  dstblk: replay0, dstport: mem   }
+  - { srcblk: _device_, srcport: dram1,  dstblk: replay1, dstport: mem   }
   # Other clock domains are inherited from YAML include files

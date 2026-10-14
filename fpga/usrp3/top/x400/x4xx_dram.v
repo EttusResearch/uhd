@@ -90,11 +90,13 @@ module x4xx_dram #(
   inout  wire [  7:0] dram1_dqs_c,
 
   //-------------------------------------------------------------------------
-  // DRAM User Interfaces (Synchronous to dram_clk)
+  // DRAM User Interfaces (Synchronous to dram0_clk and dram1_clk)
   //-------------------------------------------------------------------------
 
-  input  wire dram_clk,
-  input  wire dram_rst,
+  input  wire dram0_clk,
+  input  wire dram0_rst,
+  input  wire dram1_clk,
+  input  wire dram1_rst,
 
   output reg dram_init_calib_complete,
 
@@ -201,6 +203,10 @@ module x4xx_dram #(
   )) begin : check_parameters
     ERROR_Unsupported_combination_of_parameters_on_x4xx_dram();
   end
+
+  // Bank 0 datapath aliases; bank 1 uses dram1_clk and dram1_rst directly
+  wire dram_clk = dram0_clk;
+  wire dram_rst = dram0_rst;
 
   //---------------------------------------------------------------------------
   // Calibration Complete Signal
@@ -1529,8 +1535,8 @@ module x4xx_dram #(
             .M0_AXI_wready  (bank1_axi_wready                                 ),
             .M0_AXI_wstrb   (bank1_axi_wstrb                                  ),
             .M0_AXI_wvalid  (bank1_axi_wvalid                                 ),
-            .S0_AXI_ACLK    (dram_clk                                         ),
-            .S0_AXI_ARESETN (~dram_rst                                        ),
+            .S0_AXI_ACLK    (dram1_clk                                        ),
+            .S0_AXI_ARESETN (~dram1_rst                                       ),
             .S0_AXI_araddr  (dram1_axi_araddr  [          32*0 +:           32]),
             .S0_AXI_arburst (dram1_axi_arburst [           2*0 +:            2]),
             .S0_AXI_arcache (dram1_axi_arcache [           4*0 +:            4]),
@@ -1654,8 +1660,8 @@ module x4xx_dram #(
             .M0_AXI_wready  (bank1_axi_wready                                 ),
             .M0_AXI_wstrb   (bank1_axi_wstrb                                  ),
             .M0_AXI_wvalid  (bank1_axi_wvalid                                 ),
-            .S0_AXI_ACLK    (dram_clk                                         ),
-            .S0_AXI_ARESETN (~dram_rst                                        ),
+            .S0_AXI_ACLK    (dram1_clk                                        ),
+            .S0_AXI_ARESETN (~dram1_rst                                       ),
             .S0_AXI_araddr  (dram1_axi_araddr  [          32*0 +:           32]),
             .S0_AXI_arburst (dram1_axi_arburst [           2*0 +:            2]),
             .S0_AXI_arcache (dram1_axi_arcache [           4*0 +:            4]),
@@ -1862,8 +1868,8 @@ module x4xx_dram #(
             .M_AXI_wready  (bank1_axi_wready                                 ),
             .M_AXI_wstrb   (bank1_axi_wstrb                                  ),
             .M_AXI_wvalid  (bank1_axi_wvalid                                 ),
-            .S_AXI_ACLK    (dram_clk                                         ),
-            .S_AXI_ARESETN (~dram_rst                                        ),
+            .S_AXI_ACLK    (dram1_clk                                        ),
+            .S_AXI_ARESETN (~dram1_rst                                       ),
             .S_AXI_araddr  (dram1_axi_araddr  [          32*0 +:           32]),
             .S_AXI_arburst (dram1_axi_arburst [           2*0 +:            2]),
             .S_AXI_arcache (dram1_axi_arcache [           4*0 +:            4]),
@@ -1948,8 +1954,8 @@ module x4xx_dram #(
             .M0_AXI_wready  (bank1_axi_wready                                 ),
             .M0_AXI_wstrb   (bank1_axi_wstrb                                  ),
             .M0_AXI_wvalid  (bank1_axi_wvalid                                 ),
-            .S0_AXI_ACLK    (dram_clk                                         ),
-            .S0_AXI_ARESETN (~dram_rst                                        ),
+            .S0_AXI_ACLK    (dram1_clk                                        ),
+            .S0_AXI_ARESETN (~dram1_rst                                       ),
             .S0_AXI_araddr  (dram1_axi_araddr  [          32*0 +:           32]),
             .S0_AXI_arburst (dram1_axi_arburst [           2*0 +:            2]),
             .S0_AXI_arcache (dram1_axi_arcache [           4*0 +:            4]),
@@ -2130,6 +2136,8 @@ module x4xx_dram #(
       assign dram1_reset_n = 1'b1;
 
       assign dram1_init_calib_complete_d = 1'b1;
+
+      assign dram1_ui_clk_sync_rst = 1'b1;
 
       assign dram1_axi_arready = {         1*PORTS_PER_BANK {1'b1}};
       assign dram1_axi_awready = {         1*PORTS_PER_BANK {1'b1}};

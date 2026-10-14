@@ -579,9 +579,9 @@ module x4xx_core #(
 
   wire dram0_ui_clk;
   wire dram0_ui_clk_sync_rst;
+  wire dram1_ui_clk;
+  wire dram1_ui_clk_sync_rst;
 
-  wire dram_clk = dram0_ui_clk;
-  wire dram_rst = dram0_ui_clk_sync_rst;
   wire sys_rst  = rfnoc_chdr_rst;
 
   wire [               32*DRAM_PORTS_PER_BANK-1:0] dram0_axi_araddr;
@@ -677,8 +677,8 @@ module x4xx_core #(
     .dram1_sys_clk_n          (dram1_sys_clk_n),
     .dram0_ui_clk             (dram0_ui_clk),
     .dram0_ui_clk_sync_rst    (dram0_ui_clk_sync_rst),
-    .dram1_ui_clk             (),
-    .dram1_ui_clk_sync_rst    (),
+    .dram1_ui_clk             (dram1_ui_clk),
+    .dram1_ui_clk_sync_rst    (dram1_ui_clk_sync_rst),
     .dram0_ck_t               (dram0_ck_t),
     .dram0_ck_c               (dram0_ck_c),
     .dram0_cs_n               (dram0_cs_n),
@@ -707,8 +707,10 @@ module x4xx_core #(
     .dram1_dq                 (dram1_dq),
     .dram1_dqs_t              (dram1_dqs_t),
     .dram1_dqs_c              (dram1_dqs_c),
-    .dram_clk                 (dram_clk),
-    .dram_rst                 (dram_rst),
+    .dram0_clk                (dram0_ui_clk),
+    .dram0_rst                (dram0_ui_clk_sync_rst),
+    .dram1_clk                (dram1_ui_clk),
+    .dram1_rst                (dram1_ui_clk_sync_rst),
     .dram_init_calib_complete (),
     .dram0_axi_araddr         (dram0_axi_araddr),
     .dram0_axi_arburst        (dram0_axi_arburst),
@@ -839,7 +841,8 @@ module x4xx_core #(
     .radio_clk                      (radio_clk[0]),
     .radio_2x_clk                   (radio_clk_2x[0]),
   `endif
-    .dram_clk                       (dram_clk),
+    .dram0_clk                      (dram0_ui_clk),
+    .dram1_clk                      (dram1_ui_clk),
     .ce_clk                         (ce_clk),
     .fast_ce_clk                    (fast_ce_clk),
     .device_id                      (device_id),
@@ -885,7 +888,7 @@ module x4xx_core #(
     .radio_time                     (radio_time[0*64+:64]),
     .pps                            (pps_radioclk[0]     ),
   `endif
-    .dram0_axi_rst                  (dram_rst),
+    .dram0_axi_rst                  (dram0_ui_clk_sync_rst),
     .dram0_m_axi_awid               (dram0_axi_awid),
     .dram0_m_axi_awaddr             (dram0_axi_awaddr),
     .dram0_m_axi_awlen              (dram0_axi_awlen),
@@ -930,7 +933,7 @@ module x4xx_core #(
     .dram0_m_axi_ruser              (0),
     .dram0_m_axi_rvalid             (dram0_axi_rvalid),
     .dram0_m_axi_rready             (dram0_axi_rready),
-    .dram1_axi_rst                  (dram_rst),
+    .dram1_axi_rst                  (dram1_ui_clk_sync_rst),
     .dram1_m_axi_awid               (dram1_axi_awid),
     .dram1_m_axi_awaddr             (dram1_axi_awaddr),
     .dram1_m_axi_awlen              (dram1_axi_awlen),
