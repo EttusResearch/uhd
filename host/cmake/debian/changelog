@@ -12,11 +12,11 @@ uhd (4.11.0.0-0ubuntu1) ubuntu_release; urgency=low
     - X420 and X440:
       - The X420_X4_200, X420_CG_400, X420_X4_400 and X440_X4_200 FPGA images now
         use fixed fabric resamplers (3x) and RFDC resamplers instead of RFDC
-        resamplers alone. This ensures repeatable phase and time offsets between
-        repeatability events on these updated FPGA images. Note that this feature
-        is currently mutually exclusive with dual rate support on X440, and it
-        increases the resource utilization. To revert to the previous image with
-        non-repeatable phase offsets, a custom image must be built.
+        resamplers alone. This improves phase and time offsets repeatability between
+        events on these updated FPGA images. Note that this feature is currently mutually
+        exclusive with dual rate support on X440, and it increases the resource utilization.
+        To revert to the previous image with non-repeatable phase offsets, a custom image
+        must be built.
     - X420:
       - Added support for the 400 MHz FPGA variants, including the X420_CG_400
         and X420_X4_400 images.
