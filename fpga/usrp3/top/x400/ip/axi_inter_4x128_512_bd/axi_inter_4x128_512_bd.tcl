@@ -649,7 +649,7 @@ proc create_root_design { parentCell } {
   # Create instance: axi_dwidth_converter_0, and set properties
   set axi_dwidth_converter_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_dwidth_converter:2.1 axi_dwidth_converter_0 ]
   set_property -dict [list \
-    CONFIG.ACLK_ASYNC {1} \
+    CONFIG.ACLK_ASYNC {0} \
     CONFIG.FIFO_MODE {2} \
     CONFIG.MI_DATA_WIDTH {512} \
     CONFIG.SI_DATA_WIDTH {128} \
@@ -661,7 +661,7 @@ proc create_root_design { parentCell } {
   # Create instance: axi_dwidth_converter_1, and set properties
   set axi_dwidth_converter_1 [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_dwidth_converter:2.1 axi_dwidth_converter_1 ]
   set_property -dict [list \
-    CONFIG.ACLK_ASYNC {1} \
+    CONFIG.ACLK_ASYNC {0} \
     CONFIG.FIFO_MODE {2} \
     CONFIG.MI_DATA_WIDTH {512} \
     CONFIG.SI_DATA_WIDTH {128} \
@@ -673,7 +673,7 @@ proc create_root_design { parentCell } {
   # Create instance: axi_dwidth_converter_2, and set properties
   set axi_dwidth_converter_2 [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_dwidth_converter:2.1 axi_dwidth_converter_2 ]
   set_property -dict [list \
-    CONFIG.ACLK_ASYNC {1} \
+    CONFIG.ACLK_ASYNC {0} \
     CONFIG.FIFO_MODE {2} \
     CONFIG.MI_DATA_WIDTH {512} \
     CONFIG.SI_DATA_WIDTH {128} \
@@ -685,7 +685,7 @@ proc create_root_design { parentCell } {
   # Create instance: axi_dwidth_converter_3, and set properties
   set axi_dwidth_converter_3 [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_dwidth_converter:2.1 axi_dwidth_converter_3 ]
   set_property -dict [list \
-    CONFIG.ACLK_ASYNC {1} \
+    CONFIG.ACLK_ASYNC {0} \
     CONFIG.FIFO_MODE {2} \
     CONFIG.MI_DATA_WIDTH {512} \
     CONFIG.SI_DATA_WIDTH {128} \

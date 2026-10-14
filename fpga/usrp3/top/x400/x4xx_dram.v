@@ -90,15 +90,8 @@ module x4xx_dram #(
   inout  wire [  7:0] dram1_dqs_c,
 
   //-------------------------------------------------------------------------
-  // DRAM User Interfaces (Synchronous to dram0_clk and dram1_clk)
+  // DRAM User Interfaces (Synchronous to dram0_ui_clk and dram1_ui_clk)
   //-------------------------------------------------------------------------
-
-  input  wire dram0_clk,
-  input  wire dram0_rst,
-  input  wire dram1_clk,
-  input  wire dram1_rst,
-
-  output reg dram_init_calib_complete,
 
   // Interface Ports for Bank 0
   input  wire [          32*PORTS_PER_BANK-1:0] dram0_axi_araddr,
@@ -204,27 +197,6 @@ module x4xx_dram #(
     ERROR_Unsupported_combination_of_parameters_on_x4xx_dram();
   end
 
-  // Bank 0 datapath aliases; bank 1 uses dram1_clk and dram1_rst directly
-  wire dram_clk = dram0_clk;
-  wire dram_rst = dram0_rst;
-
-  //---------------------------------------------------------------------------
-  // Calibration Complete Signal
-  //---------------------------------------------------------------------------
-
-  wire dram0_init_calib_complete_d;
-  wire dram1_init_calib_complete_d;
-
-  // Combine the signals from both banks into a single "complete" signal.
-  always @(posedge dram_clk) begin
-    if (dram_rst) begin
-      dram_init_calib_complete <= 1'b0;
-    end else begin
-      dram_init_calib_complete <= dram0_init_calib_complete_d &
-                                  dram1_init_calib_complete_d;
-    end
-  end
-
   generate
 
     //-------------------------------------------------------------------------
@@ -232,7 +204,6 @@ module x4xx_dram #(
     //-------------------------------------------------------------------------
 
     if (ENABLE_DRAM && PORTS_PER_BANK > 0) begin : gen_dram_bank0
-      wire dram0_init_calib_complete;
 
       // DRAM IP AXI Interface
       wire [  3:0] bank0_axi_awid;
@@ -321,8 +292,8 @@ module x4xx_dram #(
             .M0_AXI_wready  (bank0_axi_wready                                 ),
             .M0_AXI_wstrb   (bank0_axi_wstrb                                  ),
             .M0_AXI_wvalid  (bank0_axi_wvalid                                 ),
-            .S0_AXI_ACLK    (dram_clk                                         ),
-            .S0_AXI_ARESETN (~dram_rst                                        ),
+            .S0_AXI_ACLK    (dram0_ui_clk                                     ),
+            .S0_AXI_ARESETN (~dram0_ui_clk_sync_rst                           ),
             .S0_AXI_araddr  (dram0_axi_araddr  [          32*0 +:           32]),
             .S0_AXI_arburst (dram0_axi_arburst [           2*0 +:            2]),
             .S0_AXI_arcache (dram0_axi_arcache [           4*0 +:            4]),
@@ -407,8 +378,8 @@ module x4xx_dram #(
             .M0_AXI_wready  (bank0_axi_wready                                 ),
             .M0_AXI_wstrb   (bank0_axi_wstrb                                  ),
             .M0_AXI_wvalid  (bank0_axi_wvalid                                 ),
-            .S0_AXI_ACLK    (dram_clk                                         ),
-            .S0_AXI_ARESETN (~dram_rst                                        ),
+            .S0_AXI_ACLK    (dram0_ui_clk                                     ),
+            .S0_AXI_ARESETN (~dram0_ui_clk_sync_rst                           ),
             .S0_AXI_araddr  (dram0_axi_araddr  [          32*0 +:           32]),
             .S0_AXI_arburst (dram0_axi_arburst [           2*0 +:            2]),
             .S0_AXI_arcache (dram0_axi_arcache [           4*0 +:            4]),
@@ -532,8 +503,8 @@ module x4xx_dram #(
             .M0_AXI_wready  (bank0_axi_wready                                 ),
             .M0_AXI_wstrb   (bank0_axi_wstrb                                  ),
             .M0_AXI_wvalid  (bank0_axi_wvalid                                 ),
-            .S0_AXI_ACLK    (dram_clk                                         ),
-            .S0_AXI_ARESETN (~dram_rst                                        ),
+            .S0_AXI_ACLK    (dram0_ui_clk                                     ),
+            .S0_AXI_ARESETN (~dram0_ui_clk_sync_rst                           ),
             .S0_AXI_araddr  (dram0_axi_araddr  [          32*0 +:           32]),
             .S0_AXI_arburst (dram0_axi_arburst [           2*0 +:            2]),
             .S0_AXI_arcache (dram0_axi_arcache [           4*0 +:            4]),
@@ -744,8 +715,8 @@ module x4xx_dram #(
             .M0_AXI_wready  (bank0_axi_wready                                 ),
             .M0_AXI_wstrb   (bank0_axi_wstrb                                  ),
             .M0_AXI_wvalid  (bank0_axi_wvalid                                 ),
-            .S0_AXI_ACLK    (dram_clk                                         ),
-            .S0_AXI_ARESETN (~dram_rst                                        ),
+            .S0_AXI_ACLK    (dram0_ui_clk                                     ),
+            .S0_AXI_ARESETN (~dram0_ui_clk_sync_rst                           ),
             .S0_AXI_araddr  (dram0_axi_araddr  [          32*0 +:           32]),
             .S0_AXI_arburst (dram0_axi_arburst [           2*0 +:            2]),
             .S0_AXI_arcache (dram0_axi_arcache [           4*0 +:            4]),
@@ -830,8 +801,8 @@ module x4xx_dram #(
             .M0_AXI_wready  (bank0_axi_wready                                 ),
             .M0_AXI_wstrb   (bank0_axi_wstrb                                  ),
             .M0_AXI_wvalid  (bank0_axi_wvalid                                 ),
-            .S0_AXI_ACLK    (dram_clk                                         ),
-            .S0_AXI_ARESETN (~dram_rst                                        ),
+            .S0_AXI_ACLK    (dram0_ui_clk                                     ),
+            .S0_AXI_ARESETN (~dram0_ui_clk_sync_rst                           ),
             .S0_AXI_araddr  (dram0_axi_araddr  [          32*0 +:           32]),
             .S0_AXI_arburst (dram0_axi_arburst [           2*0 +:            2]),
             .S0_AXI_arcache (dram0_axi_arcache [           4*0 +:            4]),
@@ -955,8 +926,8 @@ module x4xx_dram #(
             .M0_AXI_wready  (bank0_axi_wready                                 ),
             .M0_AXI_wstrb   (bank0_axi_wstrb                                  ),
             .M0_AXI_wvalid  (bank0_axi_wvalid                                 ),
-            .S0_AXI_ACLK    (dram_clk                                         ),
-            .S0_AXI_ARESETN (~dram_rst                                        ),
+            .S0_AXI_ACLK    (dram0_ui_clk                                     ),
+            .S0_AXI_ARESETN (~dram0_ui_clk_sync_rst                           ),
             .S0_AXI_araddr  (dram0_axi_araddr  [          32*0 +:           32]),
             .S0_AXI_arburst (dram0_axi_arburst [           2*0 +:            2]),
             .S0_AXI_arcache (dram0_axi_arcache [           4*0 +:            4]),
@@ -1121,90 +1092,44 @@ module x4xx_dram #(
       end // gen_axi_128
       else if (AXI_DWIDTH == 512) begin : gen_axi_512
         if (PORTS_PER_BANK == 1) begin : gen_1x512
-          axi_inter_1x512_512_bd axi_inter_1x512_512_bd_i (
-            .M_AXI_ACLK    (dram0_ui_clk                                     ),
-            .M_AXI_ARESETN (~dram0_ui_clk_sync_rst                           ),
-            .M_AXI_araddr  (bank0_axi_araddr                                 ),
-            .M_AXI_arburst (bank0_axi_arburst                                ),
-            .M_AXI_arcache (bank0_axi_arcache                                ),
-            .M_AXI_arid    (bank0_axi_arid                                   ),
-            .M_AXI_arlen   (bank0_axi_arlen                                  ),
-            .M_AXI_arlock  (bank0_axi_arlock                                 ),
-            .M_AXI_arprot  (bank0_axi_arprot                                 ),
-            .M_AXI_arqos   (bank0_axi_arqos                                  ),
-            .M_AXI_arready (bank0_axi_arready                                ),
-            .M_AXI_arregion(                                                 ),
-            .M_AXI_arsize  (bank0_axi_arsize                                 ),
-            .M_AXI_arvalid (bank0_axi_arvalid                                ),
-            .M_AXI_awaddr  (bank0_axi_awaddr                                 ),
-            .M_AXI_awburst (bank0_axi_awburst                                ),
-            .M_AXI_awcache (bank0_axi_awcache                                ),
-            .M_AXI_awid    (bank0_axi_awid                                   ),
-            .M_AXI_awlen   (bank0_axi_awlen                                  ),
-            .M_AXI_awlock  (bank0_axi_awlock                                 ),
-            .M_AXI_awprot  (bank0_axi_awprot                                 ),
-            .M_AXI_awqos   (bank0_axi_awqos                                  ),
-            .M_AXI_awready (bank0_axi_awready                                ),
-            .M_AXI_awregion(                                                 ),
-            .M_AXI_awsize  (bank0_axi_awsize                                 ),
-            .M_AXI_awvalid (bank0_axi_awvalid                                ),
-            .M_AXI_bid     (bank0_axi_bid                                    ),
-            .M_AXI_bready  (bank0_axi_bready                                 ),
-            .M_AXI_bresp   (bank0_axi_bresp                                  ),
-            .M_AXI_bvalid  (bank0_axi_bvalid                                 ),
-            .M_AXI_rdata   (bank0_axi_rdata                                  ),
-            .M_AXI_rid     (bank0_axi_rid                                    ),
-            .M_AXI_rlast   (bank0_axi_rlast                                  ),
-            .M_AXI_rready  (bank0_axi_rready                                 ),
-            .M_AXI_rresp   (bank0_axi_rresp                                  ),
-            .M_AXI_rvalid  (bank0_axi_rvalid                                 ),
-            .M_AXI_wdata   (bank0_axi_wdata                                  ),
-            .M_AXI_wlast   (bank0_axi_wlast                                  ),
-            .M_AXI_wready  (bank0_axi_wready                                 ),
-            .M_AXI_wstrb   (bank0_axi_wstrb                                  ),
-            .M_AXI_wvalid  (bank0_axi_wvalid                                 ),
-            .S_AXI_ACLK    (dram_clk                                         ),
-            .S_AXI_ARESETN (~dram_rst                                        ),
-            .S_AXI_araddr  (dram0_axi_araddr  [          32*0 +:           32]),
-            .S_AXI_arburst (dram0_axi_arburst [           2*0 +:            2]),
-            .S_AXI_arcache (dram0_axi_arcache [           4*0 +:            4]),
-            .S_AXI_arid    (dram0_axi_arid    [           1*0 +:            1]),
-            .S_AXI_arlen   (dram0_axi_arlen   [           8*0 +:            8]),
-            .S_AXI_arlock  (dram0_axi_arlock  [           1*0 +:            1]),
-            .S_AXI_arprot  (dram0_axi_arprot  [           3*0 +:            3]),
-            .S_AXI_arqos   (dram0_axi_arqos   [           4*0 +:            4]),
-            .S_AXI_arready (dram0_axi_arready [           1*0 +:            1]),
-            .S_AXI_arregion(dram0_axi_arregion[           4*0 +:            4]),
-            .S_AXI_arsize  (dram0_axi_arsize  [           3*0 +:            3]),
-            .S_AXI_arvalid (dram0_axi_arvalid [           1*0 +:            1]),
-            .S_AXI_awaddr  (dram0_axi_awaddr  [          32*0 +:           32]),
-            .S_AXI_awburst (dram0_axi_awburst [           2*0 +:            2]),
-            .S_AXI_awcache (dram0_axi_awcache [           4*0 +:            4]),
-            .S_AXI_awid    (dram0_axi_awid    [           1*0 +:            1]),
-            .S_AXI_awlen   (dram0_axi_awlen   [           8*0 +:            8]),
-            .S_AXI_awlock  (dram0_axi_awlock  [           1*0 +:            1]),
-            .S_AXI_awprot  (dram0_axi_awprot  [           3*0 +:            3]),
-            .S_AXI_awqos   (dram0_axi_awqos   [           4*0 +:            4]),
-            .S_AXI_awready (dram0_axi_awready [           1*0 +:            1]),
-            .S_AXI_awregion(dram0_axi_awregion[           4*0 +:            4]),
-            .S_AXI_awsize  (dram0_axi_awsize  [           3*0 +:            3]),
-            .S_AXI_awvalid (dram0_axi_awvalid [           1*0 +:            1]),
-            .S_AXI_bid     (dram0_axi_bid     [           1*0 +:            1]),
-            .S_AXI_bready  (dram0_axi_bready  [           1*0 +:            1]),
-            .S_AXI_bresp   (dram0_axi_bresp   [           2*0 +:            2]),
-            .S_AXI_bvalid  (dram0_axi_bvalid  [           1*0 +:            1]),
-            .S_AXI_rdata   (dram0_axi_rdata   [  AXI_DWIDTH*0 +:   AXI_DWIDTH]),
-            .S_AXI_rid     (dram0_axi_rid     [           1*0 +:            1]),
-            .S_AXI_rlast   (dram0_axi_rlast   [           1*0 +:            1]),
-            .S_AXI_rready  (dram0_axi_rready  [           1*0 +:            1]),
-            .S_AXI_rresp   (dram0_axi_rresp   [           2*0 +:            2]),
-            .S_AXI_rvalid  (dram0_axi_rvalid  [           1*0 +:            1]),
-            .S_AXI_wdata   (dram0_axi_wdata   [  AXI_DWIDTH*0 +:   AXI_DWIDTH]),
-            .S_AXI_wlast   (dram0_axi_wlast   [           1*0 +:            1]),
-            .S_AXI_wready  (dram0_axi_wready  [           1*0 +:            1]),
-            .S_AXI_wstrb   (dram0_axi_wstrb   [AXI_DWIDTH/8*0 +: AXI_DWIDTH/8]),
-            .S_AXI_wvalid  (dram0_axi_wvalid  [           1*0 +:            1])
-          );
+          // Same clock on both sides, so no interconnect is needed
+          assign bank0_axi_awid    = {3'b0, dram0_axi_awid};
+          assign bank0_axi_awaddr  = dram0_axi_awaddr;
+          assign bank0_axi_awlen   = dram0_axi_awlen;
+          assign bank0_axi_awsize  = dram0_axi_awsize;
+          assign bank0_axi_awburst = dram0_axi_awburst;
+          assign bank0_axi_awlock  = dram0_axi_awlock;
+          assign bank0_axi_awcache = dram0_axi_awcache;
+          assign bank0_axi_awprot  = dram0_axi_awprot;
+          assign bank0_axi_awqos   = dram0_axi_awqos;
+          assign bank0_axi_awvalid = dram0_axi_awvalid;
+          assign dram0_axi_awready = bank0_axi_awready;
+          assign bank0_axi_wdata   = dram0_axi_wdata;
+          assign bank0_axi_wstrb   = dram0_axi_wstrb;
+          assign bank0_axi_wlast   = dram0_axi_wlast;
+          assign bank0_axi_wvalid  = dram0_axi_wvalid;
+          assign dram0_axi_wready  = bank0_axi_wready;
+          assign bank0_axi_bready  = dram0_axi_bready;
+          assign dram0_axi_bid     = bank0_axi_bid[0];
+          assign dram0_axi_bresp   = bank0_axi_bresp;
+          assign dram0_axi_bvalid  = bank0_axi_bvalid;
+          assign bank0_axi_arid    = {3'b0, dram0_axi_arid};
+          assign bank0_axi_araddr  = dram0_axi_araddr;
+          assign bank0_axi_arlen   = dram0_axi_arlen;
+          assign bank0_axi_arsize  = dram0_axi_arsize;
+          assign bank0_axi_arburst = dram0_axi_arburst;
+          assign bank0_axi_arlock  = dram0_axi_arlock;
+          assign bank0_axi_arcache = dram0_axi_arcache;
+          assign bank0_axi_arprot  = dram0_axi_arprot;
+          assign bank0_axi_arqos   = dram0_axi_arqos;
+          assign bank0_axi_arvalid = dram0_axi_arvalid;
+          assign dram0_axi_arready = bank0_axi_arready;
+          assign dram0_axi_rdata   = bank0_axi_rdata;
+          assign dram0_axi_rid     = bank0_axi_rid[0];
+          assign dram0_axi_rlast   = bank0_axi_rlast;
+          assign bank0_axi_rready  = dram0_axi_rready;
+          assign dram0_axi_rresp   = bank0_axi_rresp;
+          assign dram0_axi_rvalid  = bank0_axi_rvalid;
         end // gen_1x512
         else if (PORTS_PER_BANK == 2) begin : gen_2x512
           axi_inter_2x512_512_bd axi_inter_2x512_512_bd_i (
@@ -1249,8 +1174,8 @@ module x4xx_dram #(
             .M0_AXI_wready  (bank0_axi_wready                                 ),
             .M0_AXI_wstrb   (bank0_axi_wstrb                                  ),
             .M0_AXI_wvalid  (bank0_axi_wvalid                                 ),
-            .S0_AXI_ACLK    (dram_clk                                         ),
-            .S0_AXI_ARESETN (~dram_rst                                        ),
+            .S0_AXI_ACLK    (dram0_ui_clk                                     ),
+            .S0_AXI_ARESETN (~dram0_ui_clk_sync_rst                           ),
             .S0_AXI_araddr  (dram0_axi_araddr  [          32*0 +:           32]),
             .S0_AXI_arburst (dram0_axi_arburst [           2*0 +:            2]),
             .S0_AXI_arcache (dram0_axi_arcache [           4*0 +:            4]),
@@ -1361,7 +1286,7 @@ module x4xx_dram #(
         .c0_ddr4_dq             (dram0_dq                 ),
         .c0_ddr4_dqs_c          (dram0_dqs_c              ),
         .c0_ddr4_dqs_t          (dram0_dqs_t              ),
-        .c0_init_calib_complete (dram0_init_calib_complete),
+        .c0_init_calib_complete (),
         .c0_ddr4_ui_clk         (dram0_ui_clk             ),
         .c0_ddr4_ui_clk_sync_rst(dram0_ui_clk_sync_rst    ),
         .dbg_clk                (                         ),
@@ -1406,13 +1331,6 @@ module x4xx_dram #(
         .dbg_bus                (                         )
       );
 
-      synchronizer synchronizer_dram0 (
-        .clk(dram_clk                   ),
-        .rst(dram_rst                   ),
-        .in (dram0_init_calib_complete  ),
-        .out(dram0_init_calib_complete_d)
-      );
-
     end else begin : gen_dram_bank0_disable
       OBUFDS OBUFDS_i (
         .O (dram0_ck_t),
@@ -1430,7 +1348,7 @@ module x4xx_dram #(
       assign dram0_odt     = 1'b0;
       assign dram0_reset_n = 1'b1;
 
-      assign dram0_init_calib_complete_d = 1'b1;
+      assign dram0_ui_clk_sync_rst = 1'b1;
 
       assign dram0_axi_arready = {         1*PORTS_PER_BANK {1'b1}};
       assign dram0_axi_awready = {         1*PORTS_PER_BANK {1'b1}};
@@ -1450,7 +1368,6 @@ module x4xx_dram #(
     //-------------------------------------------------------------------------
 
     if (ENABLE_DRAM && NUM_BANKS == 2) begin : gen_dram_bank1
-      wire dram1_init_calib_complete;
 
       // DRAM IP AXI Interface
       wire [  3:0] bank1_axi_awid;
@@ -1535,8 +1452,8 @@ module x4xx_dram #(
             .M0_AXI_wready  (bank1_axi_wready                                 ),
             .M0_AXI_wstrb   (bank1_axi_wstrb                                  ),
             .M0_AXI_wvalid  (bank1_axi_wvalid                                 ),
-            .S0_AXI_ACLK    (dram1_clk                                        ),
-            .S0_AXI_ARESETN (~dram1_rst                                       ),
+            .S0_AXI_ACLK    (dram1_ui_clk                                     ),
+            .S0_AXI_ARESETN (~dram1_ui_clk_sync_rst                           ),
             .S0_AXI_araddr  (dram1_axi_araddr  [          32*0 +:           32]),
             .S0_AXI_arburst (dram1_axi_arburst [           2*0 +:            2]),
             .S0_AXI_arcache (dram1_axi_arcache [           4*0 +:            4]),
@@ -1660,8 +1577,8 @@ module x4xx_dram #(
             .M0_AXI_wready  (bank1_axi_wready                                 ),
             .M0_AXI_wstrb   (bank1_axi_wstrb                                  ),
             .M0_AXI_wvalid  (bank1_axi_wvalid                                 ),
-            .S0_AXI_ACLK    (dram1_clk                                        ),
-            .S0_AXI_ARESETN (~dram1_rst                                       ),
+            .S0_AXI_ACLK    (dram1_ui_clk                                     ),
+            .S0_AXI_ARESETN (~dram1_ui_clk_sync_rst                           ),
             .S0_AXI_araddr  (dram1_axi_araddr  [          32*0 +:           32]),
             .S0_AXI_arburst (dram1_axi_arburst [           2*0 +:            2]),
             .S0_AXI_arcache (dram1_axi_arcache [           4*0 +:            4]),
@@ -1826,90 +1743,44 @@ module x4xx_dram #(
       end // gen_axi_128
       else if (AXI_DWIDTH == 512) begin : gen_axi_512
         if (PORTS_PER_BANK == 1) begin : gen_axi_1x512
-          axi_inter_1x512_512_bd axi_inter_1x512_512_bd_i (
-            .M_AXI_ACLK    (dram1_ui_clk                                     ),
-            .M_AXI_ARESETN (~dram1_ui_clk_sync_rst                           ),
-            .M_AXI_araddr  (bank1_axi_araddr                                 ),
-            .M_AXI_arburst (bank1_axi_arburst                                ),
-            .M_AXI_arcache (bank1_axi_arcache                                ),
-            .M_AXI_arid    (bank1_axi_arid                                   ),
-            .M_AXI_arlen   (bank1_axi_arlen                                  ),
-            .M_AXI_arlock  (bank1_axi_arlock                                 ),
-            .M_AXI_arprot  (bank1_axi_arprot                                 ),
-            .M_AXI_arqos   (bank1_axi_arqos                                  ),
-            .M_AXI_arready (bank1_axi_arready                                ),
-            .M_AXI_arregion(                                                 ),
-            .M_AXI_arsize  (bank1_axi_arsize                                 ),
-            .M_AXI_arvalid (bank1_axi_arvalid                                ),
-            .M_AXI_awaddr  (bank1_axi_awaddr                                 ),
-            .M_AXI_awburst (bank1_axi_awburst                                ),
-            .M_AXI_awcache (bank1_axi_awcache                                ),
-            .M_AXI_awid    (bank1_axi_awid                                   ),
-            .M_AXI_awlen   (bank1_axi_awlen                                  ),
-            .M_AXI_awlock  (bank1_axi_awlock                                 ),
-            .M_AXI_awprot  (bank1_axi_awprot                                 ),
-            .M_AXI_awqos   (bank1_axi_awqos                                  ),
-            .M_AXI_awready (bank1_axi_awready                                ),
-            .M_AXI_awregion(                                                 ),
-            .M_AXI_awsize  (bank1_axi_awsize                                 ),
-            .M_AXI_awvalid (bank1_axi_awvalid                                ),
-            .M_AXI_bid     (bank1_axi_bid                                    ),
-            .M_AXI_bready  (bank1_axi_bready                                 ),
-            .M_AXI_bresp   (bank1_axi_bresp                                  ),
-            .M_AXI_bvalid  (bank1_axi_bvalid                                 ),
-            .M_AXI_rdata   (bank1_axi_rdata                                  ),
-            .M_AXI_rid     (bank1_axi_rid                                    ),
-            .M_AXI_rlast   (bank1_axi_rlast                                  ),
-            .M_AXI_rready  (bank1_axi_rready                                 ),
-            .M_AXI_rresp   (bank1_axi_rresp                                  ),
-            .M_AXI_rvalid  (bank1_axi_rvalid                                 ),
-            .M_AXI_wdata   (bank1_axi_wdata                                  ),
-            .M_AXI_wlast   (bank1_axi_wlast                                  ),
-            .M_AXI_wready  (bank1_axi_wready                                 ),
-            .M_AXI_wstrb   (bank1_axi_wstrb                                  ),
-            .M_AXI_wvalid  (bank1_axi_wvalid                                 ),
-            .S_AXI_ACLK    (dram1_clk                                        ),
-            .S_AXI_ARESETN (~dram1_rst                                       ),
-            .S_AXI_araddr  (dram1_axi_araddr  [          32*0 +:           32]),
-            .S_AXI_arburst (dram1_axi_arburst [           2*0 +:            2]),
-            .S_AXI_arcache (dram1_axi_arcache [           4*0 +:            4]),
-            .S_AXI_arid    (dram1_axi_arid    [           1*0 +:            1]),
-            .S_AXI_arlen   (dram1_axi_arlen   [           8*0 +:            8]),
-            .S_AXI_arlock  (dram1_axi_arlock  [           1*0 +:            1]),
-            .S_AXI_arprot  (dram1_axi_arprot  [           3*0 +:            3]),
-            .S_AXI_arqos   (dram1_axi_arqos   [           4*0 +:            4]),
-            .S_AXI_arready (dram1_axi_arready [           1*0 +:            1]),
-            .S_AXI_arregion(dram1_axi_arregion[           4*0 +:            4]),
-            .S_AXI_arsize  (dram1_axi_arsize  [           3*0 +:            3]),
-            .S_AXI_arvalid (dram1_axi_arvalid [           1*0 +:            1]),
-            .S_AXI_awaddr  (dram1_axi_awaddr  [          32*0 +:           32]),
-            .S_AXI_awburst (dram1_axi_awburst [           2*0 +:            2]),
-            .S_AXI_awcache (dram1_axi_awcache [           4*0 +:            4]),
-            .S_AXI_awid    (dram1_axi_awid    [           1*0 +:            1]),
-            .S_AXI_awlen   (dram1_axi_awlen   [           8*0 +:            8]),
-            .S_AXI_awlock  (dram1_axi_awlock  [           1*0 +:            1]),
-            .S_AXI_awprot  (dram1_axi_awprot  [           3*0 +:            3]),
-            .S_AXI_awqos   (dram1_axi_awqos   [           4*0 +:            4]),
-            .S_AXI_awready (dram1_axi_awready [           1*0 +:            1]),
-            .S_AXI_awregion(dram1_axi_awregion[           4*0 +:            4]),
-            .S_AXI_awsize  (dram1_axi_awsize  [           3*0 +:            3]),
-            .S_AXI_awvalid (dram1_axi_awvalid [           1*0 +:            1]),
-            .S_AXI_bid     (dram1_axi_bid     [           1*0 +:            1]),
-            .S_AXI_bready  (dram1_axi_bready  [           1*0 +:            1]),
-            .S_AXI_bresp   (dram1_axi_bresp   [           2*0 +:            2]),
-            .S_AXI_bvalid  (dram1_axi_bvalid  [           1*0 +:            1]),
-            .S_AXI_rdata   (dram1_axi_rdata   [  AXI_DWIDTH*0 +:   AXI_DWIDTH]),
-            .S_AXI_rid     (dram1_axi_rid     [           1*0 +:            1]),
-            .S_AXI_rlast   (dram1_axi_rlast   [           1*0 +:            1]),
-            .S_AXI_rready  (dram1_axi_rready  [           1*0 +:            1]),
-            .S_AXI_rresp   (dram1_axi_rresp   [           2*0 +:            2]),
-            .S_AXI_rvalid  (dram1_axi_rvalid  [           1*0 +:            1]),
-            .S_AXI_wdata   (dram1_axi_wdata   [  AXI_DWIDTH*0 +:   AXI_DWIDTH]),
-            .S_AXI_wlast   (dram1_axi_wlast   [           1*0 +:            1]),
-            .S_AXI_wready  (dram1_axi_wready  [           1*0 +:            1]),
-            .S_AXI_wstrb   (dram1_axi_wstrb   [AXI_DWIDTH/8*0 +: AXI_DWIDTH/8]),
-            .S_AXI_wvalid  (dram1_axi_wvalid  [           1*0 +:            1])
-          );
+          // Same clock on both sides, so no interconnect is needed
+          assign bank1_axi_awid    = {3'b0, dram1_axi_awid};
+          assign bank1_axi_awaddr  = dram1_axi_awaddr;
+          assign bank1_axi_awlen   = dram1_axi_awlen;
+          assign bank1_axi_awsize  = dram1_axi_awsize;
+          assign bank1_axi_awburst = dram1_axi_awburst;
+          assign bank1_axi_awlock  = dram1_axi_awlock;
+          assign bank1_axi_awcache = dram1_axi_awcache;
+          assign bank1_axi_awprot  = dram1_axi_awprot;
+          assign bank1_axi_awqos   = dram1_axi_awqos;
+          assign bank1_axi_awvalid = dram1_axi_awvalid;
+          assign dram1_axi_awready = bank1_axi_awready;
+          assign bank1_axi_wdata   = dram1_axi_wdata;
+          assign bank1_axi_wstrb   = dram1_axi_wstrb;
+          assign bank1_axi_wlast   = dram1_axi_wlast;
+          assign bank1_axi_wvalid  = dram1_axi_wvalid;
+          assign dram1_axi_wready  = bank1_axi_wready;
+          assign bank1_axi_bready  = dram1_axi_bready;
+          assign dram1_axi_bid     = bank1_axi_bid[0];
+          assign dram1_axi_bresp   = bank1_axi_bresp;
+          assign dram1_axi_bvalid  = bank1_axi_bvalid;
+          assign bank1_axi_arid    = {3'b0, dram1_axi_arid};
+          assign bank1_axi_araddr  = dram1_axi_araddr;
+          assign bank1_axi_arlen   = dram1_axi_arlen;
+          assign bank1_axi_arsize  = dram1_axi_arsize;
+          assign bank1_axi_arburst = dram1_axi_arburst;
+          assign bank1_axi_arlock  = dram1_axi_arlock;
+          assign bank1_axi_arcache = dram1_axi_arcache;
+          assign bank1_axi_arprot  = dram1_axi_arprot;
+          assign bank1_axi_arqos   = dram1_axi_arqos;
+          assign bank1_axi_arvalid = dram1_axi_arvalid;
+          assign dram1_axi_arready = bank1_axi_arready;
+          assign dram1_axi_rdata   = bank1_axi_rdata;
+          assign dram1_axi_rid     = bank1_axi_rid[0];
+          assign dram1_axi_rlast   = bank1_axi_rlast;
+          assign bank1_axi_rready  = dram1_axi_rready;
+          assign dram1_axi_rresp   = bank1_axi_rresp;
+          assign dram1_axi_rvalid  = bank1_axi_rvalid;
         end // gen_axi_1x512
         else if (PORTS_PER_BANK == 2) begin : gen_axi_2x512
           axi_inter_2x512_512_bd axi_inter_2x512_512_bd_i (
@@ -1954,8 +1825,8 @@ module x4xx_dram #(
             .M0_AXI_wready  (bank1_axi_wready                                 ),
             .M0_AXI_wstrb   (bank1_axi_wstrb                                  ),
             .M0_AXI_wvalid  (bank1_axi_wvalid                                 ),
-            .S0_AXI_ACLK    (dram1_clk                                        ),
-            .S0_AXI_ARESETN (~dram1_rst                                       ),
+            .S0_AXI_ACLK    (dram1_ui_clk                                     ),
+            .S0_AXI_ARESETN (~dram1_ui_clk_sync_rst                           ),
             .S0_AXI_araddr  (dram1_axi_araddr  [          32*0 +:           32]),
             .S0_AXI_arburst (dram1_axi_arburst [           2*0 +:            2]),
             .S0_AXI_arcache (dram1_axi_arcache [           4*0 +:            4]),
@@ -2066,7 +1937,7 @@ module x4xx_dram #(
         .c0_ddr4_dq             (dram1_dq                 ),
         .c0_ddr4_dqs_c          (dram1_dqs_c              ),
         .c0_ddr4_dqs_t          (dram1_dqs_t              ),
-        .c0_init_calib_complete (dram1_init_calib_complete),
+        .c0_init_calib_complete (),
         .c0_ddr4_ui_clk         (dram1_ui_clk             ),
         .c0_ddr4_ui_clk_sync_rst(dram1_ui_clk_sync_rst    ),
         .dbg_clk                (                         ),
@@ -2111,13 +1982,6 @@ module x4xx_dram #(
         .dbg_bus                (                         )
       );
 
-      synchronizer synchronizer_dram1 (
-        .clk(dram_clk                   ),
-        .rst(dram_rst                   ),
-        .in (dram1_init_calib_complete  ),
-        .out(dram1_init_calib_complete_d)
-      );
-
     end else begin : gen_dram_bank1_disable
       OBUFDS OBUFDS_i (
         .O (dram1_ck_t),
@@ -2134,8 +1998,6 @@ module x4xx_dram #(
       assign dram1_cke     = 1'b0;
       assign dram1_odt     = 1'b0;
       assign dram1_reset_n = 1'b1;
-
-      assign dram1_init_calib_complete_d = 1'b1;
 
       assign dram1_ui_clk_sync_rst = 1'b1;
 

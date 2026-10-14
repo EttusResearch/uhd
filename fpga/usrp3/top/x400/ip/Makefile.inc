@@ -14,7 +14,6 @@ include $(IP_DIR)/axi_inter_4x64_512_bd/Makefile.inc
 include $(IP_DIR)/axi_inter_1x128_512_bd/Makefile.inc
 include $(IP_DIR)/axi_inter_2x128_512_bd/Makefile.inc
 include $(IP_DIR)/axi_inter_4x128_512_bd/Makefile.inc
-include $(IP_DIR)/axi_inter_1x512_512_bd/Makefile.inc
 include $(IP_DIR)/axi_inter_2x512_512_bd/Makefile.inc
 include $(IP_DIR)/axi64_4k_2clk_fifo/Makefile.inc
 include $(IP_DIR)/eth_100g_bd/Makefile.inc
@@ -61,7 +60,6 @@ $(IP_AXI_INTER_4X64_512_BD_SRCS) \
 $(IP_AXI_INTER_1X128_512_BD_SRCS) \
 $(IP_AXI_INTER_2X128_512_BD_SRCS) \
 $(IP_AXI_INTER_4X128_512_BD_SRCS) \
-$(IP_AXI_INTER_1X512_512_BD_SRCS) \
 $(IP_AXI_INTER_2X512_512_BD_SRCS) \
 $(IP_100G_BD_SRCS) \
 $(IP_100G_HDL_SRCS) \
@@ -137,7 +135,6 @@ $(BD_AXI_INTER_4x64_512_BD_OUTS) \
 $(BD_AXI_INTER_1X128_512_BD_OUTS) \
 $(BD_AXI_INTER_2X128_512_BD_OUTS) \
 $(BD_AXI_INTER_4x128_512_BD_OUTS) \
-$(BD_AXI_INTER_1X512_512_BD_OUTS) \
 $(BD_AXI_INTER_2X512_512_BD_OUTS) \
 $(BD_100G_BD_OUTS) \
 $(BD_AXI_ETH_DMA_BD_OUTS)
