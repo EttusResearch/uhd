@@ -35,6 +35,10 @@ if(MSVC)
         ${Adrv903xSourceFiles}
         PROPERTIES COMPILE_FLAGS "/wd4244 /wd4267"
     )
+    set_property(SOURCE ${Adrv903xSourceFiles}
+        APPEND PROPERTY COMPILE_OPTIONS
+        "/FI${UHD_SOURCE_DIR}/lib/include/uhdlib/utils/msvc_disable_conversion_warnings.hpp"
+    )
 endif()
 
 LIBUHD_APPEND_SOURCES(

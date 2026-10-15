@@ -178,7 +178,14 @@ if(ENABLE_MPMD)
             ${CMAKE_CURRENT_BINARY_DIR}/mpm_client.cpp
             ${CMAKE_CURRENT_BINARY_DIR}/mpm_server.pb.cc
             ${CMAKE_CURRENT_BINARY_DIR}/mpm_server.grpc.pb.cc
-            PROPERTIES COMPILE_FLAGS "/wd4267"
+            PROPERTIES COMPILE_FLAGS "/wd4244 /wd4267"
+        )
+        set_property(SOURCE
+            ${CMAKE_CURRENT_BINARY_DIR}/mpm_client.cpp
+            ${CMAKE_CURRENT_BINARY_DIR}/mpm_server.pb.cc
+            ${CMAKE_CURRENT_BINARY_DIR}/mpm_server.grpc.pb.cc
+            APPEND PROPERTY COMPILE_OPTIONS
+            "/FI${UHD_SOURCE_DIR}/lib/include/uhdlib/utils/msvc_disable_conversion_warnings.hpp"
         )
     endif()
 endif(ENABLE_MPMD)

@@ -296,6 +296,7 @@ if(MSVC)
     )
     # Enable multi-threaded build and increase the number of addressable sections in an .obj file.
     add_compile_options(/MP /bigobj)
+    add_compile_options(/we4244 /we4267)
 endif(MSVC)
 
 if(CYGWIN)
