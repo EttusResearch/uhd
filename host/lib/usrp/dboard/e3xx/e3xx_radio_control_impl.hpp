@@ -198,6 +198,8 @@ protected:
 
     virtual uint32_t get_idle_switches() = 0;
 
+    virtual uint32_t get_fdx_switches(const uint32_t rx_regs, const uint32_t tx_regs) = 0;
+
     virtual uint32_t get_tx_led()   = 0;
     virtual uint32_t get_rx_led()   = 0;
     virtual uint32_t get_txrx_led() = 0;

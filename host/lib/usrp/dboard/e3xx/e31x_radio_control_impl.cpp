@@ -172,6 +172,12 @@ uint32_t e31x_radio_control_impl::get_idle_switches()
     return idle_regs;
 }
 
+uint32_t e31x_radio_control_impl::get_fdx_switches(
+    const uint32_t rx_regs, const uint32_t tx_regs)
+{
+    return rx_regs | tx_regs;
+}
+
 uint32_t e31x_radio_control_impl::get_idle_led()
 {
     return 0;

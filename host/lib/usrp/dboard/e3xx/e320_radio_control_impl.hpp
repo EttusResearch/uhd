@@ -115,6 +115,8 @@ protected:
 
     uint32_t get_idle_switches() override;
 
+    uint32_t get_fdx_switches(const uint32_t rx_regs, const uint32_t tx_regs) override;
+
     uint32_t get_tx_led() override;
     uint32_t get_rx_led() override;
     uint32_t get_txrx_led() override;

@@ -560,12 +560,13 @@ void e3xx_radio_control_impl::_set_atr_bits(const size_t chan)
     const auto rx_ant        = radio_control_impl::get_rx_antenna(chan);
     const uint32_t rx_regs   = this->get_rx_switches(chan, rx_freq, rx_ant);
     const uint32_t tx_regs   = this->get_tx_switches(chan, tx_freq);
+    const uint32_t fdx_regs  = this->get_fdx_switches(rx_regs, tx_regs);
     const uint32_t idle_regs = this->get_idle_switches();
 
     _db_gpio[chan]->set_atr_reg(usrp::gpio_atr::ATR_REG_IDLE, idle_regs);
     _db_gpio[chan]->set_atr_reg(usrp::gpio_atr::ATR_REG_RX_ONLY, rx_regs);
     _db_gpio[chan]->set_atr_reg(usrp::gpio_atr::ATR_REG_TX_ONLY, tx_regs);
-    _db_gpio[chan]->set_atr_reg(usrp::gpio_atr::ATR_REG_FULL_DUPLEX, rx_regs | tx_regs);
+    _db_gpio[chan]->set_atr_reg(usrp::gpio_atr::ATR_REG_FULL_DUPLEX, fdx_regs);
 
     // The LED signal names are reversed, but are consistent with the schematic
     const bool is_txrx = rx_ant == "TX/RX";
