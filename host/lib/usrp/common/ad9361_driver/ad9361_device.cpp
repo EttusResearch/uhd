@@ -13,6 +13,7 @@
 #include "ad9361_synth_lut.h"
 #include <uhd/exception.hpp>
 #include <uhd/utils/log.hpp>
+#include <uhd/utils/scope_exit.hpp>
 #include <stdint.h>
 #include <boost/format.hpp>
 #include <boost/scoped_array.hpp>
@@ -2163,6 +2164,13 @@ double ad9361_device_t::tune(direction_t direction, const double value)
     if (std::abs(last_cal_freq - tune_freq) > AD9361_CAL_VALID_WINDOW) {
         /* Run the calibration algorithms. */
         if (direction == RX) {
+            // Ensure the Rx channels are enabled while running the cals
+            auto restore_rxfilt =
+                uhd::utils::scope_exit::make([this, orig_rxfilt = _regs.rxfilt]() {
+                    // Restore to the original state after calibrations are done or error.
+                    _io_iface->poke8(0x003, orig_rxfilt);
+                });
+            _io_iface->poke8(0x003, _regs.rxfilt | 0xC0);
             _calibrate_rf_dc_offset();
             if (!_use_iq_balance_tracking)
                 _calibrate_rx_quadrature();
