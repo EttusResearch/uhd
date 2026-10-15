@@ -175,7 +175,12 @@ uint32_t e31x_radio_control_impl::get_idle_switches()
 uint32_t e31x_radio_control_impl::get_fdx_switches(
     const uint32_t rx_regs, const uint32_t tx_regs)
 {
-    return rx_regs | tx_regs;
+    // When in full-duplex the T/R switch field must come from the TX
+    // ATR register only. Otherwise, in the TX low-band case with the RX
+    // antenna set to TX/RX, the OR'd result incorrectly selects the TX
+    // high-band path resulting in heavily attenuated output power
+    constexpr uint32_t vctxrx_sw_mask = 0x3 << VCTXRX_SW_SHIFT;
+    return (rx_regs & ~vctxrx_sw_mask) | tx_regs;
 }
 
 uint32_t e31x_radio_control_impl::get_idle_led()
