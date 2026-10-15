@@ -477,7 +477,7 @@ jobs:
             if [ -n "$USRP_EMB_TARGET_IP" ]; then
               PROBE_ARGS="$PROBE_ARGS,mgmt_addr=$USRP_EMB_TARGET_IP"
             fi
-            sudo -E LD_LIBRARY_PATH="$LD_LIBRARY_PATH" uhd_usrp_probe --args "$PROBE_ARGS"
+            sudo -E LD_LIBRARY_PATH="$LD_LIBRARY_PATH" "$(Build.BinariesDirectory)/uhddev/build-installed/bin/uhd_usrp_probe" --args "$PROBE_ARGS"
             set +e
           fi
           # Disable creation of __pycache__ files using -B to avoid errors on clean up during next run
@@ -601,7 +601,7 @@ jobs:
               if [ -n "$USRP_EMB_TARGET_IP" ]; then
                 PROBE_ARGS="$PROBE_ARGS,mgmt_addr=$USRP_EMB_TARGET_IP"
               fi
-              sudo -E LD_LIBRARY_PATH="$LD_LIBRARY_PATH" uhd_usrp_probe --args "$PROBE_ARGS"
+              sudo -E LD_LIBRARY_PATH="$LD_LIBRARY_PATH" "$(Build.BinariesDirectory)/uhddev/build-installed/bin/uhd_usrp_probe" --args "$PROBE_ARGS"
               set +e
             fi
             # Disable creation of __pycache__ files using -B to avoid errors on clean up during next run
