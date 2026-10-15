@@ -444,7 +444,7 @@ Selecting another compiler is as simple as changing the CC and CXX pre-arguments
 - After installing, you might want to download the FPGA images packages by running
   `uhd_images_downloader` on the command line, or one of these executables (the actual path may differ based on your installation):
   + Linux: /usr/local/lib/uhd/utils/uhd_images_downloader.py
-  + Windows: C:\\Program Files\\share\\uhd\\utils\\uhd_images_downloader.py
+  + Windows: C:\\Program Files\\UHD\\lib\\uhd\\utils\\uhd_images_downloader.py
   + Mac OS X: In MacPorts, when UHD is installed the images are automatically downloaded and installed into their proper location. For any other package manager or install method, you should execute the uhd_images_downloader.py script to get the images installed appropriately.
 
 - For USB-Based devices, make sure to read \ref transport_usb for platform-specific post-installation tasks.

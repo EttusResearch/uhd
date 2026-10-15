@@ -21,7 +21,10 @@ You can use these examples as templates for your own applications, as diagnostic
 The UHD example programs are installed in the `examples` directory within the UHD installation.
 
 - **Linux:**
-  - The default installation path is `/usr/lib/uhd/examples` (or `/usr/libexec/uhd/examples`).
+  - The default installation path is:
+    - Ubuntu/Debian packages: `/usr/libexec/uhd/examples`
+    - Fedora/Red Hat packages: `/usr/lib64/uhd/examples`
+    - Built from source: `/usr/local/lib/uhd/examples`
 - **Windows:**
   - The default installation path is `C:\Program Files\UHD\lib\uhd\examples`.
 

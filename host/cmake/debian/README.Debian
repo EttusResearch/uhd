@@ -37,7 +37,7 @@ uhd-host:
  uhd_usrp_probe commands for locating and examining USRP devices,  as well
  as other utilities.
 
- Also, under /usr/lib/uhd/ are examples, tests and utils
+ Also, under /usr/libexec/uhd/ are examples, tests and utils
  directories. The utils include tools for managing the
  flash memory or EEPROM configuration of various USRPs.
 

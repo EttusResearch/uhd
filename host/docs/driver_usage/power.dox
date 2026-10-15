@@ -195,8 +195,8 @@ that it is possible to use a calibrated USRP as power meter / signal generator.
 A calibrated USRP can thus be used to calibrate another USRP.
 
 The calibration is performed using the `uhd_power_cal.py` utility, which is
-usually installed into the utilities directory (for example, `/usr/lib/uhd/utils`
-on some Linux distributions). It requires the Python API of UHD.
+installed with the UHD Python module (for example, into
+`<Python path>/site-packages/uhd/utils/`). It requires the Python API of UHD.
 
 The tool will control both the DUT (i.e., the USRP that is to be calibrated) as
 well as the measurement device (power meter or signal generator).
