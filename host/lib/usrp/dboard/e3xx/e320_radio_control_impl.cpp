@@ -162,7 +162,11 @@ uint32_t e320_radio_control_impl::get_idle_switches()
 uint32_t e320_radio_control_impl::get_fdx_switches(
     const uint32_t rx_regs, const uint32_t tx_regs)
 {
-    return rx_regs | tx_regs;
+    // In full duplex, the T/R switch field must come from only the TX ATR reg,
+    // otherwise TX will feed directly into the receiver when the RX antenna is
+    // set to TX/RX
+    constexpr uint32_t trx_sw_mask = 0x7 << TRX_SW_SHIFT;
+    return (rx_regs & ~trx_sw_mask) | tx_regs;
 }
 
 uint32_t e320_radio_control_impl::get_idle_led()
