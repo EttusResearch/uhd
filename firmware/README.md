@@ -53,9 +53,20 @@ __Tools:__ zpu-gcc, cmake
 
 This code requires the gcc-zpu tool-chain which can be found here:
 
-http://opensource.zylin.com/zpudownload.html
+https://github.com/zylin/zpugcc
 
-zpu-elf-gcc should be in your `$PATH`
+Installation of gcc-zpu (Ubuntu):
+- Get dependencies: `sudo apt-get install gettext flex bison`
+- `git clone https://github.com/zylin/zpugcc.git`
+- `cd zpugcc/toolchain`
+- `sh fixperm.sh`
+- `. env.sh`
+- MODIFY build.sh: add `export CC="gcc -std=gnu89 -fgnu89-inline"` at the beginning
+- Run `sh build.sh`
+- `tar -cjvf zpugcclinux_unstable.tar.bz2 install`
+
+
+zpu-elf-gcc should be in your `$PATH`, re-run `. env.sh` in a new shell.
 
 __Build Instructions:__
 

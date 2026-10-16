@@ -18,13 +18,10 @@
 ########################################################################
 # setup project and compiler
 ########################################################################
-# In a pinch, this will work with older CMake versions too (down to 2.6),
-# but we set it to 3.5 to also work with newer CMake versions (4 and above).
-cmake_minimum_required(VERSION 3.5)
-#force the compiler because the check wont use the special flag below
-include(CMakeForceCompiler)
+cmake_minimum_required(VERSION 3.12)
 set(CMAKE_SYSTEM_NAME Generic)
-CMAKE_FORCE_C_COMPILER(zpu-elf-gcc GNU)
+set(CMAKE_C_COMPILER zpu-elf-gcc)
+set(CMAKE_C_FLAGS_INIT "-phi")
 project(USRP3_FW C)
 
 set(UHD_VERSION_HASH "0" CACHE STRING "UHD Version Hash")
@@ -37,7 +34,7 @@ add_definitions(-DUHD_VERSION_HASH=0x${UHD_VERSION_HASH})
 
 include_directories(include)
 
-find_package(PythonInterp)
+find_package(Python3 COMPONENTS Interpreter REQUIRED)
 
 ########################################################################
 # lwIP header include dirs
@@ -64,7 +61,6 @@ include_directories(
 ########################################################################
 # misc flags for the gcc compiler
 ########################################################################
-set(CMAKE_C_FLAGS -phi) #always needed compile time and link time
 add_definitions(-Os)
 add_definitions(--std=gnu99)
 add_definitions(-Wall)
@@ -137,7 +133,7 @@ macro(GEN_OUTPUTS target pretty_name)
     #command to create a coe from bin
     add_custom_command(
         OUTPUT ${name}.coe DEPENDS ${name}.bin
-        COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_SOURCE_DIR}/utils/bin_to_coe.py ${name}.bin ${name}.coe
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/utils/bin_to_coe.py ${name}.bin ${name}.coe
     )
     #add a top level target for output files
     add_custom_target(
