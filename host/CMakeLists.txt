@@ -5,9 +5,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 
-# NOTE! If you change the version in the following line, also change
-# UHD_CMAKE_MIN_VERSION in UHDMinDepVersions. (This won't take a variable).
-cmake_minimum_required(VERSION 3.12)
+# Note: All other minimums are in UHDMinDepVersions.cmake, but you can't use a
+# variable here.
+cmake_minimum_required(VERSION 3.22)
 if(POLICY CMP0048)
   cmake_policy(SET CMP0048 NEW) # Suppress Version warnings
 endif(POLICY CMP0048)

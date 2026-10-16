@@ -38,7 +38,7 @@ Other compilers (or lower versions) may work, but are not tested.
 ### CMake
 
 - **Purpose:** generates project build files
-- **Minimum Version:** @UHD_CMAKE_MIN_VERSION@
+- **Minimum Version:** @CMAKE_MINIMUM_REQUIRED_VERSION@
 - **Usage:** build time (required)
 - **Download URL:** http://www.cmake.org/cmake/resources/software.html
 
