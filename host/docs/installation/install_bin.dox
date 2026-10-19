@@ -199,7 +199,7 @@ We provide UHD binary installers for Ubuntu and Fedora users for every stable re
 Typically, we will provide binaries for latest two LTS versions of Ubuntu, and for the
 latest two versions of Fedora. Live CD/DVD/USBs are not supported.
 
-The latest versions of these binaries can be downloaded from here: http://files.ettus.com/binaries/uhd_stable/latest_release/
+The latest versions of these binaries can be downloaded from here: https://files.ettus.com/#/binaries/uhd/latest_release
 
 \subsubsection install_linux_ourbins_ubuntu Ubuntu
 
@@ -211,20 +211,11 @@ Copy and paste these commands into your terminal. This will install UHD software
 
 \subsubsection install_linux_ourbins_fedora Fedora
 
-\b Note: You might want to run the following command if you're updating repositories:
+Download the RPM for your Fedora release from the link above, then install it
+with `dnf`, which also installs the required dependencies from the Fedora
+repositories:
 
-    yum clean metadata all
-
-Create the file /etc/yum.repos.d/ettus.repo. Copy this into the file:
-
-    [ettus-uhd-stable-repo]
-    name=Ettus Research - UHD Stable $releasever-$basearchthon serial timeout
-    baseurl=http://files.ettus.com/binaries/uhd/repo/uhd/fedora/$releasever/$basearch
-    gpgcheck=0
-
-Run the following commands:
-
-    sudo yum --enablerepo='ettus-uhd-stable-repo' install uhd
+    sudo dnf install ./<rpm-file>
 
 \subsection install_linux_pybombs Using PyBOMBS
 
