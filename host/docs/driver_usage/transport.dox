@@ -177,7 +177,10 @@ values, run the following commands: :
     sudo sysctl -w net.core.rmem_max=<new value>
     sudo sysctl -w net.core.wmem_max=<new value>
 
-Set the values permanently by editing `/etc/sysctl.conf`.
+To set the values permanently, put them in a file in `/etc/sysctl.d/`.
+These limits apply to all processes on the system. The `uhd-host` package
+from the Ettus Research PPA already sets them (see
+\ref install_linux_ourbins_ubuntu_syschanges).
 
 It is also possible to tune the network interface controller (NIC)
 by using ethtool. Increasing the number of descriptors for TX or RX can

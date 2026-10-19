@@ -4,22 +4,61 @@ UHD, the "Universal Software Radio Peripheral" hardware driver on Debian:
 usrp group
 ----------
 
-The Debian uhd-host package installs a usrp group.
-This provides two main benefits:
- - Access control:
-    The udev rules limit access to members of the group
-    (at least for USB attached USRPs).
- - Real Time Priority privilege:
-    The pam limits setting allows UHD to boost the
-    thread scheduling priority for usrp group members.
+The uhd-host package creates a usrp group and installs
+/etc/security/limits.d/uhd.conf, which lets members of the group
+run threads at real-time priority (rtprio 99) so UHD can boost
+its thread scheduling priority. A member can use this to starve
+other processes on the system, so only add trusted users.
 
-To avail yourself of these benefits, add your username
-to the usrp group, perhaps by running, as root something like:
+The udev rules currently do not restrict device access to this
+group: they give all local users access to USB-attached USRPs.
+
+To add a user to the group, run as root something like:
 
     adduser myusername usrp
 
 substituting your user name for myusername.
 Settings will not take effect until the user has logged in and out.
+To revoke the privilege, remove the user from the group or edit
+/etc/security/limits.d/uhd.conf (local edits are kept on upgrade).
+
+
+Network socket buffers
+----------------------
+
+The uhd-host package installs /usr/lib/sysctl.d/50-uhd-usrp2.conf,
+which sets net.core.rmem_max and net.core.wmem_max so UHD can use
+larger socket buffers. These are system-wide caps: any process can
+request socket buffers up to these sizes, while processes that do not
+ask keep the default sizes. To override them, create
+/etc/sysctl.d/50-uhd-usrp2.conf with your own values (it replaces the
+packaged file and is kept on upgrade), or disable them by running as
+root:
+
+    ln -s /dev/null /etc/sysctl.d/50-uhd-usrp2.conf
+
+Changes take effect at the next boot.
+
+Installing or upgrading uhd-host applies the packaged values
+immediately, even if you have overridden or masked them. Reboot
+afterwards, or restore your values by running as root:
+
+    sysctl -w net.core.rmem_max=<value> net.core.wmem_max=<value>
+
+
+Removing uhd-host
+-----------------
+
+"apt remove uhd-host" keeps /etc/security/limits.d/uhd.conf, so
+members of the usrp group keep the real-time priority privilege.
+"apt purge uhd-host" removes that file. Neither removes the usrp
+group itself; if it is no longer needed, run as root:
+
+    delgroup usrp
+
+Group changes take effect when users log in again. The socket
+buffer limits stay in effect until the next boot. Any files you
+created in /etc/sysctl.d/ are not removed.
 
 
 Multiple packages

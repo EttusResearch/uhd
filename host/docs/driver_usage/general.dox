@@ -268,6 +268,11 @@ Replace `GROUP` with a group in which your user is a member. You may need
 to log out and log back into the account for the settings to take effect.
 In most Linux distributions, a list of groups and group members can be found in the file `/etc/group`.
 
+Members of such a group can use real-time priority to starve other processes,
+so only grant it to trusted users. The `uhd-host` package from the Ettus
+Research PPA already grants it to the `usrp` group (see
+\ref install_linux_ourbins_ubuntu_syschanges).
+
 \section general_misc Miscellaneous Notes
 
 \subsection general_misc_dynamic Support for dynamically loadable modules

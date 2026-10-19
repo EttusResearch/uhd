@@ -209,6 +209,38 @@ Copy and paste these commands into your terminal. This will install UHD software
     sudo apt-get update
     sudo apt-get install libuhd-dev uhd-host
 
+\paragraph install_linux_ourbins_ubuntu_syschanges System changes made by uhd-host
+
+Besides installing files, the `uhd-host` package changes the following
+system-wide settings:
+
+- <b>Real-time scheduling for the `usrp` group:</b> The package creates the
+  `usrp` group and installs `/etc/security/limits.d/uhd.conf`, which lets
+  members of that group run threads at real-time priority (see
+  \ref general_threading_prio). A member can use this to starve other
+  processes on the system, so only add trusted users, e.g.
+  `sudo adduser $USER usrp`, then log out and back in. To revoke the
+  privilege, remove users from the group or edit
+  `/etc/security/limits.d/uhd.conf`; local edits are kept on upgrade.
+- <b>Socket buffer limits:</b> The package installs
+  `/usr/lib/sysctl.d/50-uhd-usrp2.conf`, which sets `net.core.rmem_max` and
+  `net.core.wmem_max` so UHD can use larger socket buffers (see
+  \ref transport_udp_linux). These are system-wide caps: any process can
+  request socket buffers up to these sizes, while processes that do not ask
+  keep the default sizes. To override them, create
+  `/etc/sysctl.d/50-uhd-usrp2.conf` with your own values (it replaces the
+  packaged file and is kept on upgrade), or disable them with
+  `sudo ln -s /dev/null /etc/sysctl.d/50-uhd-usrp2.conf`. Overrides and masks
+  take effect at the next boot. Installing or upgrading the package applies
+  the packaged values immediately, regardless of overrides; reboot afterwards,
+  or set your values again with `sudo sysctl -w` (see \ref transport_udp_linux).
+
+Removing the package with `apt remove` keeps
+`/etc/security/limits.d/uhd.conf`, so `usrp` group members keep real-time
+priority; use `sudo apt purge uhd-host` to remove it. The `usrp` group itself
+is never removed (use `sudo delgroup usrp` if no longer needed), and the
+socket buffer limits stay in effect until the next boot.
+
 \subsubsection install_linux_ourbins_fedora Fedora
 
 Download the RPM for your Fedora release from the link above, then install it
