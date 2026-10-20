@@ -26,8 +26,14 @@ steps:
     if [[ "${{ parameters.cmake_args }}" != " " ]]; then
       echo "Adding additional cmake args: ${{ parameters.cmake_args }}"
     fi
+    python3_executable=$(rpm --eval '%{python3}') || exit 1
+    if [[ "$python3_executable" != /* || ! -x "$python3_executable" ]]; then
+      echo "RPM python3 macro did not resolve to an executable: $python3_executable" >&2
+      exit 1
+    fi
     cmake \
       -DCMAKE_INSTALL_PREFIX=/usr \
+      -DRUNTIME_PYTHON_EXECUTABLE="$python3_executable" \
       $UHD_CI_CMAKE_OPTIONS \
       -DUNDERSCORE_UHD_VERSION=ON \
       -DENABLE_DPDK=OFF \
