@@ -21,6 +21,9 @@ parameters:
 - name: runX410X4400RfSubset
   type: boolean
   default: false
+- name: runRateLimiterTest
+  type: boolean
+  default: false
 - name: forceIQCorrections
   type: boolean
   default: false
@@ -243,7 +246,7 @@ jobs:
       dig -x $(sfp0ip) +short
       dig -x $USRP_EMB_TARGET_IP +short
     displayName: Set sfp0 IP
-    condition: and(succeeded(), or( and(${{ parameters.runDevTest }}, ne(variables.sfp0ip, '')), ${{ parameters.runPyTest }}))
+    condition: and(succeeded(), or( and(${{ parameters.runDevTest }}, ne(variables.sfp0ip, '')), ${{ parameters.runPyTest }}, ${{ parameters.runRateLimiterTest }}))
 
   - script: |
       dig -x $USRP_EMB_TARGET_IP +short
@@ -455,6 +458,17 @@ jobs:
         testLength: ${{ parameters.testLength }}
         warmUpAfterBoot: ${{ parameters.warmUpAfterBoot }}
         toolset: ${{ parameters.toolset }}
+
+  - ${{ if parameters.runRateLimiterTest }}:
+    - template: ../../steps-rate-limiter-test.yml
+      parameters:
+        dutType: $(pytestDUT)
+        uhdInstallPath: $(uhd_artifact_directory)/uhddev-$(testOS)-${{ parameters.toolset }}/uhddev/build-installed
+        uhdFpgaArtifactSource: ${{ parameters.uhdFpgaArtifactSource }}
+        fpga_imgs_source: ${{ parameters.fpga_imgs_source }}
+        uhdArgs: type=$(dutType),addr=$(USRP_EMB_TARGET_IP)
+        dutFPGA: 'X4_800'
+        resultFileNameBase: 'rate_limiter_test'
 
   # Run the mender tests last because they
   # modify the flashed image on the device

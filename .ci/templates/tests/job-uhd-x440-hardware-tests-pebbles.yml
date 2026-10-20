@@ -22,6 +22,7 @@ jobs:
     runPyTestNonRF: false
     runDevTest: false
     runSystemImageTest: false
+    runRateLimiterTest: true
     uhdArtifactSource: ${{ parameters.uhdArtifactSource }}
     uhdFpgaArtifactSource: ${{ parameters.uhdFpgaArtifactSource }}
     fpga_imgs_source: ${{ parameters.fpga_imgs_source }}
