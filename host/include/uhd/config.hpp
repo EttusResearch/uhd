@@ -45,13 +45,6 @@ typedef SSIZE_T ssize_t;
 
 #endif // _MSC_VER
 
-/*! \brief Alias for [[fallthrough]];, for backward compatibility reasons
- *
- * \deprecated This is no longer necessary, as C and C++ now have standard
- *             ways of declaring a fallthrough.
- */
-#define UHD_FALLTHROUGH [[fallthrough]];
-
 // define cross platform attribute macros
 #if defined(UHD_MSVC)
 #    define UHD_EXPORT __declspec(dllexport)
