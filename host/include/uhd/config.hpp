@@ -53,7 +53,6 @@ typedef SSIZE_T ssize_t;
 #    define UHD_IMPORT_HEADER
 #    define UHD_INLINE          __forceinline
 #    define UHD_FORCE_INLINE    __forceinline
-#    define UHD_DEPRECATED      __declspec(deprecated)
 #    define UHD_ALIGNED(x)      __declspec(align(x))
 #    define UHD_UNUSED(x)       x
 #    define UHD_FUNCTION        __FUNCTION__
@@ -65,7 +64,6 @@ typedef SSIZE_T ssize_t;
 #    define UHD_IMPORT_HEADER
 #    define UHD_INLINE          inline
 #    define UHD_FORCE_INLINE    inline
-#    define UHD_DEPRECATED      __declspec(deprecated)
 #    define UHD_ALIGNED(x)      __declspec(align(x))
 #    define UHD_UNUSED(x)       x __attribute__((unused))
 #    define UHD_FUNCTION        __func__
@@ -77,7 +75,6 @@ typedef SSIZE_T ssize_t;
 #    define UHD_IMPORT_HEADER   __attribute__((visibility("default")))
 #    define UHD_INLINE          inline __attribute__((always_inline))
 #    define UHD_FORCE_INLINE    inline __attribute__((always_inline))
-#    define UHD_DEPRECATED      __attribute__((deprecated))
 #    define UHD_ALIGNED(x)      __attribute__((aligned(x)))
 #    define UHD_UNUSED(x)       x __attribute__((unused))
 #    define UHD_FUNCTION        __func__
@@ -92,7 +89,6 @@ typedef SSIZE_T ssize_t;
 #    define UHD_IMPORT_HEADER   __attribute__((visibility("default")))
 #    define UHD_INLINE          inline __attribute__((always_inline))
 #    define UHD_FORCE_INLINE    inline __attribute__((always_inline))
-#    define UHD_DEPRECATED      __attribute__((deprecated))
 #    define UHD_ALIGNED(x)      __attribute__((aligned(x)))
 #    define UHD_UNUSED(x)       x __attribute__((unused))
 #    define UHD_FUNCTION        __func__
@@ -107,7 +103,6 @@ typedef SSIZE_T ssize_t;
 #    define UHD_IMPORT_HEADER
 #    define UHD_INLINE       inline
 #    define UHD_FORCE_INLINE inline
-#    define UHD_DEPRECATED
 #    define UHD_ALIGNED(x)
 #    define UHD_UNUSED(x)       x
 #    define UHD_FUNCTION        __func__
