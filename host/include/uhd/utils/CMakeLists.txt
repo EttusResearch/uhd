@@ -29,7 +29,6 @@ UHD_INSTALL(FILES
     msg_task.hpp
     noncopyable.hpp
     paths.hpp
-    pimpl.hpp
     platform.hpp
     pybind_adaptors.hpp
     safe_call.hpp
