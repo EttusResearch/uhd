@@ -131,7 +131,7 @@ bool e3xx_radio_control_impl::check_topology(const std::vector<size_t>& connecte
 void e3xx_radio_control_impl::set_streaming_mode(
     const bool tx1, const bool tx2, const bool rx1, const bool rx2)
 {
-    RFNOC_LOG_TRACE("Setting streaming mode...")
+    RFNOC_LOG_TRACE("Setting streaming mode...");
     const size_t num_rx = rx1 + rx2;
     const size_t num_tx = tx1 + tx2;
 
@@ -478,9 +478,22 @@ void e3xx_radio_control_impl::loopback_self_test(const size_t chan)
     // Sleeping 1ms is far more than enough.
     std::this_thread::sleep_for(std::chrono::milliseconds(1));
 
-    bool test_fail = true;
-    while (test_fail) {
-        size_t tries = 0;
+    bool test_pass = false;
+    size_t tries   = 0;
+    for (tries = 0; !test_pass && tries <= retries; ++tries) {
+        test_pass = true;
+
+        // For retries, change some HW settings to attempt recovery.
+        if (tries > 0) {
+            // TODO: Investigate why loopback test sometimes fails
+            // Upon failure, setting the streaming mode again makes
+            // it work for some reason.
+            RFNOC_LOG_WARNING("loopback_self_test: retry " << tries << "/" << retries);
+            this->set_streaming_mode(true, true, true, true);
+        }
+
+        // Transmit a number of words in loopback mode to test the data path
+        bool word_mismatch = false;
         for (size_t i = 0; i < loopback_count; i++) {
             // Create test word
             boost::hash_combine(hash, i);
@@ -500,31 +513,16 @@ void e3xx_radio_control_impl::loopback_self_test(const size_t chan)
                 + regmap::REG_RX_DATA));
 
             // Compare TX and RX values to test word
-            test_fail = word32 != rb_tx or word32 != rb_rx;
-            if (test_fail) {
-                RFNOC_LOG_DEBUG(
-                    "CODEC loopback test failure: "
-                    << boost::format("Expected: 0x%08X Received (TX/RX): 0x%08X/0x%08X")
-                           % word32 % rb_tx % rb_rx);
-                if (tries < retries) {
-                    // TODO: Investigate why loopback test sometimes fails
-                    // Upon failure, setting the streaming mode again makes
-                    // it work for some reason.
-                    this->set_streaming_mode(true, true, true, true);
-
-                    // Try again
-                    RFNOC_LOG_DEBUG("Retrying CODEC loopback test for channel "
-                                    << std::to_string(chan) << " ... ");
-                    tries++;
-                    break;
-                } else {
-                    RFNOC_LOG_ERROR("CODEC loopback test failed!");
-                    throw uhd::runtime_error("CODEC loopback test failed.");
-                }
+            word_mismatch = (word32 != rb_tx or word32 != rb_rx);
+            if (word_mismatch) {
+                RFNOC_LOG_DEBUG("CODEC loopback self-test word mismatch try "
+                                << tries << ", word " << i);
+                break;
             }
         }
+
+        test_pass = !word_mismatch;
     }
-    RFNOC_LOG_INFO("CODEC loopback test passed");
 
     // Zero out the idle data.
     regs().poke32(regmap::RADIO_BASE_ADDR
@@ -537,6 +535,14 @@ void e3xx_radio_control_impl::loopback_self_test(const size_t chan)
     this->set_streaming_mode(true, false, true, false);
     // Switch back to current rate
     _ad9361->set_clock_rate(current_rate);
+
+    if (!test_pass) {
+        RFNOC_LOG_ERROR("CODEC loopback self-test failed after "
+                        << tries << " tries on channel " << chan);
+        throw uhd::runtime_error("CODEC loopback self-test failed.");
+    } else {
+        RFNOC_LOG_INFO("CODEC loopback self-test passed on channel " << chan);
+    }
 }
 
 void e3xx_radio_control_impl::_identify_with_leds(const int identify_duration)
