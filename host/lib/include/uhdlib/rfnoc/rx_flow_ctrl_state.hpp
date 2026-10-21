@@ -66,6 +66,10 @@ public:
     //! Returns whether a flow control response is needed
     bool fc_resp_due() const
     {
+        if (_fc_freq.bytes == 0 && _fc_freq.packets == 0) {
+            return false;
+        }
+
         stream_buff_params_t accum_counts = {
             _xfer_counts.bytes - _last_fc_resp_counts.bytes,
             _xfer_counts.packets - _last_fc_resp_counts.packets};
