@@ -9,7 +9,9 @@
 #include <uhd/usrp/multi_usrp.hpp>
 #include <uhd/utils/cast.hpp>
 #include <uhd/utils/safe_main.hpp>
+#include <uhd/utils/scope_exit.hpp>
 #include <uhd/utils/thread.hpp>
+#include <condition_variable>
 #include <boost/algorithm/string.hpp>
 #include <boost/format.hpp>
 #include <boost/program_options.hpp>
@@ -17,8 +19,12 @@
 #include <chrono>
 #include <complex>
 #include <cstdlib>
+#include <exception>
 #include <iostream>
+#include <mutex>
+#include <string>
 #include <thread>
+#include <utility>
 #include <vector>
 
 namespace po = boost::program_options;
@@ -29,6 +35,13 @@ constexpr auto CLOCK_TIMEOUT = 1000ms; // 1000mS timeout for external clock lock
 } // namespace
 
 using start_time_type = std::chrono::time_point<std::chrono::steady_clock>;
+
+// A TX streamer together with the samples-per-burst used by its worker.
+struct tx_streamer_config
+{
+    uhd::tx_streamer::sptr stream;
+    size_t spb;
+};
 
 /***********************************************************************
  * Test result variables
@@ -75,6 +88,7 @@ void benchmark_rx_rate(uhd::usrp::multi_usrp::sptr usrp,
     bool random_nsamps,
     const start_time_type& start_time,
     std::atomic<bool>& burst_timer_elapsed,
+    const std::atomic<bool>& abort_requested,
     bool elevate_priority,
     double adjusted_rx_delay,
     double user_rx_delay,
@@ -125,6 +139,13 @@ void benchmark_rx_rate(uhd::usrp::multi_usrp::sptr usrp,
             rx_stream->issue_stream_cmd(uhd::stream_cmd_t::STREAM_MODE_STOP_CONTINUOUS);
             stop_called = true;
         }
+        if (abort_requested) {
+            if (not stop_called) {
+                rx_stream->issue_stream_cmd(
+                    uhd::stream_cmd_t::STREAM_MODE_STOP_CONTINUOUS);
+            }
+            return;
+        }
         if (random_nsamps) {
             cmd.time_spec = usrp->get_time_now() + uhd::time_spec_t(user_rx_delay);
             cmd.num_samps = (rand() % spb) + 1;
@@ -134,10 +155,17 @@ void benchmark_rx_rate(uhd::usrp::multi_usrp::sptr usrp,
             num_rx_samps += rx_stream->recv(buffs, cmd.num_samps, md, recv_timeout)
                             * rx_stream->get_num_channels();
             recv_timeout = burst_pkt_time;
-        } catch (uhd::io_error& e) {
-            std::cerr << "[" << NOW() << "] Caught an IO exception. " << std::endl;
-            std::cerr << e.what() << std::endl;
-            return;
+        } catch (const uhd::io_error&) {
+            try {
+                rx_stream->issue_stream_cmd(
+                    uhd::stream_cmd_t::STREAM_MODE_STOP_CONTINUOUS);
+            } catch (const std::exception& e) {
+                std::cerr << "[" << NOW()
+                          << "] Failed to stop RX after IO error: " << e.what()
+                          << std::endl;
+            }
+            // The worker wrapper logs the original error and stops peers.
+            throw;
         }
 
         // handle the error codes
@@ -215,6 +243,7 @@ void benchmark_tx_rate(uhd::usrp::multi_usrp::sptr usrp,
     const std::string& tx_cpu,
     uhd::tx_streamer::sptr tx_stream,
     std::atomic<bool>& burst_timer_elapsed,
+    const std::atomic<bool>& abort_requested,
     const start_time_type& start_time,
     const size_t spb,
     const size_t sample_align,
@@ -254,7 +283,7 @@ void benchmark_tx_rate(uhd::usrp::multi_usrp::sptr usrp,
 
     if (random_nsamps) {
         std::srand((unsigned int)time(NULL));
-        while (not burst_timer_elapsed) {
+        while (not burst_timer_elapsed and not abort_requested) {
             size_t num_samps = (rand() % spb) + 1;
             if (sample_align) {
                 num_samps =
@@ -265,7 +294,7 @@ void benchmark_tx_rate(uhd::usrp::multi_usrp::sptr usrp,
             md.has_time_spec = false;
         }
     } else {
-        while (not burst_timer_elapsed) {
+        while (not burst_timer_elapsed and not abort_requested) {
             const size_t num_tx_samps_sent_now =
                 tx_stream->send(buffs, spb, md, timeout) * tx_stream->get_num_channels();
             num_tx_samps += num_tx_samps_sent_now;
@@ -288,6 +317,7 @@ void benchmark_tx_rate(uhd::usrp::multi_usrp::sptr usrp,
 void benchmark_tx_rate_async_helper(uhd::tx_streamer::sptr tx_stream,
     const start_time_type& start_time,
     std::atomic<bool>& burst_timer_elapsed,
+    const std::atomic<bool>& abort_requested,
     double tx_eob_ack_timeout)
 {
     // setup variables and allocate buffer
@@ -296,7 +326,7 @@ void benchmark_tx_rate_async_helper(uhd::tx_streamer::sptr tx_stream,
     uhd::async_metadata_t async_md;
     bool exit_flag = false;
 
-    while (true) {
+    while (not abort_requested) {
         if (burst_timer_elapsed && !exit_flag) {
             exit_flag = true;
             if (tx_eob_ack_timeout > 0) {
@@ -390,6 +420,8 @@ int UHD_SAFE_MAIN(int argc, char* argv[])
         "    formats.\n"
         "  - Multi-channel and multi-USRP device support.\n"
         "  - Reports detailed statistics and error thresholds.\n"
+        "  - Creates all streamers before starting streaming workers.\n"
+        "  - Worker exceptions stop the test early and return a failure status.\n"
         "\n"
         "Benchmark Statistics Overview:\n"
         "  Transmit (TX) Statistics\n"
@@ -613,8 +645,6 @@ int UHD_SAFE_MAIN(int argc, char* argv[])
     std::cout << boost::format("Using Device: %s") % usrp->get_pp_string() << std::endl;
     const size_t num_mboards = usrp->get_num_mboards();
 
-    std::vector<std::thread> threads;
-
     if (vm.count("ref")) {
         if (ref == "mimo") {
             if (num_mboards != 2) {
@@ -731,7 +761,11 @@ int UHD_SAFE_MAIN(int argc, char* argv[])
         usrp->set_time_now(0.0);
     }
 
-    // spawn the receive test thread
+    std::vector<uhd::rx_streamer::sptr> rx_streams;
+    std::vector<tx_streamer_config> tx_streams;
+    size_t rx_samples_per_burst = 0;
+
+    // Prepare both directions before launching any streaming threads.
     if (vm.count("rx_rate")) {
         usrp->set_rx_rate(rx_rate);
         // Set an appropriate rx_delay value (if needed) to be used as the time_spec for
@@ -749,63 +783,39 @@ int UHD_SAFE_MAIN(int argc, char* argv[])
             rx_stream_now = true;
         }
 
-        size_t spb = 0;
         if (vm.count("rx_spp")) {
             std::cout << "Setting RX samples per packet (spp) to " << rx_spp << std::endl;
             usrp->set_rx_spp(rx_spp);
-            spb = rx_spp;
+            rx_samples_per_burst = rx_spp;
         }
         if (vm.count("rx_spb")) {
-            spb = rx_spb;
+            rx_samples_per_burst = rx_spb;
         }
         if (vm.count("multi_streamer")) {
             for (size_t count = 0; count < rx_channel_nums.size(); count++) {
                 std::vector<size_t> this_streamer_channels{rx_channel_nums[count]};
                 // create a receive streamer
                 uhd::stream_args_t stream_args(rx_cpu, rx_otw);
-                stream_args.channels             = this_streamer_channels;
-                stream_args.args                 = uhd::device_addr_t(rx_stream_args);
+                stream_args.channels = this_streamer_channels;
+                stream_args.args     = uhd::device_addr_t(rx_stream_args);
+                std::cout << "[" << NOW() << "] Creating RX streamer for channel "
+                          << rx_channel_nums[count] << "..." << std::endl;
                 uhd::rx_streamer::sptr rx_stream = usrp->get_rx_stream(stream_args);
-                threads.emplace_back([=, &burst_timer_elapsed]() {
-                    benchmark_rx_rate(usrp,
-                        rx_cpu,
-                        rx_stream,
-                        spb,
-                        random_nsamps,
-                        start_time,
-                        burst_timer_elapsed,
-                        elevate_priority,
-                        adjusted_rx_delay,
-                        rx_delay,
-                        rx_stream_now);
-                });
-                uhd::set_thread_name(
-                    &threads.back(), "bmark_rx_strm" + std::to_string(count));
+                rx_streams.push_back(rx_stream);
             }
         } else {
             // create a receive streamer
             uhd::stream_args_t stream_args(rx_cpu, rx_otw);
-            stream_args.channels             = rx_channel_nums;
-            stream_args.args                 = uhd::device_addr_t(rx_stream_args);
+            stream_args.channels = rx_channel_nums;
+            stream_args.args     = uhd::device_addr_t(rx_stream_args);
+            std::cout << "[" << NOW() << "] Creating RX streamer for channels "
+                      << rx_channel_list << "..." << std::endl;
             uhd::rx_streamer::sptr rx_stream = usrp->get_rx_stream(stream_args);
-            threads.emplace_back([=, &burst_timer_elapsed]() {
-                benchmark_rx_rate(usrp,
-                    rx_cpu,
-                    rx_stream,
-                    spb,
-                    random_nsamps,
-                    start_time,
-                    burst_timer_elapsed,
-                    elevate_priority,
-                    adjusted_rx_delay,
-                    rx_delay,
-                    rx_stream_now);
-            });
-            uhd::set_thread_name(&threads.back(), "bmark_rx_stream");
+            rx_streams.push_back(rx_stream);
         }
     }
 
-    // spawn the transmit test thread
+    // Prepare the transmit streamers.
     if (vm.count("tx_rate")) {
         usrp->set_tx_rate(tx_rate);
         // Set an appropriate tx_delay value (if needed) to be used as the time_spec for
@@ -830,6 +840,8 @@ int UHD_SAFE_MAIN(int argc, char* argv[])
                 if (vm.count("tx_spp") && !stream_args.args.has_key("spp")) {
                     stream_args.args["spp"] = std::to_string(tx_spp);
                 }
+                std::cout << "[" << NOW() << "] Creating TX streamer for channel "
+                          << tx_channel_nums[count] << "..." << std::endl;
                 uhd::tx_streamer::sptr tx_stream = usrp->get_tx_stream(stream_args);
                 std::cout << "Setting TX samples per packet (spp) to "
                           << tx_stream->get_max_num_samps() << std::endl;
@@ -845,26 +857,7 @@ int UHD_SAFE_MAIN(int argc, char* argv[])
                     spb = spb - (spb % tx_align);
                 }
                 std::cout << "Setting TX samples per burst (spb) to " << spb << std::endl;
-                threads.emplace_back([=, &burst_timer_elapsed]() {
-                    benchmark_tx_rate(usrp,
-                        tx_cpu,
-                        tx_stream,
-                        burst_timer_elapsed,
-                        start_time,
-                        spb,
-                        tx_align,
-                        elevate_priority,
-                        adjusted_tx_delay,
-                        random_nsamps);
-                });
-                uhd::set_thread_name(
-                    &threads.back(), "bmark_tx_strm" + std::to_string(count));
-                threads.emplace_back([=, &burst_timer_elapsed]() {
-                    benchmark_tx_rate_async_helper(
-                        tx_stream, start_time, burst_timer_elapsed, tx_eob_ack_timeout);
-                });
-                uhd::set_thread_name(
-                    &threads.back(), "bmark_tx_hlpr" + std::to_string(count));
+                tx_streams.push_back({tx_stream, spb});
             }
         } else {
             // create a transmit streamer
@@ -874,6 +867,8 @@ int UHD_SAFE_MAIN(int argc, char* argv[])
             if (vm.count("tx_spp") && !stream_args.args.has_key("spp")) {
                 stream_args.args["spp"] = std::to_string(tx_spp);
             }
+            std::cout << "[" << NOW() << "] Creating TX streamer for channels "
+                      << tx_channel_list << "..." << std::endl;
             uhd::tx_streamer::sptr tx_stream = usrp->get_tx_stream(stream_args);
             std::cout << "Setting TX samples per packet (spp) to "
                       << tx_stream->get_max_num_samps() << std::endl;
@@ -889,31 +884,12 @@ int UHD_SAFE_MAIN(int argc, char* argv[])
                 spb = spb - (spb % tx_align);
             }
             std::cout << "Setting TX samples per burst (spb) to " << spb << std::endl;
-            threads.emplace_back([=, &burst_timer_elapsed]() {
-                benchmark_tx_rate(usrp,
-                    tx_cpu,
-                    tx_stream,
-                    burst_timer_elapsed,
-                    start_time,
-                    spb,
-                    tx_align,
-                    elevate_priority,
-                    adjusted_tx_delay,
-                    random_nsamps);
-            });
-            uhd::set_thread_name(&threads.back(), "bmark_tx_stream");
-            threads.emplace_back([=, &burst_timer_elapsed]() {
-                benchmark_tx_rate_async_helper(
-                    tx_stream, start_time, burst_timer_elapsed, tx_eob_ack_timeout);
-            });
-            uhd::set_thread_name(&threads.back(), "bmark_tx_helper");
+            tx_streams.push_back({tx_stream, spb});
         }
     }
 
-    // Sleep for the required duration (add any initial delay).
-    // If you are benchmarking Rx and Tx at the same time, Rx threads will run longer
-    // than specified duration if tx_delay > rx_delay because of the overly simplified
-    // logic below and vice versa.
+    // Include the initial delay in the host-side test duration.
+    // In full duplex, the direction with the shorter delay runs longer.
     if (vm.count("rx_rate") and vm.count("tx_rate")) {
         duration += std::max(adjusted_rx_delay, adjusted_tx_delay);
     } else if (vm.count("rx_rate")) {
@@ -923,13 +899,126 @@ int UHD_SAFE_MAIN(int argc, char* argv[])
     }
     const int64_t secs  = int64_t(duration);
     const int64_t usecs = int64_t((duration - secs) * 1e6);
-    std::this_thread::sleep_for(
-        std::chrono::seconds(secs) + std::chrono::microseconds(usecs));
 
-    // interrupt and join the threads
-    burst_timer_elapsed = true;
-    for (auto& t : threads) {
-        t.join();
+    std::cout << "[" << NOW() << "] All streamers created. Starting workers..."
+              << std::endl;
+    std::atomic<bool> abort_requested{false};
+    std::mutex error_mutex;
+    std::condition_variable error_condition;
+    std::exception_ptr worker_error;
+    std::vector<std::thread> threads;
+    const auto join_threads = [&]() {
+        for (auto& thread : threads) {
+            if (thread.joinable()) {
+                thread.join();
+            }
+        }
+    };
+    // Also stop and join on exceptions during thread creation or naming.
+    auto cleanup            = uhd::utils::scope_exit::make([&]() {
+        abort_requested = true;
+        join_threads();
+    });
+    const auto guard_worker = [&](const std::string& name, auto worker) {
+        return [&, name, worker = std::move(worker)]() {
+            if (abort_requested) {
+                return;
+            }
+            try {
+                worker();
+            } catch (...) {
+                const std::exception_ptr error = std::current_exception();
+                {
+                    std::lock_guard<std::mutex> lock(error_mutex);
+                    if (!worker_error) {
+                        worker_error = error;
+                    }
+                    std::cerr << "Error in " << name << ": ";
+                    try {
+                        std::rethrow_exception(error);
+                    } catch (const std::exception& e) {
+                        std::cerr << e.what() << std::endl;
+                    } catch (...) {
+                        std::cerr << "unknown exception" << std::endl;
+                    }
+                    abort_requested = true;
+                }
+                error_condition.notify_one();
+            }
+        };
+    };
+    // Launch one RX worker per prepared streamer after all setup is complete.
+    for (size_t count = 0; count < rx_streams.size(); count++) {
+        const uhd::rx_streamer::sptr rx_stream = rx_streams[count];
+        const std::string name                 = vm.count("multi_streamer")
+                                                     ? "bmark_rx_strm" + std::to_string(count)
+                                                     : "bmark_rx_stream";
+        threads.emplace_back(
+            guard_worker(name, [=, &burst_timer_elapsed, &abort_requested]() {
+                benchmark_rx_rate(usrp,
+                    rx_cpu,
+                    rx_stream,
+                    rx_samples_per_burst,
+                    random_nsamps,
+                    start_time,
+                    burst_timer_elapsed,
+                    abort_requested,
+                    elevate_priority,
+                    adjusted_rx_delay,
+                    rx_delay,
+                    rx_stream_now);
+            }));
+        uhd::set_thread_name(&threads.back(), name);
+    }
+    // Launch a TX worker and an async-message helper per prepared streamer.
+    for (size_t count = 0; count < tx_streams.size(); count++) {
+        const uhd::tx_streamer::sptr tx_stream = tx_streams[count].stream;
+        const size_t spb                       = tx_streams[count].spb;
+        const std::string name                 = vm.count("multi_streamer")
+                                                     ? "bmark_tx_strm" + std::to_string(count)
+                                                     : "bmark_tx_stream";
+        threads.emplace_back(
+            guard_worker(name, [=, &burst_timer_elapsed, &abort_requested]() {
+                benchmark_tx_rate(usrp,
+                    tx_cpu,
+                    tx_stream,
+                    burst_timer_elapsed,
+                    abort_requested,
+                    start_time,
+                    spb,
+                    tx_align,
+                    elevate_priority,
+                    adjusted_tx_delay,
+                    random_nsamps);
+            }));
+        uhd::set_thread_name(&threads.back(), name);
+        const std::string helper_name = vm.count("multi_streamer")
+                                            ? "bmark_tx_hlpr" + std::to_string(count)
+                                            : "bmark_tx_helper";
+        threads.emplace_back(
+            guard_worker(helper_name, [=, &burst_timer_elapsed, &abort_requested]() {
+                benchmark_tx_rate_async_helper(tx_stream,
+                    start_time,
+                    burst_timer_elapsed,
+                    abort_requested,
+                    tx_eob_ack_timeout);
+            }));
+        uhd::set_thread_name(&threads.back(), helper_name);
+    }
+    bool worker_failed = false;
+    {
+        std::unique_lock<std::mutex> lock(error_mutex);
+        worker_failed = error_condition.wait_for(lock,
+            std::chrono::seconds(secs) + std::chrono::microseconds(usecs),
+            [&]() { return bool(worker_error); });
+    }
+    // On failure, guard_worker has already set abort_requested; the timer did not elapse.
+    if (!worker_failed) {
+        burst_timer_elapsed = true;
+    }
+    join_threads();
+    if (worker_error) {
+        std::rethrow_exception(worker_error);
     }
 
     std::cout << "[" << NOW() << "] Benchmark complete." << std::endl << std::endl;
