@@ -44,7 +44,7 @@ steps:
     - bash: |
         set -e
         git fetch --unshallow --progress
-        git merge origin/$(hbx-branch-name)
+        git merge origin/$(hbx-uhd-4-10)
         git log -1
       displayName: "Merge HBX branch"
       workingDirectory: uhddev

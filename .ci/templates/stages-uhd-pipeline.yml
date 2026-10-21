@@ -280,7 +280,7 @@ resources:
     ref: main
   - repository: usrp4-hw
     type: git
-    ref: master
+    ref: refs/tags/UHD-4.10-release
     name: DevCentral/usrp4-hw
 
 stages:
@@ -627,7 +627,7 @@ stages:
         - displayName: 'HBX CPLD Build'
           workingDirectory: './top/x400/dboards/hbx/cpld'
           artifactName: 'CPLD_HBX'
-          ref: $(hbx-branch-name)
+          ref: $(hbx-uhd-4-10)
         - displayName: 'HBX CPLD Master Merge'
           workingDirectory: './top/x400/dboards/hbx/cpld'
           artifactName: 'CPLD_HBX (Master Merge)'
