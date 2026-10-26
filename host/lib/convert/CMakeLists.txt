@@ -118,6 +118,15 @@ if(NEON_SIMD_ENABLE AND HAVE_ARM_NEON_H AND
     )
 endif()
 
+# 64-bit ARM: NEON intrinsics only, no assembly
+if(NEON_SIMD_ENABLE AND HAVE_ARM_NEON_H AND
+   (${CMAKE_SIZEOF_VOID_P} EQUAL 8) AND
+   (CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64|ARM64)"))
+    LIBUHD_APPEND_SOURCES(
+        ${CMAKE_CURRENT_SOURCE_DIR}/convert_with_neon64.cpp
+    )
+endif()
+
 ########################################################################
 # Convert types generation
 ########################################################################
