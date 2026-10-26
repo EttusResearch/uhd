@@ -12,6 +12,7 @@
 #include <uhdlib/transport/links.hpp>
 #include <uhdlib/usrp/b300/b300_pcie_fifo.hpp>
 #include <uhdlib/usrp/b300/b300_pcie_session.hpp>
+#include <atomic>
 #include <chrono>
 #include <functional>
 #include <memory>
@@ -215,6 +216,14 @@ private:
     double _rx_frame_period_us = 0.0; // estimated time between frames
     bool _rx_have_last_acquire = false;
     std::chrono::steady_clock::time_point _rx_last_acquire;
+
+    // Control link poll throttling. The control endpoint polls the control link
+    // with a zero timeout in a tight loop, which costs a system call and PCIe
+    // register accesses each time. While no request was sent recently, idle polls
+    // return without calling the driver if the previous poll was very recent.
+    const bool _is_ctrl_link;
+    std::atomic<int64_t> _ctrl_last_send_ns{0};
+    std::chrono::steady_clock::time_point _ctrl_last_poll;
 
     // Adapter ID info
     uhd::transport::adapter_id_t _adapter_id;

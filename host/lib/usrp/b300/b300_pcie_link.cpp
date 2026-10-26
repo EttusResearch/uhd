@@ -47,6 +47,17 @@ constexpr uint32_t RX_BATCH_WAIT_MS = 1;
 // about the sample rate. Gaps of this length or longer are therefore ignored.
 // Otherwise a pause would make the frames look slow and batching would turn off.
 constexpr double RX_MAX_FRAME_GAP_US = 20000.0;
+// The control thread polls the control link in a tight loop with a zero timeout,
+// and each poll costs a system call and PCIe register reads. When no response is
+// expected, a poll that comes less than this long after the previous one returns
+// right away, without calling the driver. The downside is that a message the
+// device sends on its own can be noticed up to this much later.
+constexpr std::chrono::microseconds CTRL_IDLE_POLL_INTERVAL{500};
+// A response is likely to be pending for this long after a request was sent, so
+// the throttling above is switched off during that time. Responses usually arrive
+// within a millisecond, so this is generous. A response that takes longer is still
+// received, but it can be delayed by up to CTRL_IDLE_POLL_INTERVAL.
+constexpr std::chrono::milliseconds CTRL_EXPECT_RESPONSE_WINDOW{20};
 class b300_pcie_adapter_info : public uhd::transport::adapter_info
 {
 public:
@@ -85,6 +96,7 @@ b300_pcie_link::b300_pcie_link(b300_pcie_session::sptr session,
     , _link_params(params)
     , _chdr_w(chdr_w)
     , _rx_latency_us(rx_batch_latency_us)
+    , _is_ctrl_link(instance == 0)
 {
     UHD_LOG_TRACE("B300", "Creating B300 PCIe link for channel " << instance);
     UHD_LOG_TRACE("B300", "Using page size: " << page_size);
@@ -392,6 +404,22 @@ size_t b300_pcie_link::get_recv_buff_derived(frame_buff& buff, int32_t timeout_m
     uint64_t** data_ptr = static_cast<b300_pcie_frame_buff&>(buff).get_fifo_ptr_ref();
     const size_t frame_elems = _link_params.recv_frame_size / sizeof(uint64_t);
 
+    if (_is_ctrl_link && timeout_ms == 0) {
+        // Polls with no wait must not block (the control transport holds its lock
+        // while calling this). While no request was sent recently, skip the
+        // driver call if the last poll was less than CTRL_IDLE_POLL_INTERVAL ago.
+        const auto now        = std::chrono::steady_clock::now();
+        const auto since_send = std::chrono::nanoseconds(
+            std::chrono::duration_cast<std::chrono::nanoseconds>(now.time_since_epoch())
+                .count()
+            - _ctrl_last_send_ns.load(std::memory_order_relaxed));
+        if (since_send > CTRL_EXPECT_RESPONSE_WINDOW
+            && (now - _ctrl_last_poll) < CTRL_IDLE_POLL_INTERVAL) {
+            return 0;
+        }
+        _ctrl_last_poll = now;
+    }
+
     if (!_rx_batching) {
         auto result = _recv_fifo->acquire(
             *data_ptr, frame_elems, static_cast<uint32_t>(timeout_ms));
@@ -544,6 +572,14 @@ bool b300_pcie_link::get_send_buff_derived(frame_buff& buff, int32_t timeout_ms)
 void b300_pcie_link::release_send_buff_derived(frame_buff& /*buff*/)
 {
     _send_fifo->release(_link_params.send_frame_size / sizeof(uint64_t));
+
+    if (_is_ctrl_link) {
+        // A request was sent, so a response is expected soon: poll fast again
+        _ctrl_last_send_ns.store(std::chrono::duration_cast<std::chrono::nanoseconds>(
+                                     std::chrono::steady_clock::now().time_since_epoch())
+                                     .count(),
+            std::memory_order_relaxed);
+    }
 }
 
 adapter_id_t b300_pcie_link::get_send_adapter_id() const
