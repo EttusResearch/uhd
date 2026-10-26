@@ -48,8 +48,12 @@ public:
 
     void setStopped();
 
+    /// Acquire elements for reading or writing. Returns false if no elements
+    /// could be acquired before the timeout. A timeout is an expected outcome when
+    /// polling, so it is not reported as an exception (which is expensive); other
+    /// errors still throw.
     template <typename T, bool IsWrite>
-    void acquire(typename T::CType*& elements,
+    bool tryAcquire(typename T::CType*& elements,
         size_t elementsRequested,
         uint32_t timeout,
         size_t& elementsAcquired,
@@ -106,6 +110,11 @@ private:
     void acquireWithWait(
         size_t elementsRequested, uint32_t timeoutMs, size_t* elementsRemaining);
 
+    /// Like acquireWithWait(), but returns false on a timeout instead of
+    /// throwing.
+    bool tryAcquireWithWait(
+        size_t elementsRequested, uint32_t timeoutMs, size_t* elementsRemaining);
+
     mutable std::recursive_mutex lock; ///< Lock to serialize access.
     const std::string device; ///< Device, such as "RIO0".
     bool started; ///< Whether currently started.
@@ -142,7 +151,7 @@ void Fifo::doContiguousAcquireBookkeeping(
 }
 
 template <typename T, bool IsWrite>
-void Fifo::acquire(typename T::CType*& elements,
+bool Fifo::tryAcquire(typename T::CType*& elements,
     size_t elementsRequested,
     const uint32_t timeout,
     size_t& elementsAcquired,
@@ -167,12 +176,15 @@ void Fifo::acquire(typename T::CType*& elements,
     if (elementsRequested == 0) {
         if (elementsRemaining)
             getElementsAvailable(*elementsRemaining);
-        return;
+        elementsAcquired = 0;
+        return true;
     }
 
-    acquireWithWait(elementsRequested, timeout, elementsRemaining);
+    if (!tryAcquireWithWait(elementsRequested, timeout, elementsRemaining))
+        return false;
     elementsAcquired = elementsRequested;
     doContiguousAcquireBookkeeping<T>(elements, elementsAcquired);
+    return true;
 }
 
 template <typename T, bool IsWrite>

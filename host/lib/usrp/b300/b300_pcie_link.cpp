@@ -337,9 +337,12 @@ size_t b300_pcie_link::get_recv_buff_derived(frame_buff& buff, int32_t timeout_m
     // This will modify the data pointer in buff if successful:
     uint64_t** data_ptr = static_cast<b300_pcie_frame_buff&>(buff).get_fifo_ptr_ref();
     try {
-        auto result         = _recv_fifo->acquire(*data_ptr,
+        auto result = _recv_fifo->acquire(*data_ptr,
             _link_params.recv_frame_size / sizeof(uint64_t),
             static_cast<uint32_t>(timeout_ms));
+        if (result.timed_out) {
+            return 0; // return 0 for timeout.
+        }
         const size_t length = result.elements_acquired * sizeof(uint64_t);
         return length;
     } catch (const nirio::FifoTimeoutException&) {
@@ -357,10 +360,10 @@ bool b300_pcie_link::get_send_buff_derived(frame_buff& buff, int32_t timeout_ms)
     // This will modify the data pointer in buff if successful:
     uint64_t** data_ptr = static_cast<b300_pcie_frame_buff&>(buff).get_fifo_ptr_ref();
     try {
-        _send_fifo->acquire(*data_ptr,
+        auto result = _send_fifo->acquire(*data_ptr,
             _link_params.send_frame_size / sizeof(uint64_t),
             static_cast<uint32_t>(timeout_ms));
-        return true;
+        return !result.timed_out;
     } catch (const std::exception& ex) {
         UHD_LOG_WARNING("B300", "Error acquiring from TX FIFO: " << ex.what());
         return false;

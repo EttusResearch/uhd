@@ -149,21 +149,27 @@ public:
     {
         fifo_acquire_result result{0, 0};
         try {
+            // Timeouts are reported through the result: they are expected and
+            // frequent when polling, and throwing an exception for each one is
+            // expensive.
+            bool acquired = false;
             if (_is_write) {
-                _fifo->acquire<nirio::U64, true>(elements,
+                acquired = _fifo->tryAcquire<nirio::U64, true>(elements,
                     elements_requested,
                     timeout_ms,
                     result.elements_acquired,
                     &result.elements_remaining);
             } else {
-                _fifo->acquire<nirio::U64, false>(elements,
+                acquired = _fifo->tryAcquire<nirio::U64, false>(elements,
                     elements_requested,
                     timeout_ms,
                     result.elements_acquired,
                     &result.elements_remaining);
             }
-        } catch (const nirio::FifoTimeoutException&) {
-            throw; // throw FIFO Timeout, so the caller function can catch it.
+            if (!acquired) {
+                result.timed_out         = true;
+                result.elements_acquired = 0;
+            }
         } catch (const nirio::ExceptionBase& ex) {
             throw uhd::runtime_error(
                 std::string("Failed to acquire from FIFO " + std::to_string(_fifo_num)

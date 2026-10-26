@@ -308,6 +308,14 @@ void Fifo::acquireWithWait(const size_t elementsRequested,
     const uint32_t timeoutMs,
     size_t* const elementsRemaining)
 {
+    if (!tryAcquireWithWait(elementsRequested, timeoutMs, elementsRemaining))
+        NIRIO_THROW(FifoTimeoutException());
+}
+
+bool Fifo::tryAcquireWithWait(const size_t elementsRequested,
+    const uint32_t timeoutMs,
+    size_t* const elementsRemaining)
+{
     struct ioctl_nib310rio_fifo_acquire fifo_acq;
 
     fifo_acq.elements   = elementsRequested;
@@ -324,8 +332,7 @@ void Fifo::acquireWithWait(const size_t elementsRequested,
 
     if (elementsRemaining)
         *elementsRemaining = fifo_acq.available;
-    if (fifo_acq.timed_out)
-        NIRIO_THROW(FifoTimeoutException());
+    return !fifo_acq.timed_out;
 }
 
 void Fifo::getElementsAvailable(size_t& elementsAvailable)

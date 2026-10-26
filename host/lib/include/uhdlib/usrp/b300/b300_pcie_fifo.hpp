@@ -53,6 +53,9 @@ public:
     {
         size_t elements_acquired;
         size_t elements_remaining;
+        //! True if the acquire timed out (elements_acquired is then 0). Timeouts
+        //! are reported only through this flag, never by throwing.
+        bool timed_out = false;
     };
 
     /**

@@ -350,6 +350,7 @@ public:
 
                 result.elements_acquired  = actually_acquired;
                 result.elements_remaining = available;
+                result.timed_out          = ioctl_buffer.output.timedOut != 0;
 
                 UHD_LOG_TRACE("B300",
                     "FIFO acquire: acquired "
