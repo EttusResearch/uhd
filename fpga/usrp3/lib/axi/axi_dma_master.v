@@ -190,16 +190,8 @@ module axi_dma_master #(
 	       m_axi_awaddr <= write_addr;
 	       m_axi_awlen[7:0] <= {write_count};
 	       m_axi_awvalid <= 1'b1;
-	       // If the AXI4 write channel is pre-emptively accepting the transaction...
-	       if (m_axi_awready == 1'b1) begin
-		  // ...go straight to looking for a transaction response...
-		  `DEBUG $display("WRITE TRANSACTION: ADDR: %x  LEN: %x @ time %d",write_addr,write_count,$time);	 		  
-		  write_addr_state <= WAIT_BVALID;
-		  m_axi_bready <= 1'b1;
-	       end else begin
-                  // ...otherwise wait to get the transaction accepted.
-		  write_addr_state <= WAIT_AWREADY;
-	       end	       
+	       // AWREADY may drop once AWVALID is asserted, so hold AWVALID until the handshake.
+	       write_addr_state <= WAIT_AWREADY;
 	    end
 	 end
 	 //
@@ -387,15 +379,8 @@ module axi_dma_master #(
 	       m_axi_araddr <= read_addr;
 	       m_axi_arlen[7:0] <= {read_count};
 	       m_axi_arvalid <= 1'b1;
-	       // If the AXI4 read channel is pre-emptively accepting the transaction...
-	       if (m_axi_arready == 1'b1) begin
-		  // ...go straight to looking for the transaction to complete
-		   `DEBUG $display("READ TRANSACTION: ADDR: %x  LEN: %x @ time %d",read_addr,read_count,$time);
-		  read_addr_state <= WAIT_READ_DONE;
-	       end else begin
-                  // ...otherwise wait to get the transaction accepted.
-		  read_addr_state <= WAIT_ARREADY;
-	       end	       
+	       // ARREADY may drop once ARVALID is asserted, so hold ARVALID until the handshake.
+	       read_addr_state <= WAIT_ARREADY;
 	    end
 	 end
 	 //
