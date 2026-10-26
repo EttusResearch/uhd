@@ -633,6 +633,36 @@ The following optimizations can improve sustained Jetson performance and can be 
     for CPU and other system resources. The effect is system-dependent, so
     compare results with and without this option when troubleshooting.
 
+\subsection b3xx_streaming_cpu CPU usage and receive latency
+
+Streaming over PCIe costs CPU time for every frame moved between the host and the
+B310, which matters most on small or embedded hosts. To reduce it, the host
+transport groups receive frames: it takes several frames from the driver at a
+time and returns them in groups. When a receive call blocks, the transport waits
+for as many frames as arrive within a latency budget before returning, so the
+frames that follow are handed out without further driver calls.
+
+The budget defaults to 200 microseconds. At high sample rates this adds at most
+that much receive latency, and the transport never waits longer than about one
+millisecond for a batch; if fewer frames arrive, for example at the end of a burst,
+the frames that did arrive are returned. At low sample rates a single frame takes
+longer than the budget, so the transport waits for one frame only and the latency
+is unchanged. The budget can be changed, or batching switched off, with the
+`recv_batch_latency_us` stream argument, for example in C++:
+
+    uhd::stream_args_t stream_args("fc32", "sc16");
+    stream_args.args["recv_batch_latency_us"] = "0"; // disable batching
+
+A value of 0 disables batching. Larger values trade more receive
+latency for lower CPU usage. The control link and the small status and feedback
+frames used for flow control are never batched, nor is batching used for very
+small receive buffers.
+
+On Windows, batching is not available.
+
+Using the `sc16` CPU format instead of `fc32` avoids converting samples on the
+host and lowers CPU usage further.
+
 \section b3xx_misc Miscellaneous
 
 \subsection b3xx_misc_timedcmds Timed Commands
