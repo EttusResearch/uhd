@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 
-#include "./inchworm/user/libnifpga-usrp/src/Exception.h"
 #include "b300_regs.hpp"
 #include <uhd/exception.hpp>
 #include <uhd/utils/log.hpp>
@@ -12,6 +11,7 @@
 #include <uhdlib/transport/adapter.hpp>
 #include <uhdlib/usrp/b300/b300_pcie_link.hpp>
 #include <boost/format.hpp>
+#include <algorithm>
 #include <chrono>
 #include <thread>
 
@@ -23,6 +23,30 @@ using namespace std::chrono_literals;
 const size_t page_size = uhd::get_page_size();
 
 namespace {
+// Only links that carry sample data use RX batching. The control and flow control
+// (STRS) links use small frames and must keep a low latency, so frame size is
+// used to tell them apart.
+constexpr size_t RX_BATCH_MIN_FRAME_SIZE = 4096;
+// Maximum number of RX frames to acquire from the FIFO in one call
+constexpr size_t RX_BATCH_MAX_FRAMES = 32;
+// A batch may use at most 1/RX_BATCH_RING_DIVISOR of the ring, so that batching
+// cannot tie up a large part of a small ring. This is a conservative choice, not a
+// tuned value. With the default ring (8192 frames), RX_BATCH_MAX_FRAMES always
+// applies. The divisor only matters for rings smaller than 4 * RX_BATCH_MAX_FRAMES.
+constexpr size_t RX_BATCH_RING_DIVISOR = 4;
+// Maximum time (in ms) to wait for a full batch. The driver only accepts whole
+// milliseconds, so this is also the shortest wait possible. If fewer frames arrive
+// in that time (for example at the end of a burst or after a sample rate change),
+// the link waits for a single frame instead. Batching therefore never delays
+// data by more than this.
+constexpr uint32_t RX_BATCH_WAIT_MS = 1;
+// The batch size depends on the frame period, which is the time between two
+// frames. It is estimated from the time between two acquires, divided by the
+// number of frames the second one returned. That only works while samples are
+// streaming. After an idle period, the time since the last acquire says nothing
+// about the sample rate. Gaps of this length or longer are therefore ignored.
+// Otherwise a pause would make the frames look slow and batching would turn off.
+constexpr double RX_MAX_FRAME_GAP_US = 20000.0;
 class b300_pcie_adapter_info : public uhd::transport::adapter_info
 {
 public:
@@ -51,7 +75,8 @@ b300_pcie_link::b300_pcie_link(b300_pcie_session::sptr session,
     uint32_t instance,
     std::function<void(uint32_t)>&& release_cb,
     const link_params_t& params,
-    uhd::rfnoc::chdr_w_t chdr_w)
+    uhd::rfnoc::chdr_w_t chdr_w,
+    uint32_t rx_batch_latency_us)
     : recv_link_base_t(params.num_recv_frames, params.recv_frame_size)
     , send_link_base_t(params.num_send_frames, params.send_frame_size)
     , _b300_session(session)
@@ -59,6 +84,7 @@ b300_pcie_link::b300_pcie_link(b300_pcie_session::sptr session,
     , _release_cb(std::move(release_cb))
     , _link_params(params)
     , _chdr_w(chdr_w)
+    , _rx_latency_us(rx_batch_latency_us)
 {
     UHD_LOG_TRACE("B300", "Creating B300 PCIe link for channel " << instance);
     UHD_LOG_TRACE("B300", "Using page size: " << page_size);
@@ -99,6 +125,24 @@ b300_pcie_link::b300_pcie_link(b300_pcie_session::sptr session,
 
     // Make sure FIFOs were created successfully
     if (_recv_fifo && _send_fifo) {
+        _rx_batch_max = std::min(
+            RX_BATCH_MAX_FRAMES, _link_params.num_recv_frames / RX_BATCH_RING_DIVISOR);
+#ifdef _WIN32
+        // The Windows FIFO backend requests the full count from the driver but
+        // tracks only the contiguous part, so a batch that wraps around the ring
+        // would desynchronize its bookkeeping. Keep one frame per acquire there.
+        _rx_batching = false;
+#else
+        _rx_batching = _rx_latency_us > 0
+                       && _link_params.recv_frame_size >= RX_BATCH_MIN_FRAME_SIZE
+                       && _rx_batch_max >= 2;
+#endif
+        if (_rx_batching) {
+            UHD_LOG_DEBUG("B300",
+                "RX frame batching enabled on channel "
+                    << instance << " with latency budget " << _rx_latency_us << " us");
+        }
+
         // Initialize FIFOs
         _recv_fifo->configure(
             (_link_params.recv_frame_size * _link_params.num_recv_frames)
@@ -161,6 +205,7 @@ b300_pcie_link::~b300_pcie_link()
             DMA_CTRL_DISABLED | DMA_CTRL_CLEAR_STB);
 
         // Flush any pending buffers
+        UHD_SAFE_CALL(_release_rx_frames(true));
         UHD_SAFE_CALL(_flush_rx_buff());
 
         // Stop FIFOs
@@ -183,10 +228,11 @@ b300_pcie_link::sptr b300_pcie_link::make(b300_pcie_session::sptr session,
     uint32_t instance,
     std::function<void(uint32_t)>&& release_cb,
     const link_params_t& params,
-    uhd::rfnoc::chdr_w_t chdr_w)
+    uhd::rfnoc::chdr_w_t chdr_w,
+    uint32_t rx_batch_latency_us)
 {
-    return sptr(
-        new b300_pcie_link(session, instance, std::move(release_cb), params, chdr_w));
+    return sptr(new b300_pcie_link(
+        session, instance, std::move(release_cb), params, chdr_w, rx_batch_latency_us));
 }
 
 b300_pcie_link::sptr b300_pcie_link::make(b300_pcie_session::sptr session,
@@ -325,8 +371,16 @@ b300_pcie_link::sptr b300_pcie_link::make(b300_pcie_session::sptr session,
     recv_buff_size = link_params.num_recv_frames * link_params.recv_frame_size;
     send_buff_size = link_params.num_send_frames * link_params.send_frame_size;
 
-    return b300_pcie_link::sptr(new b300_pcie_link(
-        session, instance, std::move(release_cb), link_params, chdr_w));
+    const uint32_t rx_batch_latency_us = static_cast<uint32_t>(std::max<int32_t>(0,
+        hints.cast<int32_t>(
+            "recv_batch_latency_us", static_cast<int32_t>(DEFAULT_RX_BATCH_LATENCY_US))));
+
+    return b300_pcie_link::sptr(new b300_pcie_link(session,
+        instance,
+        std::move(release_cb),
+        link_params,
+        chdr_w,
+        rx_batch_latency_us));
 }
 
 /******************************************************************************
@@ -336,23 +390,140 @@ size_t b300_pcie_link::get_recv_buff_derived(frame_buff& buff, int32_t timeout_m
 {
     // This will modify the data pointer in buff if successful:
     uint64_t** data_ptr = static_cast<b300_pcie_frame_buff&>(buff).get_fifo_ptr_ref();
-    try {
-        auto result = _recv_fifo->acquire(*data_ptr,
-            _link_params.recv_frame_size / sizeof(uint64_t),
-            static_cast<uint32_t>(timeout_ms));
+    const size_t frame_elems = _link_params.recv_frame_size / sizeof(uint64_t);
+
+    if (!_rx_batching) {
+        auto result = _recv_fifo->acquire(
+            *data_ptr, frame_elems, static_cast<uint32_t>(timeout_ms));
         if (result.timed_out) {
             return 0; // return 0 for timeout.
         }
-        const size_t length = result.elements_acquired * sizeof(uint64_t);
-        return length;
-    } catch (const nirio::FifoTimeoutException&) {
-        return 0; // return 0 for timeout.
+        return result.elements_acquired * sizeof(uint64_t);
     }
+
+    // Hand out a frame that was already acquired, without entering the driver
+    if (_rx_batch_left > 0) {
+        *data_ptr = _rx_batch_next;
+        _rx_batch_next += frame_elems;
+        _rx_batch_left--;
+        return _link_params.recv_frame_size;
+    }
+
+    // Give frames back before (possibly) blocking in the driver
+    if (_rx_pending_release > 0) {
+        _release_rx_frames(false);
+    }
+
+    // Frames the FIFO already reported as available cannot disappear, so asking
+    // for that many never blocks. If the caller is willing to block (a timeout
+    // other than 0), also ask for as many frames as arrive within the latency
+    // budget.
+    size_t num_frames_wanted = _rx_avail_frames;
+    if (timeout_ms != 0 && _rx_frame_period_us > 0.0) {
+        num_frames_wanted = std::max(num_frames_wanted,
+            static_cast<size_t>(double(_rx_latency_us) / _rx_frame_period_us));
+    }
+    // Never ask for more than the batch limit or than the ring can still hold
+    // next to the frames that are acquired and not yet released
+    const size_t free_frames = _link_params.num_recv_frames > _rx_unreleased
+                                   ? _link_params.num_recv_frames - _rx_unreleased
+                                   : 0;
+    num_frames_wanted        = std::clamp<size_t>(num_frames_wanted, 1, _rx_batch_max);
+    num_frames_wanted = std::max<size_t>(1, std::min(num_frames_wanted, free_frames));
+
+    auto try_acquire = [&](const size_t frames, const uint32_t timeout) {
+        const auto result = _recv_fifo->acquire(*data_ptr, frames * frame_elems, timeout);
+        if (result.timed_out || result.elements_acquired < frame_elems) {
+            return false;
+        }
+        const size_t num_frames_received = result.elements_acquired / frame_elems;
+        _rx_avail_frames                 = result.elements_remaining / frame_elems;
+        _rx_batch_next                   = *data_ptr + frame_elems;
+        _rx_batch_left                   = num_frames_received - 1;
+        _rx_unreleased += num_frames_received;
+
+        // Learn the frame period from the time this acquire took. Only waits
+        // for data are informative, not gaps while the stream was idle.
+        const auto now = std::chrono::steady_clock::now();
+        if (_rx_have_last_acquire) {
+            const double dt_us =
+                std::chrono::duration<double, std::micro>(now - _rx_last_acquire).count();
+            if (dt_us < RX_MAX_FRAME_GAP_US) {
+                const double per_frame = dt_us / num_frames_received;
+                _rx_frame_period_us    = (_rx_frame_period_us == 0.0)
+                                             ? per_frame
+                                             : 0.9 * _rx_frame_period_us + 0.1 * per_frame;
+            }
+        }
+        _rx_last_acquire      = now;
+        _rx_have_last_acquire = true;
+        return true;
+    };
+
+    if (num_frames_wanted == 1) {
+        if (try_acquire(1, static_cast<uint32_t>(timeout_ms))) {
+            return _link_params.recv_frame_size;
+        }
+        _rx_avail_frames = 0;
+        return 0;
+    }
+
+    // Wait for a full batch, but only briefly: never hold frames that have
+    // arrived for the caller's whole timeout. Frames the FIFO already reported
+    // as available are returned at once, so this only waits for a prediction.
+    const uint32_t batch_timeout_ms =
+        (timeout_ms == 0)
+            ? 0
+            : (timeout_ms < 0 ? RX_BATCH_WAIT_MS
+                              : std::min<uint32_t>(timeout_ms, RX_BATCH_WAIT_MS));
+    if (try_acquire(num_frames_wanted, batch_timeout_ms)) {
+        return _link_params.recv_frame_size;
+    }
+
+    // Fewer frames than predicted arrived (end of a burst, or the rate dropped).
+    // Forget the prediction and wait for the first frame for the remaining time.
+    _rx_avail_frames    = 0;
+    _rx_frame_period_us = 0.0;
+    if (timeout_ms == 0) {
+        return 0;
+    }
+    const uint32_t remaining_ms =
+        (timeout_ms < 0) ? static_cast<uint32_t>(timeout_ms)
+                         : static_cast<uint32_t>(timeout_ms) - batch_timeout_ms;
+    if (try_acquire(1, remaining_ms)) {
+        return _link_params.recv_frame_size;
+    }
+    return 0;
 }
 
 void b300_pcie_link::release_recv_buff_derived(frame_buff& /*buff*/)
 {
-    _recv_fifo->release(_link_params.recv_frame_size / sizeof(uint64_t));
+    if (!_rx_batching) {
+        _recv_fifo->release(_link_params.recv_frame_size / sizeof(uint64_t));
+        return;
+    }
+    if (++_rx_pending_release >= _rx_batch_max) {
+        _release_rx_frames(false);
+    }
+}
+
+void b300_pcie_link::_release_rx_frames(const bool release_all)
+{
+    // Frames are granted back to the hardware by count, oldest first. Frames the
+    // application already returned are the oldest, so they can be released while
+    // later frames are still in its hands. Frames acquired from the FIFO but not
+    // handed out yet may only be released when shutting down.
+    size_t frames       = _rx_pending_release;
+    _rx_pending_release = 0;
+    if (release_all) {
+        frames += _rx_batch_left;
+        _rx_batch_left = 0;
+        _rx_batch_next = nullptr;
+    }
+    if (frames > 0) {
+        _rx_unreleased -= std::min(frames, _rx_unreleased);
+        _recv_fifo->release(frames * (_link_params.recv_frame_size / sizeof(uint64_t)));
+    }
 }
 
 bool b300_pcie_link::get_send_buff_derived(frame_buff& buff, int32_t timeout_ms)
