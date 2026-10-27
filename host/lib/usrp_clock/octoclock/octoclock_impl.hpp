@@ -43,6 +43,13 @@ public:
     bool recv_async_msg(uhd::async_metadata_t&, double) override;
 
 private:
+    struct octoclock_fw_info_t
+    {
+        uint32_t proto_ver;
+        bool has_release_version;
+        octoclock_fw_version_t release_version;
+    };
+
     struct oc_container_type
     {
         uhd::usrp_clock::octoclock_eeprom_t eeprom;
@@ -53,11 +60,11 @@ private:
     };
     uhd::dict<std::string, oc_container_type> _oc_dict;
     uint32_t _sequence;
-    uint32_t _proto_ver;
+    octoclock_fw_info_t _fw_info;
 
     void _set_eeprom(const std::string& oc, const uhd::usrp::mboard_eeprom_t& oc_eeprom);
 
-    uint32_t _get_fw_version(const std::string& oc);
+    octoclock_fw_info_t _get_fw_version(const std::string& oc);
 
     void _get_state(const std::string& oc);
 

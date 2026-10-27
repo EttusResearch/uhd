@@ -35,10 +35,21 @@ extern "C" {
  * only valid C code should go in this section.
  */
 
+// Firmware version number: Update this whenever the firmware changes:
+// Major: Increment this for changes that break backwards compatibility
+// Minor: Increment this for any changes that don't break compatibility
+// The major version replaces the OCTOCLOCK_FW_COMPAT_NUM which was used
+// in earlier versions of this file.
+#define OCTOCLOCK_FW_VERSION_MAJOR 4
+#define OCTOCLOCK_FW_VERSION_MINOR 1
+
 // These values are placed in the octoclock_packet_t.proto_ver field
 #define OCTOCLOCK_BOOTLOADER_PROTO_VER 1234
-#define OCTOCLOCK_FW_MIN_COMPAT_NUM    2
-#define OCTOCLOCK_FW_COMPAT_NUM        4
+// The oldest protocol version supported by the host. This is legacy as with the
+// major.minor versioning scheme this is obsolete.
+#define OCTOCLOCK_FW_MIN_COMPAT_NUM 2
+// The protocol version of the current firmware
+#define OCTOCLOCK_FW_COMPAT_NUM OCTOCLOCK_FW_VERSION_MAJOR
 
 // UDP ports assigned for different tasks
 #define OCTOCLOCK_UDP_CTRL_PORT   50000
@@ -88,6 +99,12 @@ typedef enum {
 typedef enum { NO_REF, INTERNAL, EXTERNAL } ref_t;
 
 typedef enum { PREFER_INTERNAL, PREFER_EXTERNAL } switch_pos_t;
+
+typedef struct
+{
+    uint8_t major;
+    uint8_t minor;
+} octoclock_fw_version_t;
 
 /*
  * Some versions of AVR-GCC ignore #pragma pack, so

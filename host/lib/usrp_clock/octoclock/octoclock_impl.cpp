@@ -235,26 +235,35 @@ octoclock_impl::octoclock_impl(const device_addr_t& _device_addr)
         ////////////////////////////////////////////////////////////////////
         // Check the firmware compatibility number
         ////////////////////////////////////////////////////////////////////
-        _proto_ver = _get_fw_version(oc);
-        if (_proto_ver < OCTOCLOCK_FW_MIN_COMPAT_NUM
-            or _proto_ver > OCTOCLOCK_FW_COMPAT_NUM) {
+        _fw_info = _get_fw_version(oc);
+        if (_fw_info.proto_ver < OCTOCLOCK_FW_MIN_COMPAT_NUM
+            or _fw_info.proto_ver > OCTOCLOCK_FW_COMPAT_NUM) {
             UHD_LOG_THROW(uhd::runtime_error,
                 "OCTOCLOCK",
                 "Please update your OctoClock's firmware.\n"
                 "Expected firmware compatibility number "
-                    << int(OCTOCLOCK_FW_COMPAT_NUM) << ", but got " << int(_proto_ver)
+                    << int(OCTOCLOCK_FW_COMPAT_NUM) << ", but got "
+                    << int(_fw_info.proto_ver)
                     << ":\n"
                        "The firmware build is not compatible with the host code "
                        "build.\n\n"
                     << _get_images_help_message(addr));
         }
-        _tree->create<std::string>(oc_path / "fw_version")
-            .set(std::to_string(int(_proto_ver)));
+        if (_fw_info.has_release_version) {
+            _tree->create<std::string>(oc_path / "fw_version")
+                .set(std::to_string(_fw_info.release_version.major) + "."
+                     + std::to_string(_fw_info.release_version.minor));
+        } else {
+            // Legacy path for firmware versions that do not have a release version
+            _tree->create<std::string>(oc_path / "fw_version")
+                .set(std::to_string(int(_fw_info.proto_ver)));
+        }
 
         ////////////////////////////////////////////////////////////////////
         // Set up EEPROM
         ////////////////////////////////////////////////////////////////////
-        _oc_dict[oc].eeprom = octoclock_eeprom_t(_oc_dict[oc].ctrl_xport, _proto_ver);
+        _oc_dict[oc].eeprom =
+            octoclock_eeprom_t(_oc_dict[oc].ctrl_xport, _fw_info.proto_ver);
         _tree->create<uhd::usrp::mboard_eeprom_t>(oc_path / "eeprom")
             .set(_oc_dict[oc].eeprom)
             .add_coerced_subscriber(
@@ -290,8 +299,8 @@ octoclock_impl::octoclock_impl(const device_addr_t& _device_addr)
         _get_state(oc);
         if (_oc_dict[oc].state.gps_detected) {
             try {
-                _oc_dict[oc].gps = gps_ctrl::make(
-                    octoclock_make_uart_iface(_oc_dict[oc].gpsdo_xport, _proto_ver));
+                _oc_dict[oc].gps = gps_ctrl::make(octoclock_make_uart_iface(
+                    _oc_dict[oc].gpsdo_xport, _fw_info.proto_ver));
 
                 if (_oc_dict[oc].gps and _oc_dict[oc].gps->gps_detected()) {
                     for (const std::string& name : _oc_dict[oc].gps->get_sensors()) {
@@ -357,7 +366,7 @@ void octoclock_impl::_set_eeprom(
     _oc_dict[oc].eeprom.commit();
 }
 
-uint32_t octoclock_impl::_get_fw_version(const std::string& oc)
+octoclock_impl::octoclock_fw_info_t octoclock_impl::_get_fw_version(const std::string& oc)
 {
     auto pkt_out = make_octoclock_packet(uhd::htonx<uint32_t>(++_sequence));
     size_t len;
@@ -373,10 +382,20 @@ uint32_t octoclock_impl::_get_fw_version(const std::string& oc)
         len,
         octoclock_data);
     if (UHD_OCTOCLOCK_PACKET_MATCHES(OCTOCLOCK_QUERY_ACK, pkt_out, pkt_in, len)) {
-        return pkt_in->proto_ver;
-    } else
-        throw uhd::runtime_error("Failed to retrieve firmware version from OctoClock.");
+        octoclock_fw_info_t info{pkt_in->proto_ver, false, {}};
+
+        if (len >= sizeof(octoclock_packet_t)
+            and pkt_in->len == sizeof(octoclock_fw_version_t)) {
+            std::memcpy(
+                &info.release_version, pkt_in->data, sizeof(info.release_version));
+            info.has_release_version = true;
+        }
+
+        return info;
+    }
+    throw uhd::runtime_error("Failed to retrieve firmware version from OctoClock.");
 }
+
 
 void octoclock_impl::_get_state(const std::string& oc)
 {
@@ -388,7 +407,7 @@ void octoclock_impl::_get_state(const std::string& oc)
         reinterpret_cast<octoclock_packet_t*>(octoclock_data);
 
     UHD_OCTOCLOCK_SEND_AND_RECV(_oc_dict[oc].ctrl_xport,
-        _proto_ver,
+        _fw_info.proto_ver,
         SEND_STATE_CMD,
         pkt_out,
         len,

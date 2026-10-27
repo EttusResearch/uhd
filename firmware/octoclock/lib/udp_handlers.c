@@ -39,8 +39,11 @@ void handle_udp_ctrl_packet(struct socket_address src,
 
     switch (pkt_in->code) {
         case OCTOCLOCK_QUERY_CMD:
-            pkt_out.code = OCTOCLOCK_QUERY_ACK;
-            pkt_out.len  = 0;
+            pkt_out.code                   = OCTOCLOCK_QUERY_ACK;
+            octoclock_fw_version_t version = {
+                OCTOCLOCK_FW_VERSION_MAJOR, OCTOCLOCK_FW_VERSION_MINOR};
+            pkt_out.len = sizeof(version);
+            memcpy(pkt_out.data, &version, sizeof(version));
             break;
 
         case RESET_CMD:
