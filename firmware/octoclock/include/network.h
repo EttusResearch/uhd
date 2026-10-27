@@ -78,11 +78,11 @@
     (hdr)->_ttl_proto = (htons((proto) | (_IPH_TTL(hdr) << 8)))
 #define _IPH_CHKSUM_SET(hdr, chksum) (hdr)->_chksum = (chksum)
 
-volatile bool using_network_defaults;
+extern volatile bool using_network_defaults;
 
 // Ethernet I/O buffers
 #define ETH_BUF_SIZE 512
-uint8_t eth_buf[ETH_BUF_SIZE];
+extern uint8_t eth_buf[ETH_BUF_SIZE];
 
 typedef void (*udp_receiver_t)(struct socket_address src,
     struct socket_address dst,

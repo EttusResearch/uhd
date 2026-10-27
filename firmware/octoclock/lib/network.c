@@ -42,6 +42,9 @@
 /***********************************************************************
  * Constants + Globals
  **********************************************************************/
+volatile bool using_network_defaults;
+uint8_t eth_buf[ETH_BUF_SIZE];
+
 static const size_t out_buff_size          = ETH_BUF_SIZE;
 static const eth_mac_addr_t BCAST_MAC_ADDR = {{0xff, 0xff, 0xff, 0xff, 0xff, 0xff}};
 #define MAX_UDP_LISTENERS 10

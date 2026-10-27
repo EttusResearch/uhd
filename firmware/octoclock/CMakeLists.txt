@@ -16,8 +16,8 @@
 #
 
 # In a pinch, this will work with older CMake versions too (down to 2.6),
-# but we set it to 3.5 to also work with newer CMake versions (4 and above).
-cmake_minimum_required(VERSION 3.5)
+# but we set it to 3.10 to also work with newer CMake versions (4 and above).
+cmake_minimum_required(VERSION 3.10)
 set(CMAKE_SYSTEM_NAME Generic)
 
 find_program(AVR_CC avr-gcc REQUIRED)

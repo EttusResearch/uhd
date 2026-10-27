@@ -21,6 +21,9 @@
 #include <octoclock.h>
 #include <usart.h>
 
+char gpsdo_buf[POOLSIZE];
+gpsdo_cache_state_t gpsdo_state;
+
 void send_gpsdo_cmd(char* buf, uint8_t size)
 {
     for (uint8_t i = 0; i < size; i++)

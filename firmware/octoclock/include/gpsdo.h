@@ -18,12 +18,13 @@
 #ifndef _GPSDO_H_
 #define _GPSDO_H_
 
+#include "octoclock/common.h"
 #include <stdint.h>
 
 #define POOLSIZE 256
 
-char gpsdo_buf[POOLSIZE];
-gpsdo_cache_state_t gpsdo_state;
+extern char gpsdo_buf[POOLSIZE];
+extern gpsdo_cache_state_t gpsdo_state;
 
 void send_gpsdo_cmd(char* buf, uint8_t size);
 
