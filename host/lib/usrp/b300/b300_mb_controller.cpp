@@ -329,9 +329,9 @@ void b300_mb_controller::set_sync_source(
         // CLKin1.
         if (clock_source == "external" || clock_source == "sync"
             || clock_source == "sync_gpsdo") {
-            if (clock_source == "external") {
-                _b300_clock_ctrl->set_ext_clk_rate(10e6);
-            } else {
+            // If the clock_source is external, then the clock rate is set by
+            // system_ref_rate, and cannot be changed after the fact.
+            if (clock_source != "external") {
                 _b300_clock_ctrl->set_ext_clk_rate(
                     _b300_clock_ctrl->get_master_clock_rate());
             }

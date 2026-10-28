@@ -427,6 +427,15 @@ void b300_impl::setup_mb(const size_t mb_idx, const uhd::device_addr_t& dev_args
             ? mcr
             : dev_args.cast<double>("system_ref_rate", B300_DEFAULT_SYSTEM_REF_RATE);
 
+    // If the user specified a high-frequency reference clock rate, ensure it matches the
+    // master clock rate.
+    if (dev_args.has_key("system_ref_rate")
+        && !uhd::math::frequencies_are_equal(ext_clk_rate, B300_DEFAULT_SYSTEM_REF_RATE)
+        && !uhd::math::frequencies_are_equal(ext_clk_rate, mcr)) {
+        throw uhd::value_error("If using a high-frequency external reference clock "
+                               "rate, it must match the master clock rate.");
+    }
+
     auto clock_ctrl = b300_clock_ctrl::make(bar0_regmap, spi, ext_clk_rate, board_rev);
 
     auto gps_ctrl = b300_gps_control::make(
