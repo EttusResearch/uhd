@@ -17,21 +17,24 @@
 
 #include <avr/interrupt.h>
 
-#include <octoclock.h>
 #include <gpsdo.h>
+#include <octoclock.h>
 #include <usart.h>
 
-void send_gpsdo_cmd(char* buf, uint8_t size){
-    for(uint8_t i = 0; i < size; i++) usart_putc(buf[i]);
+void send_gpsdo_cmd(char* buf, uint8_t size)
+{
+    for (uint8_t i = 0; i < size; i++)
+        usart_putc(buf[i]);
 }
 
-//Serial out
-ISR(USART1_RX_vect){
+// Serial out
+ISR(USART1_RX_vect)
+{
     gpsdo_buf[gpsdo_state.pos] = UDR1;
 
-    if(gpsdo_state.pos == (POOLSIZE-1)){
+    if (gpsdo_state.pos == (POOLSIZE - 1)) {
         gpsdo_state.num_wraps++;
         gpsdo_state.pos = 0;
-    }
-    else gpsdo_state.pos++;
+    } else
+        gpsdo_state.pos++;
 }
