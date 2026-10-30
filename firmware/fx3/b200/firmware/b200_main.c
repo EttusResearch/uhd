@@ -2390,6 +2390,18 @@ void b200_usb_init(void)
 
     ////////////////////////////////////////////////////////
 
+    /* Keep the bootloader-to-firmware disconnect visible to the host and hubs.
+     * The scheduler is not running yet, so use busy waits rather than thread sleep. */
+    CyU3PReturnStatus_t disconnect_status = CyU3PConnectState(CyFalse, CyTrue);
+    if (disconnect_status != CY_U3P_SUCCESS) {
+        msg("! Failed to disconnect before re-enumeration (%d)", disconnect_status);
+        return;
+    }
+    /* Wait for 100 ms, but since the argument is µs and the type is uint16_t,
+     * we need to split it into two calls of 50 ms each (50000 µs). */
+    CyU3PBusyWait(50000);
+    CyU3PBusyWait(50000);
+
     /* Connect the USB pins, and enable SuperSpeed (USB 3.0). */
     if (CyU3PConnectState(CyTrue, (g_config.enable_as_superspeed != 0 ? CyTrue : CyFalse))
         == CY_U3P_SUCCESS) { // connect, ssEnable
