@@ -34,20 +34,23 @@ module rfdc_timing_control #(
   output wire [  2*NUM_DBOARDS-1:0]   s_ctrlport_resp_status,
   output wire [ 32*NUM_DBOARDS-1:0]   s_ctrlport_resp_data,
 
-  // RF Reset Control
+  // RF Reset Control (clk[0] domain)
   output wire                         start_nco_reset,
   input  wire                         nco_reset_done,
   input  wire                         noc_reset_sync_failed,
   output reg  [ 7:0]                  sysref_wait_cycles = 8'b0,
 
-  output reg  [  1*NUM_DBOARDS-1:0]   adc_reset_pulse,
-  output reg  [  1*NUM_DBOARDS-1:0]   dac_reset_pulse
+  // ADC/DAC reset pulses (synchronized to each DB's clk domain)
+  output wire [  1*NUM_DBOARDS-1:0]   adc_reset_pulse,
+  output wire [  1*NUM_DBOARDS-1:0]   dac_reset_pulse
 );
 
   `include "regmap/rfdc_timing_regmap_utils.vh"
 
   // Reset registers
   reg [NUM_DBOARDS-1:0] reg_nco_reset_start = {NUM_DBOARDS {1'b0}};
+  reg [NUM_DBOARDS-1:0] adc_reset_pulse_int = {NUM_DBOARDS {1'b0}};
+  reg [NUM_DBOARDS-1:0] dac_reset_pulse_int = {NUM_DBOARDS {1'b0}};
 
   // Controlports in DB0 clk domain
   wire        dbx_ctrlport_req_wr [NUM_DBOARDS-1:0];
@@ -108,11 +111,13 @@ module rfdc_timing_control #(
           dbx_ctrlport_resp_ack[db]  <= 1'b0;
           dbx_ctrlport_resp_data[db] <= 32'bX;
           reg_nco_reset_start[db]    <= 1'b0;
+          adc_reset_pulse_int[db]    <= 1'b0;
+          dac_reset_pulse_int[db]    <= 1'b0;
         end else begin
           // Default assignments
           reg_nco_reset_start[db]    <= 1'b0;
-          adc_reset_pulse[db]        <= 1'b0;
-          dac_reset_pulse[db]        <= 1'b0;
+          adc_reset_pulse_int[db]    <= 1'b0;
+          dac_reset_pulse_int[db]    <= 1'b0;
           dbx_ctrlport_resp_ack[db]  <= 1'b0;
           dbx_ctrlport_resp_data[db] <= 32'b0;
 
@@ -141,8 +146,8 @@ module rfdc_timing_control #(
               end
               GEARBOX_RESET_REG: begin
                 dbx_ctrlport_resp_ack[db]   <= 1'b1;
-                adc_reset_pulse[db]     <= dbx_ctrlport_req_data[db][ADC_RESET];
-                dac_reset_pulse[db]     <= dbx_ctrlport_req_data[db][DAC_RESET];
+                adc_reset_pulse_int[db] <= dbx_ctrlport_req_data[db][ADC_RESET];
+                dac_reset_pulse_int[db] <= dbx_ctrlport_req_data[db][DAC_RESET];
               end
             endcase
           end
@@ -151,6 +156,28 @@ module rfdc_timing_control #(
     end
 
   endgenerate
+
+  for (genvar db_pulse = 0; db_pulse < NUM_DBOARDS; db_pulse = db_pulse + 1) begin : gen_reset_pulses
+    if (db_pulse == 0) begin
+      assign adc_reset_pulse[db_pulse] = adc_reset_pulse_int[db_pulse];
+      assign dac_reset_pulse[db_pulse] = dac_reset_pulse_int[db_pulse];
+    end else begin
+      pulse_synchronizer #(
+        .MODE("POSEDGE"), .STAGES(2)
+      ) adc_reset_pulse_sync (
+        .clk_a(clk[0]), .rst_a(rst[0]), .pulse_a(adc_reset_pulse_int[db_pulse]), .busy_a(),
+        .clk_b(clk[db_pulse]), .pulse_b(adc_reset_pulse[db_pulse])
+      );
+
+      pulse_synchronizer #(
+        .MODE("POSEDGE"), .STAGES(2)
+      ) dac_reset_pulse_sync (
+        .clk_a(clk[0]), .rst_a(rst[0]), .pulse_a(dac_reset_pulse_int[db_pulse]), .busy_a(),
+        .clk_b(clk[db_pulse]), .pulse_b(dac_reset_pulse[db_pulse])
+      );
+    end
+  end
+
 
   // Only assign the value requested by the lowest DB if multiple DBs are requesting
   // to write to sysref_wait_cycles simultanously
