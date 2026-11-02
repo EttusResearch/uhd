@@ -71,8 +71,6 @@ constexpr size_t MAX_RATE_1GIGE  = (size_t)( // bytes/s
     (float(GE_DATA_FRAME_RECV_SIZE)
         / float(GE_DATA_FRAME_RECV_SIZE
                 + 8 /* UDP header */ + 20 /* Ethernet header length */)));
-
-
 } // namespace
 
 /******************************************************************************
@@ -115,8 +113,10 @@ device_addrs_t eth_manager::find(const device_addr_t& hint)
 
     // load request struct
     x300_fw_comms_t request = x300_fw_comms_t();
-    request.flags           = uhd::htonx<uint32_t>(X300_FW_COMMS_FLAGS_ACK);
-    request.sequence        = uhd::htonx<uint32_t>(std::rand());
+    request.flags =
+        uhd::htonx<uint32_t>(X300_FW_COMMS_FLAGS_ACK | X300_FW_COMMS_FLAGS_PEEK32);
+    request.sequence = uhd::htonx<uint32_t>(std::rand());
+    request.addr     = uhd::htonx<uint32_t>(X300_FW_SHMEM_ADDR(X300_FW_SHMEM_COMPAT_NUM));
 
     // send request
     comm->send(asio::buffer(&request, sizeof(request)));
@@ -128,6 +128,10 @@ device_addrs_t eth_manager::find(const device_addr_t& hint)
         const size_t nbytes          = comm->recv(asio::buffer(buff), 0.050);
         if (nbytes == 0)
             break;
+        if (nbytes < sizeof(x300_fw_comms_t)) {
+            UHD_LOG_WARNING(LOG_ID, "Ignoring truncated firmware discovery reply.");
+            continue;
+        }
         const x300_fw_comms_t* reply = (const x300_fw_comms_t*)buff;
         if (request.flags != reply->flags)
             continue;
@@ -170,6 +174,8 @@ device_addrs_t eth_manager::find(const device_addr_t& hint)
             new_addr["name"]   = "";
             new_addr["serial"] = "";
         }
+        new_addr["fw_version"] =
+            uhd::compat_num32(uhd::ntohx<uint32_t>(reply->data)).to_string();
         addrs.push_back(new_addr);
     }
 
