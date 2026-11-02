@@ -557,40 +557,6 @@ void zbx_sync_expert::resolve()
         }
     }
 
-    // ** Find ADC/DAC gearboxes to synchronize *******************************
-    // Gearboxes are special, because they only need to be synchronized once
-    // per session, assuming the command time has been set. Unfortunately we
-    // have no way here to know if the timekeeper time was updated, but it is
-    // well documented that in order to synchronize devices, one first has to
-    // make sure the timekeepers are running in sync (by calling
-    // set_time_next_pps() accordingly).
-    // The logic we use here is that we will always have to update the NCO when
-    // doing a synced tune, so we update all the gearboxes for the NCOs -- but
-    // only if they have not yet been synchronized.
-    std::set<rfdc_control::rfdc_type> gearboxes_to_sync;
-    if (!_adcs_synced) {
-        for (const auto rfdc :
-            {rfdc_control::rfdc_type::RX0, rfdc_control::rfdc_type::RX1}) {
-            if (ncos_to_sync.count(rfdc)) {
-                gearboxes_to_sync.insert(rfdc);
-                // Technically, they're not synced yet but this saves us from
-                // having to look up which RFDCs map to RX again later
-                _adcs_synced = true;
-            }
-        }
-    }
-    if (!_dacs_synced) {
-        for (const auto rfdc :
-            {rfdc_control::rfdc_type::TX0, rfdc_control::rfdc_type::TX1}) {
-            if (ncos_to_sync.count(rfdc)) {
-                gearboxes_to_sync.insert(rfdc);
-                // Technically, they're not synced yet but this saves us from
-                // having to look up which RFDCs map to TX again later
-                _dacs_synced = true;
-            }
-        }
-    }
-
     // ** Do synchronization **************************************************
     // This is where we orchestrate the sync commands. If sync commands happen
     // at different times, we make sure to send out the earlier one first.
@@ -601,14 +567,7 @@ void zbx_sync_expert::resolve()
     if (times_match) {
         UHD_LOG_TRACE(get_name(),
             "Syncing all channels: " << los_to_sync.size() << " LO(s), "
-                                     << ncos_to_sync.size() << " NCO(s), and "
-                                     << gearboxes_to_sync.size() << " gearbox(es).")
-        if (!gearboxes_to_sync.empty()) {
-            _rfdcc->reset_gearboxes(
-                std::vector<rfdc_control::rfdc_type>(
-                    gearboxes_to_sync.cbegin(), gearboxes_to_sync.cend()),
-                _fe_time.at(0).get());
-        }
+                                     << ncos_to_sync.size() << " NCO(s).")
         if (!los_to_sync.empty()) {
             _cpld->pulse_lo_sync(
                 0, std::vector<zbx_lo_t>(los_to_sync.cbegin(), los_to_sync.cend()));
@@ -639,21 +598,10 @@ void zbx_sync_expert::resolve()
                     this_chan_ncos.push_back(nco_idx);
                 }
             }
-            std::vector<rfdc_control::rfdc_type> this_chan_gearboxes;
-            for (const auto gb_idx : ncos[chan]) {
-                if (gearboxes_to_sync.count(gb_idx)) {
-                    this_chan_gearboxes.push_back(gb_idx);
-                }
-            }
             UHD_LOG_TRACE(get_name(),
                 "Syncing channel " << chan << ": " << this_chan_los.size()
                                    << " LO(s) and " << this_chan_ncos.size()
                                    << " NCO(s).");
-            if (!this_chan_gearboxes.empty()) {
-                UHD_LOG_TRACE(get_name(),
-                    "Resetting " << this_chan_gearboxes.size() << " gearboxes.");
-                _rfdcc->reset_gearboxes(this_chan_gearboxes, _fe_time.at(chan).get());
-            }
             if (!this_chan_los.empty()) {
                 _cpld->pulse_lo_sync(chan, this_chan_los);
             }
