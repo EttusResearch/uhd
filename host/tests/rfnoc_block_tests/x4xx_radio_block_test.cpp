@@ -796,48 +796,42 @@ BOOST_FIXTURE_TEST_CASE(zbx_phase_sync_test, x400_radio_fixture)
     // Don't pick the ZBX default frequency here
     UHD_LOG_INFO("TEST", "Setting RX chan 0 to 2.3 GHz...");
     test_radio->set_rx_frequency(2.3e9, 0);
-    // Check we synced RX LOs chan 0 and RX NCO chan 0, and ADC gearboxes
+    // Check RX LO/NCO sync without resetting ADC gearboxes.
     BOOST_CHECK_EQUAL(regs[lo_sync_addr], 0b11 << 4);
     BOOST_CHECK_EQUAL(regs[nco_sync_addr], nco_sync_val);
-    BOOST_CHECK_EQUAL(regs[gearbox_addr], 1);
+    BOOST_CHECK_EQUAL(regs[gearbox_addr], 0);
     // Reset strobes
     regs[lo_sync_addr]  = 0;
     regs[nco_sync_addr] = 1 << 1; // Set reset complete bit
-    regs[gearbox_addr]  = 0;
     UHD_LOG_INFO("TEST", "Enabling time stamp chan 1...");
     test_radio->set_command_time(uhd::time_spec_t(2.0), 1);
     UHD_LOG_INFO("TEST", "Setting RX chan 1 to 2.3 GHz...");
     test_radio->set_rx_frequency(2.3e9, 1);
-    // Check we synced RX LOs chan 1 and RX NCO chan 1. ADC gearbox only gets
-    // reset once, and should be left untouched.
+    // Check RX LO/NCO sync without resetting ADC gearboxes.
     BOOST_CHECK_EQUAL(regs[lo_sync_addr], 0b11 << 6);
     BOOST_CHECK_EQUAL(regs[nco_sync_addr], nco_sync_val);
     BOOST_CHECK_EQUAL(regs[gearbox_addr], 0);
     // Reset strobes
     regs[lo_sync_addr]  = 0;
     regs[nco_sync_addr] = 1 << 1; // Set reset complete bit
-    regs[gearbox_addr]  = 0;
     UHD_LOG_INFO("TEST", "Setting TX chan 0 to 2.3 GHz...");
     test_radio->set_tx_frequency(2.3e9, 0);
-    // Check we synced TX LOs chan 0 and TX NCO chan 0, and DAC gearboxes
+    // Check TX LO/NCO sync without resetting DAC gearboxes.
     BOOST_CHECK_EQUAL(regs[lo_sync_addr], 0x3 << 0);
     BOOST_CHECK_EQUAL(regs[nco_sync_addr], nco_sync_val);
-    BOOST_CHECK_EQUAL(regs[gearbox_addr], 1 << 1);
+    BOOST_CHECK_EQUAL(regs[gearbox_addr], 0);
     // Reset strobe
     regs[lo_sync_addr]  = 0;
     regs[nco_sync_addr] = 1 << 1; // Set reset complete bit
-    regs[gearbox_addr]  = 0;
     UHD_LOG_INFO("TEST", "Setting TX chan 1 to 2.3 GHz...");
     test_radio->set_tx_frequency(2.3e9, 1);
-    // Check we synced TX LOs chan 1 and TX NCO chan 1. DAC gearbox only gets
-    // reset once, and should be left untouched.
+    // Check TX LO/NCO sync without resetting DAC gearboxes.
     BOOST_CHECK_EQUAL(regs[lo_sync_addr], 0xC << 0);
     BOOST_CHECK_EQUAL(regs[nco_sync_addr], nco_sync_val);
     BOOST_CHECK_EQUAL(regs[gearbox_addr], 0);
     // Reset strobe
     regs[lo_sync_addr]  = 0;
     regs[nco_sync_addr] = 0;
-    regs[gearbox_addr]  = 0;
 }
 
 BOOST_FIXTURE_TEST_CASE(can_set_rfdc_test, x400_radio_fixture)
