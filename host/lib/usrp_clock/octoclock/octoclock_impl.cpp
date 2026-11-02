@@ -17,6 +17,7 @@
 #include <uhd/usrp_clock/octoclock_eeprom.hpp>
 #include <uhd/utils/byteswap.hpp>
 #include <uhd/utils/cast.hpp>
+#include <uhd/utils/compat_check.hpp>
 #include <uhd/utils/log.hpp>
 #include <uhd/utils/paths.hpp>
 #include <uhd/utils/static.hpp>
@@ -134,6 +135,16 @@ device_addrs_t octoclock_find(const device_addr_t& hint)
                     octoclock_addrs.push_back(new_addr);
                 } else {
                     new_addr["type"] = "octoclock";
+
+                    if (len >= sizeof(octoclock_packet_t)
+                        && pkt_in->len == sizeof(octoclock_fw_version_t)) {
+                        octoclock_fw_version_t version;
+                        std::memcpy(&version, pkt_in->data, sizeof(version));
+                        new_addr["fw_version"] =
+                            uhd::compat_num32(version.major, version.minor).to_string();
+                    } else {
+                        new_addr["fw_version"] = std::to_string(pkt_in->proto_ver);
+                    }
 
                     if (pkt_in->proto_ver >= OCTOCLOCK_FW_MIN_COMPAT_NUM
                         and pkt_in->proto_ver <= OCTOCLOCK_FW_COMPAT_NUM) {
