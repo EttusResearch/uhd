@@ -16,6 +16,7 @@
 #include <uhd/usrp/dboard_eeprom.hpp>
 #include <uhd/utils/algorithm.hpp>
 #include <uhd/utils/cast.hpp>
+#include <uhd/utils/compat_check.hpp>
 #include <uhd/utils/log.hpp>
 #include <uhd/utils/paths.hpp>
 #include <uhd/utils/safe_call.hpp>
@@ -29,6 +30,7 @@
 #include <ctime>
 #include <functional>
 #include <memory>
+
 
 using namespace uhd;
 using namespace uhd::usrp;
@@ -254,6 +256,9 @@ static device_addrs_t b200_find(const device_addr_t& hint)
             new_addr["type"]   = "b200";
             new_addr["name"]   = mb_eeprom["name"];
             new_addr["serial"] = handle->get_serial();
+
+            const uhd::compat_num16 compat_num{iface->get_compat_num()};
+            new_addr["fw_version"] = compat_num.to_string();
             try {
                 // Turn the 16-Bit product ID into a string representation
                 new_addr["product"] = B2XX_STR_NAMES[get_b200_product(handle, mb_eeprom)];
