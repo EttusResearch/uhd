@@ -45,6 +45,8 @@ type=e3x0      |  USRP E310
 
 type=x300      |  USRP X300, USRP X310
 
+type=x4xx      |  USRP X4xx
+
 type=octoclock |  OctoClock
 
 .SS Identifying by serial number
@@ -55,8 +57,8 @@ serial=12345678
 
 .SS Identifying by IP address
 
-USRP2, USRP N200, USRP N210, USRP X300, USRP X310, and OctoClock devices connected to the host machine can all be found through their
-IP addresses, as follows:
+USRP2, USRP N200, USRP N210, USRP X300, USRP X310, USRP X4xx, and OctoClock devices connected to the host machine can all
+be found through their IP addresses, as follows:
 
 addr=192.168.10.2
 
@@ -68,7 +70,15 @@ Devices that have been given a name can be identified as follows:
 
 name=foo
 
-.fi
+.SS Reading firmware version information
+
+For USRP B2xx, Ethernet-connected X3xx and Octoclock devices, the discovery output includes fw_version, the
+running firmware compatibility number in major.minor format. USRP B2xx devices report the field for their FX3
+firmware, after any firmware loading performed during discovery. X3xx devices report the version of the
+firmware running in the ZPU within its FPGA. OctoClock devices also report fw_version in major.minor format
+when their firmware provides version information. Older firmware responses may only return the major version
+number. OctoClock bootloader discovery results do not include fw_version.
+
 .SH EXAMPLES
 .SS Device discovery via command line
 .sp
