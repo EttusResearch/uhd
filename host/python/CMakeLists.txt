@@ -272,6 +272,7 @@ if (WIN32)
 		DEPENDS ${PYUHD_FILES} pyuhd_library)
 	add_custom_command(
 		TARGET pyuhd_wheel
+		POST_BUILD
 		COMMAND ${PYTHON_EXECUTABLE} -m pip install poetry
 		COMMAND ${PYTHON_EXECUTABLE} -m poetry build
 	)
