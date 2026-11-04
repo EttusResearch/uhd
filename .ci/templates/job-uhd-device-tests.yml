@@ -97,7 +97,7 @@ parameters:
       demand: devtest_x310_obx
       dutType: 'x300'
       dutModel: 'x310'
-      dutName: 'x310- $(x310_devSerial)'
+      dutName: 'x310-$(x310_devSerial)'
       dutSerial: $(x310_devSerial)
       dutBus: 'ip'
       dutAddr: $(x310_dutAddr)
