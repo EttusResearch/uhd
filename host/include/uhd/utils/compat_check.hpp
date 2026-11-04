@@ -66,7 +66,7 @@ public:
 
     std::string to_string() const
     {
-        return std::to_string(_major) + ":" + std::to_string(_minor);
+        return std::to_string(_major) + "." + std::to_string(_minor);
     }
 
 protected:
