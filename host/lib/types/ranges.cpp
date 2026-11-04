@@ -109,7 +109,7 @@ meta_range_t meta_range_t::as_monotonic() const
 {
     try {
         check_meta_range_monotonic(*this);
-    } catch (const uhd::value_error& e) {
+    } catch (const uhd::value_error&) {
         meta_range_t result;
         for (const auto& range : *this) {
             if (range.step() != 0.0) {

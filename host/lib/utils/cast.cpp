@@ -17,7 +17,7 @@ bool cast::from_str(const std::string& val)
 {
     try {
         return (std::stoi(val) != 0);
-    } catch (std::exception& ex) {
+    } catch (std::exception&) {
         if (boost::algorithm::to_lower_copy(val) == "true"
             || boost::algorithm::to_lower_copy(val) == "yes"
             || boost::algorithm::to_lower_copy(val) == "y" || val == "1") {

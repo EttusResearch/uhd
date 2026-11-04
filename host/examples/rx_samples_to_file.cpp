@@ -174,7 +174,7 @@ void recv_to_file(uhd::usrp::multi_usrp::sptr usrp,
         for (size_t ch = 0; ch < rx_stream->get_num_channels(); ch++) {
             buffs[ch] = new samp_type[samps_per_buff];
         }
-    } catch (std::bad_alloc& exc) {
+    } catch (std::bad_alloc&) {
         UHD_LOGGER_ERROR("UHD")
             << "Bad memory allocation. "
                "Try a smaller samples per buffer setting or free up additional memory";
@@ -560,7 +560,7 @@ int UHD_SAFE_MAIN(int argc, char* argv[])
     bool null                   = vm.count("null") > 0;
     bool enable_size_map        = vm.count("sizemap") > 0;
     bool continue_on_bad_packet = vm.count("continue") > 0;
-    bool multithread = (vm.count("multi-streamer") || vm.count("multi_streamer")) > 0;
+    bool multithread = vm.count("multi-streamer") || vm.count("multi_streamer");
 
     if (enable_size_map)
         std::cout << "Packet size tracking enabled - will only recv one packet at a time!"
@@ -581,9 +581,9 @@ int UHD_SAFE_MAIN(int argc, char* argv[])
             } else {
                 channel_list.push_back(static_cast<size_t>(chan));
             }
-        } catch (std::invalid_argument const& c) {
+        } catch (std::invalid_argument const&) {
             throw std::runtime_error("Invalid channel(s) specified.");
-        } catch (std::out_of_range const& c) {
+        } catch (std::out_of_range const&) {
             throw std::runtime_error("Invalid channel(s) specified.");
         }
     }

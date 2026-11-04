@@ -121,7 +121,7 @@ size_t rfnoc_tx_streamer_replay_buffered::send(const buffs_type& buffs,
                 replay->record(
                     config.start_address + record_offset, record_size, config.port);
                 break;
-            } catch (uhd::op_timeout& e) {
+            } catch ([[maybe_unused]] uhd::op_timeout& e) {
                 // Internal timeout trying to write the registers
                 // Return 0 if timeout
                 if (std::chrono::steady_clock::now() > timeout_time) {
@@ -162,7 +162,7 @@ size_t rfnoc_tx_streamer_replay_buffered::send(const buffs_type& buffs,
                     play_cmd.stream_now = not metadata.has_time_spec;
                     replay->issue_stream_cmd(play_cmd, config.port);
                     break;
-                } catch (uhd::op_failed& e) {
+                } catch ([[maybe_unused]] uhd::op_failed& e) {
                     // Too many play commands in queue
                     // Return 0 if timeout.
                     if (std::chrono::steady_clock::now() > timeout_time) {
@@ -171,7 +171,7 @@ size_t rfnoc_tx_streamer_replay_buffered::send(const buffs_type& buffs,
                                 + e.what());
                         return 0;
                     }
-                } catch (uhd::op_timeout& e) {
+                } catch ([[maybe_unused]] uhd::op_timeout& e) {
                     // Internal timeout trying to write the registers
                     // Return 0 if timeout
                     if (std::chrono::steady_clock::now() > timeout_time) {
