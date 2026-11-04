@@ -30,7 +30,7 @@ jobs:
           devType: 'b3xx'
           devModel: 'b310'
           devName: 'b310-ATS'
-          devSerial: '3665C03'
+          devSerial: $(b310_devSerial)
           devBus: 'pcie'
           devFpga: 'defaultFPGA'
           devtestPattern: 'b3xx'
