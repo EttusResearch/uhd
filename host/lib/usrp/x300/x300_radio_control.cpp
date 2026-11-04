@@ -1535,8 +1535,8 @@ private:
 // that require lambda captures for constexpr, and some compilers throw a warnings
 // when you use a lambdas capture.
 // To make everyone "happy", we turn off those warnings for clang.
-#pragma GCC diagnostic push
 #ifdef __clang__
+#    pragma GCC diagnostic push
 #    pragma GCC diagnostic ignored "-Wunused-lambda-capture"
 #endif
             // Add to tree
@@ -1548,7 +1548,9 @@ private:
                     _set_db_eeprom(
                         zpu_i2c, uhd::narrow_cast<uint8_t>(BASE_ADDR | addr), db_eeprom);
                 });
-#pragma GCC diagnostic pop
+#ifdef __clang__
+#    pragma GCC diagnostic pop
+#endif
         }
 
         // create a new dboard interface
