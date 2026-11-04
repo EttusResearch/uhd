@@ -10,10 +10,8 @@
 #include <uhd/error.h>
 #include <uhd/usrp/multi_usrp.hpp>
 #include <uhd/usrp/usrp.h>
-#include <uhd/utils/static.hpp>
 #include <uhdlib/utils/c_str_copy.hpp>
 #include <string.h>
-#include <map>
 #include <mutex>
 
 /****************************************************************************
@@ -46,43 +44,29 @@ uhd::stream_cmd_t stream_cmd_c_to_cpp(const uhd_stream_cmd_t* stream_cmd_c)
 }
 
 /****************************************************************************
- * Registry / Pointer Management
+ * Handle / Pointer Management
  ***************************************************************************/
 /* Public structs */
 struct uhd_usrp
 {
-    size_t usrp_index;
+    uhd::usrp::multi_usrp::sptr ptr;
     std::string last_error;
 };
 
 struct uhd_tx_streamer
 {
-    size_t usrp_index;
     uhd::tx_streamer::sptr streamer;
     std::string last_error;
 };
 
 struct uhd_rx_streamer
 {
-    size_t usrp_index;
     uhd::rx_streamer::sptr streamer;
     std::string last_error;
 };
 
-/* Not public: We use this for our internal registry */
-struct usrp_ptr
-{
-    uhd::usrp::multi_usrp::sptr ptr;
-    static size_t usrp_counter;
-};
-size_t usrp_ptr::usrp_counter = 0;
-typedef struct usrp_ptr usrp_ptr;
-/* Prefer map, because the list can be discontiguous */
-typedef std::map<size_t, usrp_ptr> usrp_ptrs;
-
-UHD_SINGLETON_FCN(usrp_ptrs, get_usrp_ptrs);
 /* Shortcut for accessing the underlying USRP sptr from a uhd_usrp_handle* */
-#define USRP(h_ptr) (get_usrp_ptrs()[h_ptr->usrp_index].ptr)
+#define USRP(h_ptr) ((h_ptr)->ptr)
 
 /****************************************************************************
  * RX Streamer
@@ -216,34 +200,17 @@ uhd_error uhd_usrp_make(uhd_usrp_handle* h, const char* args)
 {
     UHD_SAFE_C(std::lock_guard<std::mutex> lock(_usrp_make_mutex);
 
-               size_t usrp_count = usrp_ptr::usrp_counter;
-               usrp_ptr::usrp_counter++;
-
                // Initialize USRP
                uhd::device_addr_t device_addr(args);
-               usrp_ptr P;
-               P.ptr = uhd::usrp::multi_usrp::make(device_addr);
-
-               // Dump into registry
-               get_usrp_ptrs()[usrp_count] = P;
-
-               // Update handle
-               (*h)             = new uhd_usrp;
-               (*h)->usrp_index = usrp_count;)
+               auto usrp = uhd::usrp::multi_usrp::make(device_addr);
+               (*h)      = new uhd_usrp;
+               (*h)->ptr = usrp;)
 }
 
 static std::mutex _usrp_free_mutex;
 uhd_error uhd_usrp_free(uhd_usrp_handle* h)
 {
-    UHD_SAFE_C(
-        std::lock_guard<std::mutex> lock(_usrp_free_mutex);
-
-        if (!get_usrp_ptrs().count((*h)->usrp_index)) { return UHD_ERROR_INVALID_DEVICE; }
-
-        get_usrp_ptrs()
-            .erase((*h)->usrp_index);
-        delete *h;
-        *h = NULL;)
+    UHD_SAFE_C(std::lock_guard<std::mutex> lock(_usrp_free_mutex); delete *h; *h = NULL;)
 }
 
 uhd_error uhd_usrp_last_error(uhd_usrp_handle h, char* error_out, size_t strbuffer_len)
@@ -258,14 +225,7 @@ uhd_error uhd_usrp_get_rx_stream(
     UHD_SAFE_C_SAVE_ERROR(
         h_s, std::lock_guard<std::mutex> lock(_usrp_get_rx_stream_mutex);
 
-        if (!get_usrp_ptrs().count(h_u->usrp_index)) {
-            h_s->last_error = "Streamer's device is invalid or expired.";
-            return UHD_ERROR_INVALID_DEVICE;
-        }
-
-        usrp_ptr& usrp  = get_usrp_ptrs()[h_u->usrp_index];
-        h_s->streamer   = usrp.ptr->get_rx_stream(stream_args_c_to_cpp(stream_args));
-        h_s->usrp_index = h_u->usrp_index;)
+        h_s->streamer = h_u->ptr->get_rx_stream(stream_args_c_to_cpp(stream_args));)
 }
 
 static std::mutex _usrp_get_tx_stream_mutex;
@@ -275,14 +235,7 @@ uhd_error uhd_usrp_get_tx_stream(
     UHD_SAFE_C_SAVE_ERROR(
         h_s, std::lock_guard<std::mutex> lock(_usrp_get_tx_stream_mutex);
 
-        if (!get_usrp_ptrs().count(h_u->usrp_index)) {
-            h_s->last_error = "Streamer's device is invalid or expired.";
-            return UHD_ERROR_INVALID_DEVICE;
-        }
-
-        usrp_ptr& usrp  = get_usrp_ptrs()[h_u->usrp_index];
-        h_s->streamer   = usrp.ptr->get_tx_stream(stream_args_c_to_cpp(stream_args));
-        h_s->usrp_index = h_u->usrp_index;)
+        h_s->streamer = h_u->ptr->get_tx_stream(stream_args_c_to_cpp(stream_args));)
 }
 
 /****************************************************************************
