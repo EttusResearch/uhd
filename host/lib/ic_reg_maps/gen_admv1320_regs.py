@@ -210,20 +210,6 @@ hbx_reg_field_t get_field_type(const std::string& field_name) {
     }
 }
 
-uint32_t get_array_size(hbx_reg_field_t field) {
-    switch(field) {
-    % for addr in sorted(set([r.get_addr() for r in regs if r.is_array])):
-        % for reg in filter(lambda r: r.get_addr() == addr, regs):
-    case hbx_reg_field_t::${reg.get_name()}:
-        return uint32_t(${reg.get_name()}.size());
-        % endfor
-    % endfor
-    default:
-        UHD_ASSERT_THROW(false);
-        return 0;
-    }
-}
-
 uint32_t get_field(hbx_reg_field_t field) {
     switch(field) {
     % for addr in sorted(set([r.get_addr() for r in regs if not r.is_array])):
@@ -238,50 +224,12 @@ uint32_t get_field(hbx_reg_field_t field) {
     }
 }
 
-uint32_t get_field(hbx_reg_field_t field, const size_t idx) {
-    % if not any(map(lambda r: r.is_array, regs)):
-        (void)field;
-        (void)idx;
-    % endif
-    switch(field) {
-    % for addr in sorted(set([r.get_addr() for r in regs if r.is_array])):
-        % for reg in filter(lambda r: r.get_addr() == addr, regs):
-    case hbx_reg_field_t::${reg.get_name()}:
-        return uint32_t(${reg.get_name()}[idx]);
-        % endfor
-    % endfor
-    default:
-        UHD_ASSERT_THROW(false);
-        return 0;
-    }
-}
-
 void set_field(hbx_reg_field_t field, uint32_t value) {
     switch(field) {
     % for addr in sorted(set([r.get_addr() for r in regs if not r.is_array])):
         % for reg in filter(lambda r: r.get_addr() == addr and not r.is_readonly(), regs):
     case hbx_reg_field_t::${reg.get_name()}:
         ${reg.get_name()} = static_cast<${reg.get_type()}>(value);
-        break;
-        % endfor
-    % endfor
-    default:
-        UHD_ASSERT_THROW(false);
-    }
-}
-
-void set_field(hbx_reg_field_t field, uint32_t value, const size_t idx)
-{
-    % if not any(map(lambda r: r.is_array, regs)):
-        (void)field;
-        (void)value;
-        (void)idx;
-    % endif
-    switch(field) {
-    % for addr in sorted(set([r.get_addr() for r in regs if r.is_array])):
-        % for reg in filter(lambda r: r.get_addr() == addr, regs):
-    case hbx_reg_field_t::${reg.get_name()}:
-        ${reg.get_name()}[idx] = static_cast<${reg.get_type()}>(value);
         break;
         % endfor
     % endfor
@@ -347,20 +295,6 @@ template<typename T> std::set<T> get_all_addrs(bool include_ro = false)
     addrs.insert(${reg});
     % endfor
     return addrs;
-}
-
-uint16_t get_addr(hbx_reg_field_t field) {
-    switch(field) {
-    % for addr in sorted(set([r.get_addr() for r in regs if r.is_array])):
-        % for reg in filter(lambda r: r.get_addr() == addr, regs):
-    case hbx_reg_field_t::${reg.get_name()}:
-        return ${addr};
-        % endfor
-    % endfor
-    default:
-        UHD_ASSERT_THROW(false);
-        return 0;
-    }
 }
 
 uint16_t get_addr(const std::string& reg_name)
