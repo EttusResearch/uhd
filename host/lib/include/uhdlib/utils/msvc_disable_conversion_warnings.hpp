@@ -6,5 +6,5 @@
 #pragma once
 
 #ifdef _MSC_VER
-#    pragma warning(disable : 4244 4267)
+#    pragma warning(disable : 4018 4065 4244 4267 5287)
 #endif
