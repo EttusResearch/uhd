@@ -16,8 +16,8 @@ For USRP devices, three radio transport protocols are relevant:
 \section rtp_chdr CHDR
 
 The CHDR protocol is described in detail in the
-[RFNoC Specification](https://files.ettus.com/app_notes/RFNoC_Specification.pdf).
-Please refer to the specification document for protocol format information.
+[RFNoC Specification](\ref page_rfnoc_intro).
+Please refer to the specification page for protocol format information.
 
 
 \section rtp_legacy_chdr Legacy CHDR (Used by B200-series devices)
