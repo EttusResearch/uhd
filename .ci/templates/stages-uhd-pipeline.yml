@@ -718,6 +718,8 @@ stages:
   - template: ../fpga/templates/job-run-testbenches.yml
     parameters:
       simulator: xsim
+  - template: job-get-latest-uhd-docker.yml
+  - template: ../fpga/templates/job-run-rfnoc-image-core-cocotb.yml
 
 ### END: Testbenches stage
 

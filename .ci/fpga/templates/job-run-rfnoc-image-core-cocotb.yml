@@ -1,0 +1,200 @@
+#
+# Copyright 2026 Ettus Research, a National Instruments Brand
+#
+# SPDX-License-Identifier: LGPL-3.0-or-later
+#
+# Build UHD/MPM in Docker, but run Vivado, Questa, and Cocotb on the FPGA
+# agent so they can use the standard hwtools environment and licensing.
+
+jobs:
+- job: run_rfnoc_image_core_cocotb
+  displayName: X420 RFNoC Image Core Cocotb
+  timeoutInMinutes: 90
+  dependsOn: get_latest_uhd_docker
+  variables:
+  - group: sdr-pipeline-vars
+  - name: dockerBuildNumber
+    value: $[ dependencies.get_latest_uhd_docker.outputs['setDockerVar.dockerBuildNumber'] ]
+  - name: dockerImagePrefix
+    value: $[ dependencies.get_latest_uhd_docker.outputs['setDockerVar.dockerImagePrefix'] ]
+  # Azure validates service connections before expanding runtime macros.
+  - name: dockerRegistryConnection
+    ${{ if or(eq(variables['Build.SourceBranch'], 'refs/heads/master'), startsWith(variables['Build.SourceBranch'], 'refs/heads/UHD-')) }}:
+      value: rnd-docker-niartifacts-ci-readonly
+    ${{ else }}:
+      value: rnd-docker-niartifacts-pre-readonly
+  pool:
+    name: Drivers-NIBuildFarm-RFMIBUILD
+    demands:
+    - docker
+    - Agent.OS -equals Linux
+    - SUPER_HIGH_CPU_PER_THREAD
+  steps:
+  - template: setup_steps.yml
+
+  # Cache compiler output, not the install that the simulation tests.
+  - task: Cache@2
+    inputs:
+      key: 'ccache-uhd | "ubuntu2404" | "$(Build.BuildId)"'
+      restoreKeys: |
+        ccache-uhd | "ubuntu2404"
+      path: $(Pipeline.Workspace)/ccache-uhd
+    displayName: Restore and save UHD ccache
+
+  - task: Docker@2
+    inputs:
+      command: login
+      containerRegistry: ${{ variables.dockerRegistryConnection }}
+    displayName: Authenticate to UHD builder registry
+
+  # Keep the workspace at the same path on both sides so absolute install
+  # paths still work on the host. Use root only for apt, not the build.
+  - bash: |
+      set -eo pipefail
+      export UHD_SIM_PREFIX="$BUILD_BINARIESDIRECTORY/rfnoc-image-core-uhd"
+      export CCACHE_DIR="$PIPELINE_WORKSPACE/ccache-uhd"
+      rm -rf "$UHD_SIM_PREFIX"
+      mkdir -p "$CCACHE_DIR"
+      docker run --rm --pull=always -i \
+        --volume "$PIPELINE_WORKSPACE:$PIPELINE_WORKSPACE" \
+        --workdir "$BUILD_SOURCESDIRECTORY/uhddev" \
+        --env UHD_SIM_PREFIX --env CCACHE_DIR \
+        --env "HOST_UID=$(id -u)" --env "HOST_GID=$(id -g)" \
+        "$UHD_BUILDER_IMAGE" bash -ec '
+          apt-get update
+          apt-get install -y --no-install-recommends python3.12-venv libsystemd-dev pkg-config
+          exec setpriv --reuid "$HOST_UID" --regid "$HOST_GID" --clear-groups bash -seo pipefail
+        ' <<'BUILD_UHD'
+      export HOME="$(mktemp -d)"
+      # Match hwsetup's Python ABI rather than using Ubuntu's default Python.
+      python3 -m venv "$HOME/bootstrap"
+      "$HOME/bootstrap/bin/python" -m pip install uv==0.9.18
+      "$HOME/bootstrap/bin/uv" venv --seed --managed-python \
+        --python 3.11.14 "$HOME/build-venv"
+      source "$HOME/build-venv/bin/activate"
+      python3 -m pip install -r host/python/requirements.txt \
+        grpcio grpcio-tools gevent pyudev pyroute2 six netaddr
+
+      # Use the same UHD/MPM build as local developers. Override the Python
+      # install path so the partial simulator package stays inside the prefix.
+      export UHD_SIM_CMAKE=/usr/bin/cmake CCACHE_MAXSIZE=2G
+      # This job needs the runtime tools and bindings, not the SDK docs.
+      export UHD_SIM_EXTRA_CMAKE_ARGS="-DENABLE_TESTS=OFF -DENABLE_EXAMPLES=OFF -DENABLE_C_API=OFF \
+      -DENABLE_MANUAL=OFF -DENABLE_DOXYGEN=OFF -DENABLE_MAN_PAGES=OFF \
+      -DUHD_PYTHON_DIR=lib/uhd-python-bootstrap -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache"
+      source fpga/usrp3/sim/rfnoc/rfnoc_image_core_tb/buildUhd.sh
+
+      # Build native wheels in Docker so the FPGA agent needs no build headers.
+      python3 -m pip wheel --no-deps --wheel-dir "$UHD_SIM_PREFIX/wheels" \
+        ./host/build/python systemd-python
+
+      # Carry linked application libraries such as Boost and libpython, but
+      # leave glibc and its loader to the FPGA agent.
+      runtime_libs="$UHD_SIM_PREFIX/runtime-libs"
+      mkdir -p "$runtime_libs"
+      find "$UHD_SIM_PREFIX/lib" host/build/python/uhd -type f \
+        \( -name '*.so' -o -name '*.so.*' \) -print0 |
+        xargs -0 ldd "$UHD_SIM_PREFIX/bin/uhd_usrp_probe" |
+        awk '$2 == "=>" && $3 == "not" { print > "/dev/stderr"; missing=1 }
+             $2 == "=>" && ($3 ~ /^\/(usr\/)?lib\// || $1 ~ /^libpython[0-9.]+\.so/) &&
+               $1 !~ /^(ld-linux|lib(c|m|pthread|dl|rt|resolv|util|mvec|anl|nss_[^.]*)\.so)/ { print $3 }
+             END { if (missing) exit 1 }' |
+        sort -u | xargs -r -d '\n' cp -L -t "$runtime_libs" --
+      BUILD_UHD
+    env:
+      UHD_BUILDER_IMAGE: pull.artifacts.ni.com/$(dockerImagePrefix)uhd-builder-ubuntu2404:$(dockerBuildNumber)
+    displayName: Build UHD/MPM in Ubuntu container
+
+  - task: Docker@2
+    inputs:
+      command: logout
+      containerRegistry: ${{ variables.dockerRegistryConnection }}
+    displayName: Log out of UHD builder registry
+    condition: succeededOrFailed()
+
+  # Resolve the FPGA tools and prepare the X420 image on the agent.
+  - bash: |
+      set -eo pipefail
+      export UHD_SIM_PREFIX="$BUILD_BINARIESDIRECTORY/rfnoc-image-core-uhd"
+
+      # Let shared FPGA setup select the tools, libraries, and patches.
+      export LIB_BASE_PATH="$BUILD_BINARIESDIRECTORY/hwlibs"
+      mkdir -p "$LIB_BASE_PATH"
+      export FPGA_SETUP_LOCALE=en_US.UTF-8
+      source .ci/fpga/scripts/run_setup.sh ./fpga/usrp3/top/x400
+
+      # Install the container-built wheels in the host hwsetup venv. pip
+      # rejects them if the agent's Python ABI differs from the container's.
+      : "${VIRTUAL_ENV:?hwsetup did not activate a Python virtual environment}"
+      export PATH="$VIRTUAL_ENV/bin:$PATH"
+      # Cocotb's Makefile reads only the DDS model from this IP build.
+      # Generate it while installing Python packages, then check both outcomes.
+      make -C fpga/usrp3/lib/rfnoc/blocks/rfnoc_block_duc \
+        LIB_IP_DDS_SIN_COS_LUT_ONLY_TRGT ARCH=kintex7 PART_ID=xc7k410t/ffg900/-2 &
+      dds_pid=$!
+      trap 'wait "$dds_pid"' EXIT
+      python3 -m pip install -r host/python/requirements.txt \
+        grpcio grpcio-tools gevent pyudev pyroute2 six netaddr cocotb jsonschema
+      python3 -m pip install --force-reinstall --no-deps "$UHD_SIM_PREFIX"/wheels/*.whl
+
+      python_site_dir="$(python3 -c 'import sysconfig; print(sysconfig.get_path("platlib"))')"
+      python_lib_dir="$(python3 -c 'import sysconfig; print(sysconfig.get_config_var("LIBDIR") or "")')"
+      mpm_site_dir="$UHD_SIM_PREFIX/$(python3 -c 'import sys; print(f"lib/python{sys.version_info.major}.{sys.version_info.minor}/site-packages")')"
+      export PATH="$UHD_SIM_PREFIX/bin:$PATH"
+      # Use the complete MPM install before the partial copy in the venv.
+      export PYTHONPATH="$mpm_site_dir:$python_site_dir:$UHD_SIM_PREFIX/bin${PYTHONPATH:+:$PYTHONPATH}"
+      export LD_LIBRARY_PATH="$UHD_SIM_PREFIX/lib${python_lib_dir:+:$python_lib_dir}:$UHD_SIM_PREFIX/runtime-libs${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+      (
+        cd fpga/usrp3/top/x400
+        python3 "$UHD_SIM_PREFIX/bin/rfnoc_image_builder" \
+          -y x420_CG_1000_rfnoc_image_core.yml -G
+      )
+      wait "$dds_pid"
+      trap - EXIT
+
+      # Pass only the required environment to fresh test shells. Keep license
+      # settings out of Azure variables, task output, and published artifacts.
+      # Azure deletes Agent.TempDirectory after the job.
+      (
+        umask 077
+        for name in VIRTUAL_ENV PATH PYTHONPATH LD_LIBRARY_PATH UHD_SIM_PREFIX \
+          XILINX_VIVADO MODELSIM XILINX_PATH MYVIVADO PATCHES_DIR \
+          XILINX_LOCAL_USER_DATA TERM SALT_LICENSE_SERVER LM_LICENSE_FILE MGLS_LICENSE_FILE; do
+          if [[ -v "$name" ]]; then
+            printf 'export %s=%q\n' "$name" "${!name}"
+          fi
+        done > "$AGENT_TEMPDIRECTORY/rfnoc-image-core-test-env.sh"
+      )
+      mkdir -p "$BUILD_ARTIFACTSTAGINGDIRECTORY/rfnoc-image-core-cocotb"
+      echo "##vso[task.setvariable variable=rfnocImageCoreBuildReady]true"
+    workingDirectory: $(Build.SourcesDirectory)/uhddev
+    displayName: Prepare X420 simulation on FPGA agent
+
+  # Run all three scenarios even after a test failure. They share localhost
+  # ports and Questa's build directory, so they must run one at a time here.
+  - ${{ each scenario in split('uhd_usrp_probe,rx_to_file,tx_waveforms', ',') }}:
+    - bash: |
+        set -euo pipefail
+        source "$AGENT_TEMPDIRECTORY/rfnoc-image-core-test-env.sh"
+        ulimit -c 0
+
+        log_dir="$BUILD_ARTIFACTSTAGINGDIRECTORY/rfnoc-image-core-cocotb/${{ scenario }}"
+        mkdir -p "$log_dir"
+        rm -f results.xml
+
+        # Save any results before reporting a simulation failure.
+        status=0
+        timeout --signal=TERM 2100 python3 run_mpm_cocotb_probe.py \
+          --test "${{ scenario }}" --log-dir "$log_dir" || status=$?
+        if [[ -f results.xml ]]; then
+          cp results.xml "$log_dir/"
+        fi
+        exit "$status"
+      workingDirectory: $(Build.SourcesDirectory)/uhddev/fpga/usrp3/sim/rfnoc/rfnoc_image_core_tb
+      displayName: Test X420 (${{ scenario }})
+      condition: and(succeededOrFailed(), eq(variables['rfnocImageCoreBuildReady'], 'true'))
+
+  - publish: $(Build.ArtifactStagingDirectory)/rfnoc-image-core-cocotb
+    artifact: rfnoc-image-core-cocotb-logs
+    displayName: Publish X420 Cocotb logs
+    condition: and(succeededOrFailed(), eq(variables['rfnocImageCoreBuildReady'], 'true'))
