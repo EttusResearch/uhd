@@ -1,0 +1,6 @@
+0 rfnoc_image_core_tb.s_dma_tvalid
+0 rfnoc_image_core_tb.s_dma_tready
+0 rfnoc_image_core_tb.s_dma_tdata
+0 rfnoc_image_core_tb.m_dma_tvalid
+0 rfnoc_image_core_tb.m_dma_tready
+0 rfnoc_image_core_tb.m_dma_tdata
