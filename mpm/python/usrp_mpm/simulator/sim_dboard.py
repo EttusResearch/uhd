@@ -165,4 +165,23 @@ class SimulatedCatalinaDboard(SimulatedDboardBase):
         }
 
 
+class SimulatedX420Dboard(SimulatedDboardBase):
+    """No-op debug-dboard identity for X420 TX data-path tests."""
+
+    pids = [0x4001]
+
+    def __init__(self, slot_idx, _clock_rate_cb, **kwargs):
+        """Initialize the debug-dboard slot with a fixed 1.25 GHz clock rate.
+
+        Accept the unused clock-rate callback for simulator registry compatibility.
+        """
+        super().__init__(slot_idx, **kwargs)
+        self.master_clock_rate = 1250e6
+
+    def get_master_clock_rate(self):
+        """Return the simulated daughterboard's master clock rate in Hz."""
+        return self.master_clock_rate
+
+
 register_dboard_class(SimulatedCatalinaDboard)
+register_dboard_class(SimulatedX420Dboard)

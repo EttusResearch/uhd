@@ -109,7 +109,8 @@ device_addrs_t sim_find(const device_addr_t& hint_)
         simulators.back()["addr"]      = "127.0.0.1";
         simulators.back()["mgmt_addr"] = "127.0.0.1";
         // So discovery doesn't complain about hint mismatch
-        simulators.back()["type"] = MPM_CATCHALL_DEVICE_TYPE;
+        simulators.back()["type"]          = MPM_CATCHALL_DEVICE_TYPE;
+        simulators.back()[RPC_VERSION_KEY] = RPC_VERSION;
     }
     return device_filter::filter_device_addrs(simulators, hint_);
 }

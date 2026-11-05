@@ -243,7 +243,7 @@ class PeriphManagerBase:
         # this is to compare the FPGA compat number with a given compat number
         # that added a feature.
         self.fpga_features = set()
-        self.fpga_manager = FpgaManager()
+        self.fpga_manager = None if self.mboard_info.get("simulated") else FpgaManager()
         self._default_args = ""
         # CHDR transport managers. These need to be instantiated by the child
         # classes.

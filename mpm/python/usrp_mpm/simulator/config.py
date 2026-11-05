@@ -134,10 +134,9 @@ class Config:
         return section_gen
 
     @classmethod
-    def default(cls):
-        """Return a default config"""
-        hardware = dict(presets["E320"])
-        # For the uninitiated, this is how you spell Fake Device in hex
-        hardware["serial_num"] = "FA4EDE7"
+    def default(cls, preset_name="E320"):
+        """Return a default config for the named simulated hardware preset."""
+        hardware = dict(presets[preset_name])
+        hardware.setdefault("serial_num", "FA4EDE7")
         hardware = HardwareDescriptor.from_dict(hardware)
         return cls(NullSamples, NullSamples, hardware)

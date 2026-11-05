@@ -10,8 +10,11 @@ This module is used to emulate simulated devices. You can build mpm in this
 configuration by using the cmake flag -DMPM_DEVICE=sim
 """
 
+import os
+
 from pyroute2 import IPRoute
 from usrp_mpm.mpmlog import get_logger
+from usrp_mpm.mpmutils import str2bool
 from usrp_mpm.periph_manager import PeriphManagerBase
 from usrp_mpm.rpc_utils import no_claim
 from usrp_mpm.simulator.chdr_endpoint import ChdrEndpoint
@@ -21,7 +24,25 @@ from usrp_mpm.xports import XportMgrUDP
 
 CLOCK_SOURCE_INTERNAL = "internal"
 
-E320_DBOARD_SLOT_IDX = 0
+_SIM_PRODUCT_CONFIG = {
+    "x420": {
+        "num_dboards": 2,
+        "chdr_width": 512,
+        # Numeric IDs follow the X420 BSP; rates match the RFNoC image-core testbench.
+        "clock_map": (
+            (1, 40e6, ("rfnoc_ctrl", "ctrl_clk"), False),
+            (2, 200e6, ("rfnoc_chdr", "bus_clk", "chdr_clk"), False),
+            (3, 266.66667e6, ("ce",), False),
+            (4, 312.5e6, ("radio0", "radio_clk"), True),
+            (5, 312.5e6, ("radio1",), True),
+            (6, 625e6, ("radio0_2x",), True),
+            (7, 625e6, ("radio1_2x",), True),
+            (8, 250e6, ("dram0",), False),
+            (9, 333.33333e6, ("fast_ce",), False),
+            (10, 250e6, ("dram1",), False),
+        ),
+    },
+}
 
 
 class SimXportMgrUDP(XportMgrUDP):
@@ -96,9 +117,12 @@ class sim(PeriphManagerBase):
             config_log.info("Loading config from {}".format(config_path))
             self.config = Config.from_path(config_log, config_path)
         else:
-            config_log.warn("No config specified, using default")
-            self.config = Config.default()
+            preset = args.get("preset", "E320")
+            config_log.info("Using simulator hardware preset {}".format(preset))
+            self.config = Config.default(preset)
 
+        self.product_config = _SIM_PRODUCT_CONFIG.get(self.config.hardware.product.lower(), {})
+        self.external_chdr = str2bool(os.environ.get("UHD_SIM_EXTERNAL_CHDR", "0"))
         self.device_id = 1
         self.description = self.config.hardware.description
         self.mboard_info = {
@@ -110,7 +134,11 @@ class sim(PeriphManagerBase):
         # This uses the description, mboard_info, and pids
         super().__init__()
 
-        self.chdr_endpoint = ChdrEndpoint(self.log, self.config)
+        self.chdr_endpoint = None
+        if not self.external_chdr:
+            self.chdr_endpoint = ChdrEndpoint(self.log, self.config)
+        else:
+            self.log.info("External CHDR mode enabled; Cocotb owns the CHDR UDP socket")
 
         # Unlike the real hardware drivers, if there is an exception here,
         # we just crash. No use missing an error when testing.
@@ -121,7 +149,8 @@ class sim(PeriphManagerBase):
 
     def _simulator_sample_rate(self, freq):
         self.log.debug("Setting Simulator Sample Rate to {}".format(freq))
-        self.chdr_endpoint.set_sample_rate(freq)
+        if self.chdr_endpoint is not None:
+            self.chdr_endpoint.set_sample_rate(freq)
 
     def generate_device_info(self, eeprom_md, mboard_info, dboard_infos):
         """
@@ -171,11 +200,13 @@ class sim(PeriphManagerBase):
         self.log.debug("Device info: {}".format(self.device_info))
 
     def _init_dboards(self, dboard_infos, override_dboard_pids, default_args):
-        # TODO: Support more than one Daughter Board
-        # Needs changes here and in config.py
         dboard_name = self.config.hardware.dboard_class
         dboard_class = dboards[dboard_name]
-        self.dboards.append(dboard_class(E320_DBOARD_SLOT_IDX, self._simulator_sample_rate))
+        num_dboards = self.product_config.get("num_dboards", 1)
+        self.dboards.extend(
+            dboard_class(slot_idx, self._simulator_sample_rate)
+            for slot_idx in range(num_dboards)
+        )
         self.log.info("Found %d daughterboard(s).", len(self.dboards))
 
     ###########################################################################
@@ -199,7 +230,8 @@ class sim(PeriphManagerBase):
         this motherboard.
         """
         self.device_id = device_id
-        self.chdr_endpoint.set_device_id(device_id)
+        if self.chdr_endpoint is not None:
+            self.chdr_endpoint.set_device_id(device_id)
 
     def get_device_id(self):
         """
@@ -214,14 +246,19 @@ class sim(PeriphManagerBase):
         """
         Return RFNoC protocol version
         """
-        return 0x100
+        return 0x200
 
     @no_claim
     def get_chdr_width(self):
         """
-        Return RFNoC CHDR width
+        Return RFNoC CHDR width.
         """
-        return 64
+        return self.product_config.get("chdr_width", 64)
+
+    @no_claim
+    def is_db_gpio_ifc_present(self, db_idx):
+        """Expose the simulated X420 debug-dboard path to UHD."""
+        return self.config.hardware.product.lower() == "x420"
 
     ###########################################################################
     # Transport API
@@ -300,7 +337,18 @@ class sim(PeriphManagerBase):
         """
         Gets the RFNoC-related clocks present in the FPGA design
         """
-        return [
+        clock_map = self.product_config.get("clock_map")
+        if clock_map is not None:
+            clocks = []
+            for clock_id, frequency, aliases, mutable in clock_map:
+                for name in (str(clock_id),) + aliases:
+                    clock = {"name": name, "freq": str(frequency)}
+                    if mutable:
+                        clock["mutable"] = "true"
+                    clocks.append(clock)
+            return clocks
+
+        clocks = [
             {"name": "radio_clk", "freq": str(122.88e6), "mutable": "true"},
             {
                 "name": "bus_clk",
@@ -311,6 +359,7 @@ class sim(PeriphManagerBase):
                 "freq": str(40e6),
             },
         ]
+        return clocks
 
     def get_time_sources(self):
         "Returns list of valid time sources"

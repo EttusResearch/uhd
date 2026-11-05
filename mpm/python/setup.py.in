@@ -39,6 +39,14 @@ setup(
         "usrp_mpm.xports",
         "usrp_mpm.simulator",
     ],
-    install_requires=["grpcio", "protobuf", "systemd-python", "pyroute2", "pyudev"],
+    install_requires=[
+        "grpcio",
+        "protobuf",
+        "systemd-python",
+        "pyroute2",
+        "pyudev",
+        "six",
+        "netaddr",
+    ],
     tests_require=["pytest", "pylint"],
 )

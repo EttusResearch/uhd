@@ -177,8 +177,10 @@ def get_iface_info(ifname):
         with IPRoute() as ipr:
             if getattr(ipr, "filter_messages", None):
                 # Pyroute version >= 0.7.0
-                link_infos = ipr.filter_messages(
-                    lambda x: x.get_attr("IFLA_IFNAME") == ifname, ipr.link("dump")
+                link_infos = list(
+                    ipr.filter_messages(
+                        lambda x: x.get_attr("IFLA_IFNAME") == ifname, ipr.link("dump")
+                    )
                 )
                 if len(link_infos) == 0:
                     raise LookupError("No interfaces known with name `{}'!".format(ifname))
