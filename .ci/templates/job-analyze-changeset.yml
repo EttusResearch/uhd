@@ -37,17 +37,11 @@ jobs:
         env:
           ADD_TESTS: ${{ parameters.add_tests }}
     - ${{ else }}:
-      # Use checkout depth of large number in order to transfer history of merge commit only.
+      # Use full history for the changeset comparison against the pipeline reference.
       - checkout: self
         clean: true
-        fetchDepth: 1000000000
+        fetchDepth: 0
         fetchTags: false
-        persistCredentials: true
-      - bash: |
-          git fetch origin +$PIPELINE_SOURCE_COMMIT
-        displayName: Git fetch source commit
-        env:
-          PIPELINE_SOURCE_COMMIT: $(resources.pipeline.${{ parameters.reference_pipeline_name }}.sourceCommit)
       - bash: |
           python3 -m venv $AGENT_TEMPDIRECTORY/ac_venv
           source $AGENT_TEMPDIRECTORY/ac_venv/bin/activate
@@ -103,4 +97,3 @@ jobs:
       artifact: clang-format patch file
       displayName: Publish clang-format patch file
       condition: failed()
-
