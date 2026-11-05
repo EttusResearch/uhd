@@ -7,9 +7,11 @@
 #include <uhd/utils/cast.hpp>
 #include <uhd/utils/log.hpp>
 #include <uhd/utils/paths.hpp>
+#include <uhd/utils/timeout.hpp>
 #include <uhdlib/utils/paths.hpp>
 #include <uhdlib/utils/prefs.hpp>
 #include <config.h>
+#include <cmath>
 #include <cstdlib>
 #include <filesystem>
 
@@ -115,6 +117,24 @@ config_parser& uhd::prefs::get_uhd_config()
     }
 
     return _conf_files;
+}
+
+double uhd::get_default_timeout(const double normal_timeout)
+{
+    const char* multiplier_env = std::getenv("UHD_TIMEOUT_MULTIPLIER");
+    if (multiplier_env == nullptr) {
+        return normal_timeout;
+    }
+
+    const double multiplier = cast::from_str<double>(multiplier_env);
+    if (!std::isfinite(multiplier) || multiplier <= 0.0) {
+        throw uhd::value_error("UHD_TIMEOUT_MULTIPLIER must be positive and finite");
+    }
+    const double timeout = normal_timeout * multiplier;
+    if (!std::isfinite(timeout)) {
+        throw uhd::value_error("UHD_TIMEOUT_MULTIPLIER produces a non-finite timeout");
+    }
+    return timeout;
 }
 
 bool uhd::prefs::is_guided_mode()

@@ -8,6 +8,7 @@
 #include <uhd/exception.hpp>
 #include <uhd/utils/cast.hpp>
 #include <uhd/utils/log.hpp>
+#include <uhd/utils/timeout.hpp>
 #include <uhdlib/rfnoc/chdr_ctrl_xport.hpp>
 #include <uhdlib/rfnoc/chdr_packet_writer.hpp>
 #include <uhdlib/rfnoc/mgmt_portal.hpp>
@@ -1122,8 +1123,9 @@ private: // Functions
     }
 
     // Send the specified management transaction to the device and receive a response
-    const mgmt_payload _send_recv_mgmt_transaction(
-        chdr_ctrl_xport& xport, const mgmt_payload& transaction, double timeout = 0.1)
+    const mgmt_payload _send_recv_mgmt_transaction(chdr_ctrl_xport& xport,
+        const mgmt_payload& transaction,
+        double timeout = uhd::get_default_timeout(0.1))
     {
         auto my_epid = xport.get_epid();
         mgmt_payload send(transaction);

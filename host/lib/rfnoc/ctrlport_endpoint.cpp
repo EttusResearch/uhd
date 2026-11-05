@@ -7,6 +7,7 @@
 #include <uhd/exception.hpp>
 #include <uhd/rfnoc/chdr_types.hpp>
 #include <uhd/utils/log.hpp>
+#include <uhd/utils/timeout.hpp>
 #include <uhdlib/rfnoc/chdr_packet_writer.hpp>
 #include <uhdlib/rfnoc/ctrlport_endpoint.hpp>
 #include <uhdlib/utils/narrow.hpp>
@@ -219,7 +220,8 @@ public:
     {
         std::unique_lock<std::mutex> lock(_mutex);
         if (name == "default") {
-            _policy.timeout    = args.cast<double>("timeout", DEFAULT_TIMEOUT);
+            _policy.timeout =
+                args.cast<double>("timeout", uhd::get_default_timeout(DEFAULT_TIMEOUT));
             _policy.force_acks = DEFAULT_FORCE_ACKS;
         } else {
             // TODO: Uncomment when custom policies are implemented
@@ -833,7 +835,7 @@ private:
     //! The parameters associated with the policy that governs this object
     struct policy_args
     {
-        double timeout  = DEFAULT_TIMEOUT;
+        double timeout  = uhd::get_default_timeout(DEFAULT_TIMEOUT);
         bool force_acks = DEFAULT_FORCE_ACKS;
     };
 

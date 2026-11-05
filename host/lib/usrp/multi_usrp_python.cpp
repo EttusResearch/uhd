@@ -13,6 +13,7 @@ namespace py = pybind11;
 
 #include "multi_usrp_python.hpp"
 #include <uhd/usrp/multi_usrp.hpp>
+#include <uhd/utils/timeout.hpp>
 
 void export_multi_usrp(py::module& m)
 {
@@ -23,6 +24,8 @@ void export_multi_usrp(py::module& m)
     const auto ALL_LOS     = multi_usrp::ALL_LOS;
 
     // clang-format off
+    m.def("get_default_timeout"    , &uhd::get_default_timeout, py::arg("normal_timeout"), "Return a default timeout scaled by UHD_TIMEOUT_MULTIPLIER.");
+
     py::class_<multi_usrp, multi_usrp::sptr>(m, "multi_usrp")
 
         // Factory
