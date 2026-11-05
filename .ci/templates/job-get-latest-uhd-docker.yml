@@ -19,6 +19,11 @@ jobs:
   steps:
   - checkout: self
     clean: true
+    # Only .ci/utils/derive_docker_image_matrix.py is needed here, so avoid
+    # fetching the full history and the rest of the tree.
+    fetchDepth: 1
+    fetchTags: false
+    sparseCheckoutDirectories: .ci/utils
   - download: uhd_build_docker_container
     displayName: Download Docker Image List
   # The following script pulls each line from the DockerImageNames
