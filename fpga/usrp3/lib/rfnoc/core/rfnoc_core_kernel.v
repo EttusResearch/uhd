@@ -260,6 +260,16 @@ module rfnoc_core_kernel #(
   reg  [31:0] config_arr_2d [0:NUM_SLOTS-1][0:NUM_REGS_PER_SLOT-1];
   wire [31:0] status_arr_2d [0:NUM_SLOTS-1][0:NUM_REGS_PER_SLOT-1];
 
+  integer init_slot, init_reg;
+  initial begin
+    for (init_slot = 0; init_slot < NUM_SLOTS; init_slot = init_slot + 1) begin
+      for (init_reg = 0; init_reg < NUM_REGS_PER_SLOT; init_reg = init_reg + 1) begin
+        config_arr_2d[init_slot][init_reg] =
+          BEC_DEFAULT_VAL[(init_reg*32) +: 32];
+      end
+    end
+  end
+
   genvar b, i;
   generate
     for (b = 0; b < NUM_BLOCKS; b=b+1) begin
@@ -398,4 +408,3 @@ module rfnoc_core_kernel #(
   end endgenerate
 
 endmodule // rfnoc_core_kernel
-

@@ -52,7 +52,6 @@ module rfnoc_ta_chdr_dma #(
   output logic [         3:0] m_dma_tvalid,
   input  logic [         3:0] m_dma_tready
 );
-  `default_nettype none
 
   assign s_rfnoc_chdr_tdata  = s_dma_tdata;
   assign s_rfnoc_chdr_tlast  = s_dma_tlast;
@@ -64,6 +63,4 @@ module rfnoc_ta_chdr_dma #(
   assign m_dma_tvalid        = m_rfnoc_chdr_tvalid;
   assign m_rfnoc_chdr_tready = m_dma_tready;
 
-  `default_nettype wire
 endmodule : rfnoc_ta_chdr_dma
-

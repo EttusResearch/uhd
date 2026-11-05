@@ -64,7 +64,12 @@
     .INGRESS_BUFF_DEPTH (INGRESS_BUFF_DEPTH_${ep_name}),
     .MAX_NUM_URAM_BLOCKS(${int(seps[sep]["max_num_uram_blocks"])}),
     .MTU                (${ep_name + "_MTU"}),
-    .REPORT_STRM_ERRS   (1)
+    .REPORT_STRM_ERRS   (1),
+`ifdef UHD_SIMULATION
+    .SIM_SPEEDUP        (1)
+`else
+    .SIM_SPEEDUP        (0)
+`endif
   ) ${sep}_i (
     .rfnoc_chdr_clk     (rfnoc_chdr_clk),
     .rfnoc_chdr_rst     (rfnoc_chdr_rst),
