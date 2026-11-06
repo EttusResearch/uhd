@@ -1154,7 +1154,19 @@ public:
 
     uhd::rfnoc::radio_control& get_radio_control(const size_t chan = 0) override
     {
-        return *_get_rx_chan(chan).radio;
+        return get_radio_control(RX_DIRECTION, chan);
+    }
+
+    uhd::rfnoc::radio_control& get_radio_control(
+        const direction_t trx, const size_t chan = 0) override
+    {
+        if (trx == RX_DIRECTION) {
+            return *_get_rx_chan(chan).radio;
+        } else if (trx == TX_DIRECTION) {
+            return *_get_tx_chan(chan).radio;
+        }
+        throw uhd::value_error(
+            "get_radio_control(): Direction must be RX_DIRECTION or TX_DIRECTION.");
     }
 
     uhd::extension::extension::sptr get_extension(

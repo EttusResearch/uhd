@@ -837,6 +837,12 @@ public:
             "get_radio_control() not supported on this device!");
     }
 
+    uhd::rfnoc::radio_control& get_radio_control(const direction_t, const size_t) override
+    {
+        throw uhd::not_implemented_error(
+            "get_radio_control() not supported on this device!");
+    }
+
     uhd::extension::extension::sptr get_extension(
         const direction_t, const size_t) override
     {
