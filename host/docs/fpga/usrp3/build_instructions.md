@@ -6,8 +6,7 @@
 
 The USRP FPGA build system requires a UNIX-like environment with the following dependencies:
 
-- [Xilinx Vivado ML Enterprise 2021.1](https://www.amd.com/en/support/downloads/adaptive-socs-and-fpgas/development-tools/2021-1.html) (For 7 Series and SoCs)
-  + [AR76780 Patch for Vivado 2021.1](https://support.xilinx.com/s/article/76780?language=en_US)
+- [AMD Vivado ML Enterprise 2025.2](https://www.amd.com/en/support/downloads/adaptive-socs-and-fpgas/development-tools/2025-2.html) (For 7 Series and SoCs)
 - [Xilinx ISE Design Suite 14.7](https://www.xilinx.com/support/download/index.html/content/xilinx/en/downloadNav/vivado-design-tools/archive-ise.html) (For all other FPGAs)
 - [GNU Make 3.6+](https://www.gnu.org/software/make/)
 - [GNU Bash 4.0+](https://www.gnu.org/software/bash/)
