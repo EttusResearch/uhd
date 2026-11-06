@@ -206,13 +206,15 @@ void recv_to_file(uhd::usrp::multi_usrp::sptr usrp,
  * Template function to get a feature interface for a given channel
  **********************************************************************/
 template <typename FeatureInterface>
-FeatureInterface& get_feature_interface(uhd::usrp::multi_usrp::sptr usrp, size_t chan)
+FeatureInterface& get_feature_interface(
+    uhd::usrp::multi_usrp::sptr usrp, uhd::direction_t trx, size_t chan)
 {
-    if (!usrp->get_radio_control(chan).has_feature<FeatureInterface>()) {
+    auto& radio = usrp->get_radio_control(trx, chan);
+    if (!radio.has_feature<FeatureInterface>()) {
         throw std::runtime_error(
             "The requested feature is not available on this device.");
     }
-    return usrp->get_radio_control(chan).get_feature<FeatureInterface>();
+    return radio.get_feature<FeatureInterface>();
 }
 
 /***********************************************************************
@@ -825,7 +827,7 @@ int UHD_SAFE_MAIN(int argc, char* argv[])
                 // get TX complex gain interface for channel
                 auto& tx_cgain =
                     get_feature_interface<uhd::features::tx_complex_gain_iface>(
-                        multi_usrp, chan);
+                        multi_usrp, uhd::TX_DIRECTION, chan);
                 // get current TX gain
                 auto current_tx_gain =
                     tx_cgain.get_gain_coeff(multi_usrp->get_tx_radio_channel(chan));
@@ -850,7 +852,7 @@ int UHD_SAFE_MAIN(int argc, char* argv[])
                 // get TX complex gain interface for channel
                 auto& tx_cgain =
                     get_feature_interface<uhd::features::tx_complex_gain_iface>(
-                        multi_usrp, chan);
+                        multi_usrp, uhd::TX_DIRECTION, chan);
                 // set TX gain for this channel (use channel index for array access)
                 // channel to apply gain needs to be translated to block channel
                 tx_cgain.set_gain_coeff(gain,
@@ -880,7 +882,7 @@ int UHD_SAFE_MAIN(int argc, char* argv[])
                 // get RX complex gain interface for channel
                 auto& rx_cgain =
                     get_feature_interface<uhd::features::rx_complex_gain_iface>(
-                        multi_usrp, chan);
+                        multi_usrp, uhd::RX_DIRECTION, chan);
                 // get current RX gain
                 auto current_rx_gain =
                     rx_cgain.get_gain_coeff(multi_usrp->get_rx_radio_channel(chan));
@@ -905,7 +907,7 @@ int UHD_SAFE_MAIN(int argc, char* argv[])
                 // get RX complex gain interface for channel
                 auto& rx_cgain =
                     get_feature_interface<uhd::features::rx_complex_gain_iface>(
-                        multi_usrp, chan);
+                        multi_usrp, uhd::RX_DIRECTION, chan);
                 // set RX gain for this channel (use channel index for array access)
                 // channel to apply gain needs to be translated to block channel
                 rx_cgain.set_gain_coeff(gain,
