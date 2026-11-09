@@ -275,6 +275,49 @@ The TX path and the two RX paths have their own calibration data, resulting in
 Devices have to be manually calibrated using a calibrated power meter or
 signal generator.
 
+\subsection b200_fe_sensors Frontend sensors
+
+Each receive frontend provides these sensors, read with
+uhd::usrp::multi_usrp::get_rx_sensor():
+
+- `lo_locked`: True if the RX LO is locked.
+- `rssi`: RSSI value as returned from the AD9361, in dB.
+- `temp`: Temperature of the AD9361, in degrees Celsius.
+- `overload`: Integer with the RX overload signals of the AD9361 for this
+  chain (registers 0x2B8 and 0x2B9). See the table below for an explanation
+  of the individual bits.
+
+| Bit number | Designator         | Description                 |
+|------------|--------------------|-----------------------------|
+| 4          | Large LMT overload | Large RF front-end overload |
+| 3          | Small LMT overload | Small RF front-end overload |
+| 2          | Large ADC overload | Large ADC overload          |
+| 1          | Small ADC overload | Small ADC overload          |
+| 0          | Digital saturation | Digital saturation detected |
+
+The LMT bits detect an overload of the RF front end, which can be caused by a
+strong signal outside the captured band and does not show as clipped samples.
+
+The bits stay set until the next gain change. During initialization, the bits
+may get set. If these bits are important for your application, it is recommended
+to clear them by toggling the gain after starting streaming, and all other RF
+settings have been applied, to obtain reliable readings.
+
+For an existing Python `usrp` object, check for any overload on RX channel 0:
+
+\code{.py}
+if bool(usrp.get_rx_sensor("overload", 0).to_int()):
+    print("An overload occurred!")
+\endcode
+
+To check only for digital saturation:
+
+\code{.py}
+digital_saturation = bool(usrp.get_rx_sensor("overload", 0).to_int() & 0x01)
+if digital_saturation:
+    print("The ADC was saturated!")
+\endcode
+
 \section b200_hw_ref Hardware Reference
 
 \subsection b200_hw_ref_leds LED Indicators
