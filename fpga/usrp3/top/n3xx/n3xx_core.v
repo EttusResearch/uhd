@@ -1086,6 +1086,7 @@ module n3xx_core #(
 
       // 1. Radio source mux: Select which radio drives the output and direction
       assign radio_gpio_src_out[i] = radio_gpio_out[fp_gpio_src_reg[2*i+1:2*i]][i];
+      assign radio_gpio_src_ddr[i] = radio_gpio_ddr[fp_gpio_src_reg[2*i+1:2*i]][i];
       always @ (posedge radio_clk) begin
         if (radio_rst) begin
           radio_gpio_src_out_reg <= 'b0;
