@@ -1,7 +1,317 @@
 /*! \page page_appnotes Application Notes
 
-\li \subpage appnote_custom_clocks
+\htmlonly
+<div style="display:none">
+\endhtmlonly
+\li \subpage page_appnotes_hardware "Hardware"
+\li \subpage page_appnotes_getting_started "Getting Started"
+\li \subpage page_appnotes_fundamentals "Fundamentals"
+\li \subpage page_appnotes_installation_build "Installation and Platform Build"
+\li \subpage page_appnotes_rfnoc "RFNoC Development"
+\li \subpage page_appnotes_device_ops "Device Operations, Compliance, and Maintenance"
+\li \subpage page_appnotes_rf_sync "RF, Clocks, and Synchronization"
+\li \subpage page_appnotes_advanced "Networking, Performance, and Applications"
+\li \subpage page_appnotes_migrating "Migration from kb.ettus.com"
+\htmlonly
+</div>
+\endhtmlonly
+
+\par Fundamentals
+
+| AN | Title | Description |
+| --- | --- | --- |
+| AN-1 | \ref appnote_an_1_the_uhd_logging_facility "The UHD logging facility" | This application note describes the UHD logging facility: compile-time options, runtime options, application usage, and default values ... |
+| AN-177 | \ref appnote_an_177_about_usrp_bandwidths_and_sampling_rates "About USRP Bandwidths and Sampling Rates" | This AN provides insight into the topics of USRP architecture, system bandwidth, host interface throughput, and available sampling rates. |
+| AN-204 | \ref appnote_an_204_getting_started_with_uhd_and_c "Getting Started with UHD and C++" | This AN explains how to write and build C++ programs that use the UHD API. |
+| AN-311 | \ref appnote_an_311_software_development_on_the_e310_and_e312 "Software Development on the E310 and E312" | This application note covers the software development process on the USRP E310 and E312. |
+| AN-504 | \ref appnote_an_504_usrp_n_series_quick_start_daughterboard_installation "USRP N Series Quick Start (Daughterboard Installation)" | This application note is a detailed step-by-step guide to install a daughterboard into the USRP N200/N210. |
+| AN-881 | \ref appnote_an_881_selecting_a_usrp_device "Selecting a USRP Device" | This AN explores the USRP family at a high level, compares devices across several primary features, and walks the reader through the process of selecting a particular device for the their application. |
+| AN-936 | \ref appnote_an_936_verifying_the_operation_of_the_usrp_using_uhd_and_gnu_radio "Verifying the Operation of the USRP Using UHD and GNU Radio" | This AN explains how to use UHD and GNU Radio, once installed, to verify the correct operation of the USRP. |
+| AN-5501 | \ref appnote_an_5501_implementation_of_a_simple_fm_receiver_in_gnu_radio "Implementation of a Simple FM Receiver in GNU Radio" | This AN shows a quick and simple implementation of an FM receiver for the USRP using GNU Radio. |
+| - | \ref appnote_kb_instructions_for_system_setup_and_configuration "Instructions for System Setup and Configuration" | This document provides instructions for attendees to setup and configure their laptop or desktop computer system for use with the hands-on exercises and labs for the "USRP Open-Source Toolchain: UHD and GNU Radio" workshop/tutorial. |
+| - | \ref appnote_kb_uhd_python_api "UHD Python API" | As the name suggests, it exposes the UHD API into Python. |
+
+\par Installation and Platform Build
+
+| AN | Title | Description |
+| --- | --- | --- |
+| AN-444 | \ref appnote_an_444_using_b200_b210_b200mini_b205mini_on_osx_macos_with_uhd "Using B200/B210/B200mini/B205mini on OSX / macOS with UHD" | This AN provides a basic guide for what to expect when using a USB-based B-series USRP on OSX / macOS with UHD. |
+| AN-445 | \ref appnote_an_445_building_and_installing_the_usrp_open_source_toolchain_uhd_and_gnu_radio_on_linux "Building and Installing the USRP Open-Source Toolchain (UHD and GNU Radio) on Linux" | This Application Note provides a comprehensive guide for building, installing, and maintaining the open-source toolchain for the USRP (UHD and GNU Radio) from source code on the Linux platform. |
+| AN-524 | \ref appnote_an_524_building_and_installing_uhd_and_gnu_radio_in_an_offline_environment "Building and Installing UHD and GNU Radio in an Offline Environment" | This application note will provide step-by-step instructions on building and installing UHD and GNU Radio in an offline environment. |
+| AN-525 | \ref appnote_an_525_building_and_installing_uhd_and_gnu_radio_to_a_custom_prefix "Building and Installing UHD and GNU Radio to a Custom Prefix" | This application note provides step-by-step instructions on building and installing UHD and GNU Radio to a local directory. |
+| AN-611 | \ref appnote_an_611_building_and_installing_the_usrp_open_source_toolchain_uhd_and_gnu_radio_on_windows "Building and Installing the USRP Open Source Toolchain (UHD and GNU Radio) on Windows" | This Application Note provides a step-by-step guide for building, installing, and updating the open-source toolchain, specifically UHD and GNU Radio, for the USRP from source code on Windows. |
+| AN-630 | \ref appnote_an_630_writing_the_usrp_file_system_disk_image_to_a_sd_card "Writing the USRP File System Disk Image to a SD Card" | This application note will provide step-by-step instructions on writing a file system disk image to a SD card using Linux. |
+| AN-638 | \ref appnote_an_638_running_uhd_and_gnu_radio_on_ni_usrp_rio "Running UHD and GNU Radio on NI USRP-RIO" | This AN explains the process to updating your NI USRP-RIO to run UHD and GNU Radio. |
+| AN-788 | \ref appnote_an_788_building_and_installing_the_usrp_open_source_toolchain_uhd_and_gnu_radio_on_os_x "Building and Installing the USRP Open-Source Toolchain (UHD and GNU Radio) on OS X" | This AN provides a comprehensive step-by-step guide for installing UHD (and GNU Radio) on *OSX* (Mac OS X / MacOS X 10.4 to 10.15) and *macOS 11 or newer* -- whether via a package manager or from source. |
+
+\par RFNoC Development
+
+| AN | Title | Description |
+| --- | --- | --- |
+| - | \ref appnote_custom_clocks "RFNoC Custom Clocks" | RFNoC custom clocks reference. |
+| AN-315 | \ref appnote_an_315_software_development_on_the_e3xx_usrp_building_rfnoc_uhd_gnu_radio_gr_ettus_from_source "Software Development on the E3xx USRP - Building RFNoC UHD / GNU Radio / gr-ettus from Source" | This application note is one of a multi-part series which will cover the software development process on the USRP E310, E312 and E313. |
+| AN-400 | \ref appnote_an_400_getting_started_with_rfnoc_in_uhd_4_0 "Getting Started with RFNoC in UHD 4.0" | This guide describes how to get started with FPGA and Software development for RF Network-on-Chip (RFNoC™). |
+| AN-642 | \ref appnote_an_642_using_the_rfnoc_replay_block "Using the RFNoC Replay Block" | This application note guides a user through basic use of the RFNoC Replay block in UHD 3.x and explains how to run the UHD Replay example. |
+| AN-642b | \ref appnote_an_642b_using_the_rfnoc_replay_block_in_uhd_4 "Using the RFNoC Replay Block in UHD 4" | This application note guides users through basic use of the RFNoC Replay block in UHD 4.x and running the UHD Replay example. |
+| AN-823 | \ref appnote_an_823_getting_started_with_rfnoc_development "Getting Started with RFNoC Development" | **Note: This application note is DEPRECATED. |
+| - | \ref appnote_kb_rfnoc_frequently_asked_questions "RFNoC Frequently Asked Questions" | Each stream endpoint (SEP) has an ingress buffer to store data received from others stream endpoints. |
+
+\par Device Operations, Compliance, and Maintenance
+
+| AN | Title | Description |
+| --- | --- | --- |
+| AN-9 | \ref appnote_an_9_declaration_of_conformity "Declaration of Conformity" | One can find the Declaration of Conformity documentation for any NI or Ettus device via [the NI Product Certifications lookup website](https://www.ni.com/en/support/documentation/product-certifications.html). |
+| AN-10 | \ref appnote_an_10_trade_compliance_and_export_control_classification_number_eccn "Trade Compliance and Export Control Classification Number (ECCN)" | One can find the ECCN for any NI or Ettus device via [the NI Trade Compliance lookup tool](https://trade-ni.com/ECApp/ClassCodeInquiry.html), which is found on [the NI Trade Compliance webpage](https://ni.com/trade). |
+| AN-111 | \ref appnote_an_111_how_to_upgrade_x410_x440_mcu_firmware "How to Upgrade X410-X440 MCU Firmware" | This document details how to download, extract, and install the X410/X440 USRP microcontroller ("MCU") firmware updates. |
+| AN-111 | \ref appnote_an_111_uhd_device_eraser_and_certificates_of_volatility "UHD Device Eraser and Certificates of Volatility" | This Application Note provides an overview of the UHD Device Eraser utility as well as links to the Certificates of Volatility for all Ettus products. |
+| AN-121 | \ref appnote_an_121_debugging_fpga_images "Debugging FPGA images" | This application note covers the basics to get you through the process of probing the signals inside an FPGA. |
+| AN-178 | \ref appnote_an_178_resolving_audio_codec_enumeration_issues_on_the_e31x "Resolving Audio Codec Enumeration Issues On The E31x" | This application note covers Resolving Audio Codec Enumeration Issues On The E31x. |
+| AN-305 | \ref appnote_an_305_x300_x310_device_recovery "X300/X310 Device Recovery" | This application note covers the process of recovering the USRP X300/X310 by flashing the FPGA image via the JTAG interface. |
+| AN-309 | \ref appnote_an_309_about_the_motherboard_and_daughtercard_eeprom_on_usrp_devices "About the Motherboard and Daughtercard EEPROM on USRP Devices" | Some USRP products contain an EEPROM on the motherboard which is used to store information about the USRP. |
+| AN-325 | \ref appnote_an_325_n200_n210_device_recovery "N200/N210 Device Recovery" | This application note covers the details of recovering your N200/N210. |
+| AN-503 | \ref appnote_an_503_converting_an_x310_into_an_ni_usrp_rio "Converting an X310 into an NI-USRP Rio" | This Application Note explains how to use an Ettus Research-branded USRP with LabVIEW, and in effect, convert it into an NI-USRP RIO. |
+| AN-666 | \ref appnote_an_666_mean_time_between_failure_mtbf_of_usrps_and_daughterboards "Mean Time Between Failure (MTBF) of USRPs and Daughterboards" | For some USRP devices and daughterboards, Ettus Research may be able to provide documentation containing an analysis of MTBF information. |
+| AN-732 | \ref appnote_an_732_usrp_e312_battery_replacement_instructions "USRP E312 Battery Replacement Instructions" | This application note covers replacing the battery cell inside the USRP E312. |
+| AN-832 | \ref appnote_an_832_mapping_between_er_usrp_and_ni_usrp_product_numbers "Mapping Between ER-USRP and NI-USRP Product Numbers" | This application note covers the details of the mapping between Ettus Research USRP and National Instruments USRP product numbers. |
+
+\par RF, Clocks, and Synchronization
+
+| AN | Title | Description |
+| --- | --- | --- |
+| AN-55 | \ref appnote_an_55_about_sampling_rates_and_master_clock_rates_for_the_usrp_x440 "About Sampling Rates and Master Clock Rates for the USRP X440" | This application note guides users through the selection process of Master Clock Rates (MCR) for the [USRP X440](https://kb.ettus.com/X440#X440). |
+| AN-117 | \ref appnote_an_117_gpsdo_selection_guide "GPSDO Selection Guide" | This AN explains how to select and use a GPSDO with the USRP B-, N-, and X-series devices. |
+| AN-158 | \ref appnote_an_158_using_ethernet_based_synchronization_on_the_usrp_n3xx_devices "Using Ethernet-Based Synchronization on the USRP™ N3xx Devices" | The USRP N3xx product family supports three different methods of baseband synchronization: external clock and time reference, GPSDO module, and Ethernet-based timing protocol. |
+| AN-244 | \ref appnote_an_244_direction_finding_with_the_usrp_x_series_and_twinrx "Direction Finding with the USRP™ X-Series and TwinRX™" | This application note covers using the USRP™ TwinRX™ daughterboard in a direction find application using the MUSIC algorithm. |
+| AN-322 | \ref appnote_an_322_experiments_with_the_ubx_daughterboard_in_the_hf_band "Experiments with the UBX Daughterboard in the HF Band" | We show the results of experiments with the UBX daughtercard on an X310 platform for use in the HF frequency range, from 1.8MHz to 30MHz. |
+| AN-345 | \ref appnote_an_345_daisy_chaining_pps_via_a_usrp_to_another_device "Daisy-chaining PPS via a USRP to another device" | This application note describes daisy-chaining the PPS GPSDO signal between USRPs that support PPS/TRIG IN and OUT. |
+| AN-355 | \ref appnote_an_355_modifying_an_x310_chassis_for_external_lo_sharing "Modifying an X310 Chassis for External LO Sharing" | This document describes how to modify an X310 chassis to wire the LO out of the back plate. |
+| AN-452 | \ref appnote_an_452_5g_nr_evm_measurements_with_the_usrp_n320_n321 "5G NR EVM Measurements with the USRP N320/N321" | Example EVM measurements are shown using the USRP N320/N321 receiver and the 5G New Radio (5G NR) modulation standard. |
+| AN-492 | \ref appnote_an_492_selecting_a_rf_daughterboard "Selecting a RF Daughterboard" | This AN explores the RF daughterboards used by the N-series and X-series USRP devices at a high level, compares devices across several primary features, and walks the reader through the process of selecting a particular device for the their application. |
+| AN-725 | \ref appnote_an_725_usrp_n320_n321_lo_distribution "USRP N320/N321 LO Distribution" | In applications requiring multiple transmitters or receivers tuned to the same frequency, a further requirement may be to have the LOs phase synchronous. |
+| AN-800 | \ref appnote_an_800_enabling_ethernet_connectivity_on_octoclock_and_octoclock_g "Enabling Ethernet Connectivity on Octoclock and Octoclock-G" | This application note covers, in detail, the steps required to program an Octoclock or Octoclock-G to allow Ethernet connectivity and communication with UHD. |
+| AN-882 | \ref appnote_an_882_synchronization_and_mimo_capability_with_usrp_devices "Synchronization and MIMO Capability with USRP Devices" | This AN provides insight into the topics of USRP architecture, system bandwidth, host interface throughput, and available sampling rates. |
+| AN-883 | \ref appnote_an_883_synchronizing_usrp_events_using_timed_commands_in_uhd "Synchronizing USRP Events Using Timed Commands in UHD" | This AN discusses Timed Commands in UHD. |
+
+\par Networking, Performance, and Applications
+
+| AN | Title | Description |
+| --- | --- | --- |
+| AN-88 | \ref appnote_an_88_usrp_host_performance_tuning_tips_and_tricks "USRP Host Performance Tuning Tips and Tricks" | This application note provides various tips and tricks for tuning your host computer for best performance when working with USRP devices. |
+| AN-142 | \ref appnote_an_142_transmitting_dvb_s2_with_gnu_radio_and_an_usrp_b210 "Transmitting DVB-S2 with GNU Radio and an USRP B210" | This application note will demonstrate using an USRP B210 and the GNU Radio DTV example flowgraph to transmit a DVB-S2 video stream to an off-the-shelf satellite receiver. |
+| AN-188 | \ref appnote_an_188_interrogating_passive_wireless_saw_sensors_with_the_usrp "Interrogating Passive Wireless SAW Sensors with the USRP" | Typical interrogator design for wireless SAW sensor systems require many discrete components and lengthy build times, making it difficult to rapidly adapt to sensor designs in a research environment. |
+| AN-296 | \ref appnote_an_296_using_dual_10_gigabit_ethernet_on_the_usrp_x300_x310 "Using Dual 10 Gigabit Ethernet on the USRP X300/X310" | This short guide is meant to help in quickly setting up an X-series USRP for use over two 10 Gigabit Ethernet links simultaneously. |
+| AN-335 | \ref appnote_an_335_streaming_processed_data_from_the_e31x_with_gnu_radio_and_zmq "Streaming processed data from the E31x with GNU Radio and ZMQ" | This application note will demonstrate using the USRP E310 to remotely stream processed data to a host machine. |
+| AN-363 | \ref appnote_an_363_implementation_of_an_ads_b_mode_s_receiver_in_gnu_radio "Implementation of an ADS-B/Mode-S Receiver in GNU Radio" | This AN guides the reader through the implementation of an ADS-B/Mode-S receiver using the [gr-air-modes](http://www.cgran.org/pages/gr-air-modes.html) Out-of-Tree (OOT) module for [GNU Radio](http://gnuradio.org/). |
+| AN-392 | \ref appnote_an_392_inspectrum "Inspectrum" | Inspectrum is an open-source signal analysis tool used for offline examination of IQ data captured from Software Defined Radios (SDRs) such as USRPs. |
+| AN-500 | \ref appnote_an_500_getting_started_with_dpdk_and_uhd "Getting Started with DPDK and UHD" | Up until now, UHD's only support for networked devices was backed by the kernel's sockets implementation. |
+| AN-598 | \ref appnote_an_598_5g_oai_end_to_end_reference_architecture_with_usrp "5G OAI End-to-End Reference Architecture with USRP" | This Application Note presents a comprehensive reference design for deploying end-to-end (E2E) 5G NR Stand-Alone (SA) systems using the Eurecom OpenAirInterface (OAI) software stack on the USRP N300, N310, N320, N321, and X410 radios. |
+| AN-599 | \ref appnote_an_599_5g_srsran_end_to_end_reference_architecture_with_usrp "5G srsRAN End-to-End Reference Architecture with USRP" | This Application Note presents a comprehensive reference design for deploying 5G NR Standalone (SA) systems using a hybrid open-source software stack: the srsRAN radio access network components and the OpenAirInterface (OAI) Core Network. |
+| AN-620 | \ref appnote_an_620_troubleshooting_x300_x310_device_discovery_issues "Troubleshooting X300/X310 Device Discovery Issues" | There are two methods of connecting a USRP X3xx device to a host PC (Ethernet and PCIe), both of which are covered in this guide. |
+| AN-621 | \ref appnote_an_621_troubleshooting_n310_n320_device_discovery_issues "Troubleshooting N310/N320 Device Discovery Issues" | This guide will serve as a troubleshooting guide for users who have run into N3xx connectivity / device discovery issues while following the [USRP N3xx Getting Started Guide](https://kb.ettus.com/USRP_N300/N310/N320/N321_Getting_Started_Guide). |
+| AN-811 | \ref appnote_an_811_ai_based_spectrum_sensing_with_nvidia_jetson_and_usrp "AI-Based Spectrum Sensing with Nvidia Jetson and USRP" | This application note presents a complete framework for real-time spectrum sensing using NI Universal Serial Radio Peripheral (USRP) Software-Defined Radios (SDRs) and NVIDIA Jetson or standard x86 compute platforms. |
+| AN-822 | \ref appnote_an_822_multichannel_rf_reference_architecture "Multichannel RF Reference Architecture" | This document provides guidance for designing a system that uses the NI Multichannel RF Reference Architecture version 1.2. |
+| AN-829 | \ref appnote_an_829_5g_oai_neural_receiver_testbed_with_usrp_x410 "5G OAI Neural Receiver Testbed with USRP X410" | This Application Note presents a practical, system-level benchmarking platform leveraging NI USRP software-defined radios (SDRs) and the OpenAirInterface (OAI) 5G/NR stack for evaluating AI-enhanced wireless receivers in real-time. |
+| AN-844 | \ref appnote_an_844_power_monitoring_for_energy_efficient_5g_6g_with_oai_and_usrp "Power Monitoring for Energy Efficient 5G/6G with OAI and USRP" | To holistically measure and optimize the energy consumption of a wireless system, <strong>synchronized multi-component power measurements</strong> are needed. |
+| AN-888 | \ref appnote_an_888_getting_started_with_4g_lte_using_eurecom_openairinterface_oai_on_the_usrp_2974 "Getting Started with 4G LTE using Eurecom OpenAirInterface (OAI) on the USRP 2974" | This Application Note explains how to install and configure the [OpenAirInterface (OAI)](https://www.openairinterface.org/) software on the USRP 2974 hardware to implement a 4G LTE cellular basestation (eNodeB). |
+| AN-956 | \ref appnote_an_956_oai_reference_architecture_for_5g_and_6g_research_with_usrp "OAI Reference Architecture for 5G and 6G Research with USRP" | This Application Note presents a reference design for using the Eurecom OpenAirInterface (OAI) software stack to implement 5G NR Stand-Alone (SA) systems on the USRP N300, N310, N320, N321, X410 radio devices. |
+| AN-5501 | \ref appnote_an_5501_ship_detection_with_dvb_t_software_defined_passive_radar "Ship Detection with DVB-T Software Defined Passive Radar" | Passive RADAR implementation using USRP2/USRP N210. |
+
 
 */
-// vim:ft=doxygen:
 
+/*! \page page_appnotes_hardware Hardware
+
+\li \subpage page_appnotes_hardware_motherboards "Motherboards"
+\li \subpage page_appnotes_hardware_daughterboards "Daughterboards"
+\li \subpage page_appnotes_hardware_timing_synchronization "Timing and Synchronization"
+
+*/
+
+/*! \page page_appnotes_hardware_motherboards Motherboards
+
+\li \subpage appnote_hardware_b200_b210_b200mini_b205mini_b206mini
+\li \subpage appnote_hardware_e310_e312
+\li \subpage appnote_hardware_e320
+\li \subpage appnote_hardware_ettus_usrp_e300_embedded_family_hardware_resources
+\li \subpage appnote_hardware_n200_n210
+\li \subpage appnote_hardware_n300_n310
+\li \subpage appnote_hardware_n320_n321
+\li \subpage appnote_hardware_usrp_2974
+\li \subpage appnote_hardware_x300_x310
+\li \subpage appnote_hardware_x410
+\li \subpage appnote_hardware_x440
+
+*/
+
+/*! \page page_appnotes_hardware_daughterboards Daughterboards
+
+\li \subpage appnote_hardware_basictx_basicrx
+\li \subpage appnote_hardware_cbx
+\li \subpage appnote_hardware_lftx_lfrx
+\li \subpage appnote_hardware_obx
+\li \subpage appnote_hardware_sbx
+\li \subpage appnote_hardware_twinrx
+\li \subpage appnote_hardware_ubx
+\li \subpage appnote_hardware_wbx
+
+*/
+
+/*! \page page_appnotes_hardware_timing_synchronization Timing and Synchronization
+
+\li \subpage appnote_hardware_gpsdo
+\li \subpage appnote_hardware_octoclock_cda_2990
+
+*/
+
+/*! \page page_appnotes_getting_started Getting Started
+
+\li \subpage page_appnotes_getting_started_motherboards "Motherboards"
+\li \subpage page_appnotes_getting_started_daughterboards "Daughterboards"
+\li \subpage page_appnotes_getting_started_timing_synchronization "Timing and Synchronization"
+
+*/
+
+/*! \page page_appnotes_getting_started_motherboards Motherboards
+
+\li \subpage appnote_getting_started_b200_b210_b200mini_b205mini_b206mini_getting_started_guides
+\li \subpage appnote_getting_started_e310_e312_getting_started_guides
+\li \subpage appnote_getting_started_e320_getting_started_guide
+\li \subpage appnote_getting_started_ettus_usrp_e300_embedded_family_getting_started_guides
+\li \subpage appnote_getting_started_n200_n210_getting_started_guides
+\li \subpage appnote_getting_started_usrp_2974_getting_started_guide
+\li \subpage appnote_getting_started_usrp_n300_n310_n320_n321_getting_started_guide
+\li \subpage appnote_getting_started_usrp_x410_x440_getting_started_guide
+\li \subpage appnote_getting_started_x300_x310_getting_started_guides
+
+*/
+
+/*! \page page_appnotes_getting_started_daughterboards Daughterboards
+
+\li \subpage appnote_getting_started_basictx_basicrx_getting_started_guides
+\li \subpage appnote_getting_started_cbx_getting_started_guides
+\li \subpage appnote_getting_started_lftx_lfrx_getting_started_guides
+\li \subpage appnote_getting_started_obx_getting_started_guides
+\li \subpage appnote_getting_started_sbx_getting_started_guides
+\li \subpage appnote_getting_started_twinrx_getting_started_guides
+\li \subpage appnote_getting_started_ubx_getting_started_guides
+\li \subpage appnote_getting_started_wbx_getting_started_guides
+
+*/
+
+/*! \page page_appnotes_getting_started_timing_synchronization Timing and Synchronization
+
+\li \subpage appnote_getting_started_octoclock_cda_2990_getting_started_guides
+
+*/
+
+/*! \page page_appnotes_fundamentals Fundamentals
+
+\li \subpage appnote_an_1_the_uhd_logging_facility
+\li \subpage appnote_an_177_about_usrp_bandwidths_and_sampling_rates
+\li \subpage appnote_an_204_getting_started_with_uhd_and_c
+\li \subpage appnote_an_311_software_development_on_the_e310_and_e312
+\li \subpage appnote_an_504_usrp_n_series_quick_start_daughterboard_installation
+\li \subpage appnote_an_881_selecting_a_usrp_device
+\li \subpage appnote_an_936_verifying_the_operation_of_the_usrp_using_uhd_and_gnu_radio
+\li \subpage appnote_an_5501_implementation_of_a_simple_fm_receiver_in_gnu_radio
+\li \subpage appnote_kb_instructions_for_system_setup_and_configuration
+\li \subpage appnote_kb_uhd_python_api
+
+*/
+
+/*! \page page_appnotes_installation_build Installation and Platform Build
+
+\li \subpage appnote_an_444_using_b200_b210_b200mini_b205mini_on_osx_macos_with_uhd
+\li \subpage appnote_an_445_building_and_installing_the_usrp_open_source_toolchain_uhd_and_gnu_radio_on_linux
+\li \subpage appnote_an_524_building_and_installing_uhd_and_gnu_radio_in_an_offline_environment
+\li \subpage appnote_an_525_building_and_installing_uhd_and_gnu_radio_to_a_custom_prefix
+\li \subpage appnote_an_611_building_and_installing_the_usrp_open_source_toolchain_uhd_and_gnu_radio_on_windows
+\li \subpage appnote_an_630_writing_the_usrp_file_system_disk_image_to_a_sd_card
+\li \subpage appnote_an_638_running_uhd_and_gnu_radio_on_ni_usrp_rio
+\li \subpage appnote_an_788_building_and_installing_the_usrp_open_source_toolchain_uhd_and_gnu_radio_on_os_x
+
+*/
+
+/*! \page page_appnotes_rfnoc RFNoC Development
+
+\li \subpage appnote_custom_clocks "RFNoC Custom Clocks"
+\li \subpage appnote_an_315_software_development_on_the_e3xx_usrp_building_rfnoc_uhd_gnu_radio_gr_ettus_from_source
+\li \subpage appnote_an_400_getting_started_with_rfnoc_in_uhd_4_0
+\li \subpage appnote_an_642_using_the_rfnoc_replay_block
+\li \subpage appnote_an_642b_using_the_rfnoc_replay_block_in_uhd_4
+\li \subpage appnote_an_823_getting_started_with_rfnoc_development
+\li \subpage appnote_kb_rfnoc_frequently_asked_questions
+
+*/
+
+/*! \page page_appnotes_device_ops Device Operations, Compliance, and Maintenance
+
+\li \subpage appnote_an_9_declaration_of_conformity
+\li \subpage appnote_an_10_trade_compliance_and_export_control_classification_number_eccn
+\li \subpage appnote_an_111_how_to_upgrade_x410_x440_mcu_firmware
+\li \subpage appnote_an_111_uhd_device_eraser_and_certificates_of_volatility
+\li \subpage appnote_an_121_debugging_fpga_images
+\li \subpage appnote_an_178_resolving_audio_codec_enumeration_issues_on_the_e31x
+\li \subpage appnote_an_305_x300_x310_device_recovery
+\li \subpage appnote_an_309_about_the_motherboard_and_daughtercard_eeprom_on_usrp_devices
+\li \subpage appnote_an_325_n200_n210_device_recovery
+\li \subpage appnote_an_503_converting_an_x310_into_an_ni_usrp_rio
+\li \subpage appnote_an_666_mean_time_between_failure_mtbf_of_usrps_and_daughterboards
+\li \subpage appnote_an_732_usrp_e312_battery_replacement_instructions
+\li \subpage appnote_an_832_mapping_between_er_usrp_and_ni_usrp_product_numbers
+
+*/
+
+/*! \page page_appnotes_rf_sync RF, Clocks, and Synchronization
+
+\li \subpage appnote_an_55_about_sampling_rates_and_master_clock_rates_for_the_usrp_x440
+\li \subpage appnote_an_117_gpsdo_selection_guide
+\li \subpage appnote_an_158_using_ethernet_based_synchronization_on_the_usrp_n3xx_devices
+\li \subpage appnote_an_244_direction_finding_with_the_usrp_x_series_and_twinrx
+\li \subpage appnote_an_322_experiments_with_the_ubx_daughterboard_in_the_hf_band
+\li \subpage appnote_an_345_daisy_chaining_pps_via_a_usrp_to_another_device
+\li \subpage appnote_an_355_modifying_an_x310_chassis_for_external_lo_sharing
+\li \subpage appnote_an_452_5g_nr_evm_measurements_with_the_usrp_n320_n321
+\li \subpage appnote_an_492_selecting_a_rf_daughterboard
+\li \subpage appnote_an_725_usrp_n320_n321_lo_distribution
+\li \subpage appnote_an_800_enabling_ethernet_connectivity_on_octoclock_and_octoclock_g
+\li \subpage appnote_an_882_synchronization_and_mimo_capability_with_usrp_devices
+\li \subpage appnote_an_883_synchronizing_usrp_events_using_timed_commands_in_uhd
+
+*/
+
+/*! \page page_appnotes_advanced Networking, Performance, and Applications
+
+\li \subpage appnote_an_88_usrp_host_performance_tuning_tips_and_tricks
+\li \subpage appnote_an_142_transmitting_dvb_s2_with_gnu_radio_and_an_usrp_b210
+\li \subpage appnote_an_188_interrogating_passive_wireless_saw_sensors_with_the_usrp
+\li \subpage appnote_an_296_using_dual_10_gigabit_ethernet_on_the_usrp_x300_x310
+\li \subpage appnote_an_335_streaming_processed_data_from_the_e31x_with_gnu_radio_and_zmq
+\li \subpage appnote_an_363_implementation_of_an_ads_b_mode_s_receiver_in_gnu_radio
+\li \subpage appnote_an_392_inspectrum
+\li \subpage appnote_an_500_getting_started_with_dpdk_and_uhd
+\li \subpage appnote_an_598_5g_oai_end_to_end_reference_architecture_with_usrp
+\li \subpage appnote_an_599_5g_srsran_end_to_end_reference_architecture_with_usrp
+\li \subpage appnote_an_620_troubleshooting_x300_x310_device_discovery_issues
+\li \subpage appnote_an_621_troubleshooting_n310_n320_device_discovery_issues
+\li \subpage appnote_an_811_ai_based_spectrum_sensing_with_nvidia_jetson_and_usrp
+\li \subpage appnote_an_822_multichannel_rf_reference_architecture
+\li \subpage appnote_an_829_5g_oai_neural_receiver_testbed_with_usrp_x410
+\li \subpage appnote_an_844_power_monitoring_for_energy_efficient_5g_6g_with_oai_and_usrp
+\li \subpage appnote_an_888_getting_started_with_4g_lte_using_eurecom_openairinterface_oai_on_the_usrp_2974
+\li \subpage appnote_an_956_oai_reference_architecture_for_5g_and_6g_research_with_usrp
+\li \subpage appnote_an_5501_ship_detection_with_dvb_t_software_defined_passive_radar
+
+*/
+
+/*! \page page_appnotes_migrating Migration from kb.ettus.com
+
+The old Knowledge Base on kb.ettus.com has been migrated and merged into the UHD manual.
+
+URLs to specific pages on the old Knowledge Base no longer work. We apologize for the inconvenience.
+
+All application notes can now be found in the \ref page_appnotes "Application Notes" section of the UHD manual.
+
+*/
+
+// vim:ft=doxygen:

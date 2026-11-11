@@ -175,6 +175,9 @@ if(ENABLE_MANUAL_OR_DOXYGEN)
         set(DOXYGEN_SHORT_NAMES "NO")
     endif(ENABLE_DOXYGEN_SHORTNAMES)
 
+    file(GLOB DOXYGEN_EXTRA_FILES "${CMAKE_CURRENT_SOURCE_DIR}/res/app_notes/*.pdf")
+    string(REPLACE ";" " " DOXYGEN_EXTRA_FILES "${DOXYGEN_EXTRA_FILES}")
+
     configure_file(
         ${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.in
         ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile
