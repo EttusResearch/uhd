@@ -128,6 +128,13 @@ jobs:
   - script: |
         set USRP_EMB_TARGET_NAME=ni-$(dutType)-$(dutSerial)
         ssh-keygen -f %userprofile%\.ssh\known_hosts -R %USRP_EMB_TARGET_NAME%
+        # Rollback to previous mender artifact and reboot target to ensure it is in a known state before installing new mender artifact
+        ssh -o StrictHostKeyChecking=no -tt root@%USRP_EMB_TARGET_NAME% "mender rollback"
+        ssh -o StrictHostKeyChecking=no -tt root@%USRP_EMB_TARGET_NAME% "reboot"
+        echo waiting 2 minutes for target to reboot...
+        ping 127.0.0.1 -n 120 > nul
+        ipconfig /flushdns
+        ssh-keygen -f %userprofile%\.ssh\known_hosts -R %USRP_EMB_TARGET_NAME%
         dir %uhd_artifact_directory%\%dutEmbeddedImagesArtifact%
         scp -o StrictHostKeyChecking=no %uhd_artifact_directory%\%dutEmbeddedImagesArtifact%\*.mender root@%USRP_EMB_TARGET_NAME%:~/.
         if errorlevel 1 exit /b %ERRORLEVEL%
