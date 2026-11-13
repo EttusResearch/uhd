@@ -1408,48 +1408,32 @@ void b200_impl::update_gpio_state(void)
 
 void b200_impl::update_atrs(void)
 {
-    if (_radio_perifs.size() > _fe1 and _radio_perifs[_fe1].atr) {
-        radio_perifs_t& perif = _radio_perifs[_fe1];
-        const bool enb_rx     = bool(perif.rx_streamer.lock());
-        const bool enb_tx     = bool(perif.tx_streamer.lock());
-        const bool is_rx2     = perif.ant_rx2;
-        const uint32_t rxonly = (enb_rx) ? ((is_rx2) ? STATE_RX1_RX2 : STATE_RX1_TXRX)
-                                         : STATE_RX1_OFF;
-        const uint32_t txonly = (enb_tx) ? (STATE_TX1_TXRX) : STATE_RX1_OFF;
-        uint32_t fd           = STATE_RX1_OFF;
-        if (enb_rx and enb_tx)
-            fd = STATE_FDX1_TXRX;
-        if (enb_rx and not enb_tx)
-            fd = rxonly;
-        if (not enb_rx and enb_tx)
-            fd = txonly;
-        gpio_atr_3000::sptr atr = perif.atr;
-        atr->set_atr_reg(ATR_REG_IDLE, STATE_RX1_OFF);
-        atr->set_atr_reg(ATR_REG_RX_ONLY, rxonly);
-        atr->set_atr_reg(ATR_REG_TX_ONLY, txonly);
-        atr->set_atr_reg(ATR_REG_FULL_DUPLEX, fd);
-    }
-    if (_radio_perifs.size() > _fe2 and _radio_perifs[_fe2].atr) {
-        radio_perifs_t& perif = _radio_perifs[_fe2];
-        const bool enb_rx     = bool(perif.rx_streamer.lock());
-        const bool enb_tx     = bool(perif.tx_streamer.lock());
-        const bool is_rx2     = perif.ant_rx2;
-        const uint32_t rxonly = (enb_rx) ? ((is_rx2) ? STATE_RX2_RX2 : STATE_RX2_TXRX)
-                                         : STATE_RX2_OFF;
-        const uint32_t txonly = (enb_tx) ? (STATE_TX2_TXRX) : STATE_RX2_OFF;
-        uint32_t fd           = STATE_RX2_OFF;
-        if (enb_rx and enb_tx)
-            fd = STATE_FDX2_TXRX;
-        if (enb_rx and not enb_tx)
-            fd = rxonly;
-        if (not enb_rx and enb_tx)
-            fd = txonly;
-        gpio_atr_3000::sptr atr = perif.atr;
-        atr->set_atr_reg(ATR_REG_IDLE, STATE_RX2_OFF);
-        atr->set_atr_reg(ATR_REG_RX_ONLY, rxonly);
-        atr->set_atr_reg(ATR_REG_TX_ONLY, txonly);
-        atr->set_atr_reg(ATR_REG_FULL_DUPLEX, fd);
-    }
+    const auto update_atr = [this](const size_t fe, const rf_switch_state_t& states) {
+        if (_radio_perifs.size() > fe and _radio_perifs[fe].atr) {
+            radio_perifs_t& perif = _radio_perifs[fe];
+            const bool enb_rx     = bool(perif.rx_streamer.lock());
+            const bool enb_tx     = bool(perif.tx_streamer.lock());
+            const bool is_rx2     = perif.ant_rx2;
+            const uint32_t rxonly = enb_rx ? (is_rx2 ? states.rx2 : states.txrx)
+                                           : states.off;
+            const uint32_t txonly = enb_tx ? states.tx : states.off;
+            uint32_t fd           = states.off;
+            if (enb_rx and enb_tx)
+                fd = states.fdx;
+            if (enb_rx and not enb_tx)
+                fd = rxonly;
+            if (not enb_rx and enb_tx)
+                fd = txonly;
+            gpio_atr_3000::sptr atr = perif.atr;
+            atr->set_atr_reg(ATR_REG_IDLE, states.off);
+            atr->set_atr_reg(ATR_REG_RX_ONLY, rxonly);
+            atr->set_atr_reg(ATR_REG_TX_ONLY, txonly);
+            atr->set_atr_reg(ATR_REG_FULL_DUPLEX, fd);
+        }
+    };
+
+    update_atr(_fe1, ATR_STATES_SIDE1);
+    update_atr(_fe2, ATR_STATES_SIDE2);
 }
 
 void b200_impl::update_antenna_sel(const size_t which, const std::string& ant)
