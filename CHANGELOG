@@ -7,26 +7,81 @@ Change Log for Releases
   - FPGA tools: Added support for DCP files as source inputs.
   - example: `benchmark_rate` can optionally wait for TX end-of-burst
     acknowledgements with a configurable timeout (`--tx_eob_ack_timeout`).
+  - B3xx: Reduced PCIe streaming overhead by batching RX frame acquisition and
+    release and throttling idle control-link polling. The batching latency can
+    be tuned with `recv_batch_latency_us` or disabled by setting it to 0.
+  - ARM64: Improved `fc32`-to-`sc16_chdr` conversion performance with a 64-bit
+    NEON implementation.
+  - Device discovery:
+    - Expanded `uhd_find_devices` output to include firmware versions for B2xx,
+      X3xx, and OctoClock devices.
+    - `uhd_usrp_probe` now also lists discoverable features.
+  - RFNoC:
+    - Extended TX streaming configuration with `enable_fc` to disable flow
+       control and `fc_capacity_bytes`/`fc_capacity_packets` to override buffer
+       capacity.
+    - FFT block can read direction back from block.
+  - Firmware for X3xx, OctoClock: Update LWIP version
+  - OctoClock: Improve FW version number, fix compiles with more recent gcc,
+
 * Bug Fixes
+  - X300: Hardened firmware network handling by validating request lengths and
+    MTU bounds and bounding link-state ICMP parsing.
   - X4xx: Corrected the RFDC NCO reset sequence and adjusted its default wait time.
-  - B3xx: Corrected the GPS timepulse polarity.
-  - B2xx: Added missing firmware descriptors for B200-mini and B205-mini variants.
-  - MultiUSRP API: RFNoC-backed `set_master_clock_rate()` now updates connected
-    DDC/DUC rates while preserving the requested TX/RX sample rates.
-  - FPGA DSP: Fixed halfband temporal decimation.
-  - FPGA DSP: Improved resource usage, CIC flow-control and reset handling.
-  - RFNoC: The image builder now handles GRC builds with empty parameters and
-    correctly processes the `--CHECK` image-build option.
+  - B3xx:
+    - Corrected the GPS timepulse polarity.
+    - PCIe FIFO acquire timeouts no longer throw exceptions, and scratch
+      register I/O failures throw instead of hanging.
+  - B2xx:
+    - Added missing firmware descriptors for B200-mini and B205-mini variants.
+    - USB devices are now properly re-enumerated after firmware loading.
+  - N3xx: Add missing front-panel GPIO user mux reset and direction assignment.
+  - E320: Add missing front-panel GPIO direction assignment.
+  - E3xx:
+    - Bound CODEC loopback self-test retries.
+    - Fix full-duplex T/R switch setting.
+  - C API: Fixed a race in USRP session registry handling.
+  - MultiUSRP API:
+    - RFNoC-backed `set_master_clock_rate()` now updates connected DDC/DUC rates
+      while preserving the requested TX/RX sample rates.
+    - get_radio_control() gets a new direction argument to return the correct
+      radio when TX and RX subdev specs differ.
+  - FPGA: Fixed a potential AXI DMA master hang when the downstream interface
+    deasserts `TREADY`.
+  - FPGA DSP:
+    - Fixed halfband temporal decimation.
+    - Improved resource usage, CIC flow-control and reset handling.
+  - Streamers: Fixed RFNoC RX overrun recovery when a stream stop skips restart.
+  - RFNoC:
+    - The image builder now handles GRC builds with empty parameters and
+      correctly processes the `--CHECK` image-build option.
+    - Control crossbar ports are now properly calculated when it was connected
+      to an SEP other than the first one.
   - MPM: Improved X4xx device discovery responsiveness by caching transport
     information and refreshing it when network interfaces or addresses change.
   - MPM: RPC requests made during a device reset now return a transient
     `UNAVAILABLE` status so clients can retry.
+  - Octoclock: Fix image loader
 * API Changes
   - Added explicit 32-bit and 64-bit SPI transaction methods to the C++ API
     and RFNoC Python bindings. 64-bit transactions are only available on some
     devices.
+  - Added TX/RX direction-specific `get_radio_control()` overloads to the C++
+    and Python MultiUSRP APIs to select the correct radio when TX and RX
+    subdevice specifications differ.
 * FPGA
-  - Updated FPGA build flow and test benches to Vivado 2025.2.
+  - Updated FPGA build flow and test benches to Vivado 2025.2. Any required code
+    changes or bug fixes resulting from this were also applied.
+    Note that Vivado 2025.2 requires a patch or the FIR filters will be
+    incorrectly instantiated (without a working reset).
+* User Manual
+  - Migrated all knowledge base articles published on kb.ettus.com into
+    UHD User Manual, which is hosted at https://uhd.readthedocs.io.
+* Codebase Management
+  - Fixed various warnings on MSVC and disallow them in future MSVC builds. In
+    particular, this fixes all implicit type casts in UHD.
+  - Remove some deprecated features (UHD_DEPRECATED, UHD_FALLTHROUGH,
+    pimpl.hpp).
 
 ## 004.011.000.000
 * Highlights / Main Changes
