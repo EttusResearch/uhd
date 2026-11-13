@@ -256,7 +256,7 @@ class Rhodium(BfrfsEEPROM, DboardManagerBase):
     def init(self, args):
         """Execute necessary init dance to bring up dboard."""
         # Sanity checks and input validation:
-        self.log.info(
+        self.log.debug(
             "init() called with args `{}'".format(
                 ",".join(["{}={}".format(x, args[x]) for x in args])
             )
