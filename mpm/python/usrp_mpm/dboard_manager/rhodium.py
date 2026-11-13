@@ -1,13 +1,10 @@
+"""Rhodium dboard implementation module."""
+
 #
 # Copyright 2018 Ettus Research, a National Instruments Company
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-"""
-Rhodium dboard implementation module
-"""
-
-import os
 
 from usrp_mpm import lib  # Pulls in everything from C++-land
 from usrp_mpm.cores import nijesdcore
@@ -33,9 +30,7 @@ from usrp_mpm.user_eeprom import BfrfsEEPROM
 
 
 def create_spidev_iface_lmk(dev_node):
-    """
-    Create a regs iface from a spidev node
-    """
+    """Create a regs iface from a spidev node."""
     return lib.spi.make_spidev_regs_iface(
         dev_node,
         1000000,  # Speed (Hz)
@@ -48,9 +43,7 @@ def create_spidev_iface_lmk(dev_node):
 
 
 def create_spidev_iface_cpld(dev_node):
-    """
-    Create a regs iface from a spidev node (CPLD register protocol)
-    """
+    """Create a regs iface from a spidev node (CPLD register protocol)."""
     return lib.spi.make_spidev_regs_iface(
         dev_node,
         1000000,  # Speed (Hz)
@@ -63,9 +56,7 @@ def create_spidev_iface_cpld(dev_node):
 
 
 def create_spidev_iface_cpld_gain_loader(dev_node):
-    """
-    Create a regs iface from a spidev node (CPLD gain table protocol)
-    """
+    """Create a regs iface from a spidev node (CPLD gain table protocol)."""
     return lib.spi.make_spidev_regs_iface(
         dev_node,
         1000000,  # Speed (Hz)
@@ -78,8 +69,7 @@ def create_spidev_iface_cpld_gain_loader(dev_node):
 
 
 def create_spidev_iface_phasedac(dev_node):
-    """
-    Create a regs iface from a spidev node (AD5683)
+    """Create a regs iface from a spidev node (AD5683).
 
     The data shift for the SPI interface is defined based on the command
     operation defined in the AD5683 datasheet.
@@ -104,9 +94,7 @@ def create_spidev_iface_phasedac(dev_node):
 
 
 def create_spidev_iface_adc(dev_node):
-    """
-    Create a regs iface from a spidev node (AD9695)
-    """
+    """Create a regs iface from a spidev node (AD9695)."""
     return lib.spi.make_spidev_regs_iface(
         str(dev_node),
         1000000,  # Speed (Hz)
@@ -119,9 +107,7 @@ def create_spidev_iface_adc(dev_node):
 
 
 def create_spidev_iface_dac(dev_node):
-    """
-    Create a regs iface from a spidev node (DAC37J82)
-    """
+    """Create a regs iface from a spidev node (DAC37J82)."""
     return lib.spi.make_spidev_regs_iface(
         str(dev_node),
         1000000,  # Speed (Hz)
@@ -137,9 +123,7 @@ def create_spidev_iface_dac(dev_node):
 # Main dboard control class
 ###############################################################################
 class Rhodium(BfrfsEEPROM, DboardManagerBase):
-    """
-    Holds all dboard specific information and methods of the Rhodium dboard
-    """
+    """Holds all dboard specific information and methods of the Rhodium dboard."""
 
     #########################################################################
     # Overridables
@@ -193,6 +177,7 @@ class Rhodium(BfrfsEEPROM, DboardManagerBase):
     lo_in_pin_map = {"RX": "RX_INSWITCH_CTRL", "TX": "TX_INSWITCH_CTRL"}
 
     def __init__(self, slot_idx, **kwargs):
+        """Initialize."""
         DboardManagerBase.__init__(self, slot_idx, **kwargs)
         self.log = get_logger("Rhodium-{}".format(slot_idx))
         self.log.trace("Initializing Rhodium daughterboard, slot index %d", self.slot_idx)
@@ -223,16 +208,13 @@ class Rhodium(BfrfsEEPROM, DboardManagerBase):
             self._periphs_initialized = False
 
     def _init_periphs(self):
-        """
-        Initialize power and peripherals that don't need user-settings
-        """
+        """Initialize power and peripherals that don't need user-settings."""
+
         def _init_spi_devices():
-            "Returns abstraction layers to all the SPI devices"
+            """Returns abstraction layers to all the SPI devices."""
             self.log.trace("Loading SPI interfaces...")
-            return {
-                key: self.spi_factories[key](self._spi_nodes[key])
-                for key in self._spi_nodes
-            }
+            return {key: self.spi_factories[key](self._spi_nodes[key]) for key in self._spi_nodes}
+
         i2c_bus = dt_symbol_get_i2c_bus(f"usrpio_i2c{self.slot_idx}")
         if i2c_bus is None:
             raise RuntimeError("Failed to resolve I2C bus")
@@ -259,22 +241,20 @@ class Rhodium(BfrfsEEPROM, DboardManagerBase):
         self.log.info("Successfully loaded all peripherals!")
 
     def _power_on(self):
-        "Turn on power to daughterboard"
+        """Turn on power to daughterboard."""
         self.log.trace("Powering on slot_idx={}...".format(self.slot_idx))
         self._daughterboard_gpio.set(FPGAtoDbGPIO.DB_POWER_ENABLE, 1)
         self._daughterboard_gpio.set(FPGAtoDbGPIO.RF_POWER_ENABLE, 1)
         # Check each power good signal
 
     def _power_off(self):
-        "Turn off power to daughterboard"
+        """Turn off power to daughterboard."""
         self.log.trace("Powering off slot_idx={}...".format(self.slot_idx))
         self._daughterboard_gpio.set(FPGAtoDbGPIO.DB_POWER_ENABLE, 0)
         self._daughterboard_gpio.set(FPGAtoDbGPIO.RF_POWER_ENABLE, 0)
 
     def init(self, args):
-        """
-        Execute necessary init dance to bring up dboard
-        """
+        """Execute necessary init dance to bring up dboard."""
         # Sanity checks and input validation:
         self.log.info(
             "init() called with args `{}'".format(
@@ -348,15 +328,15 @@ class Rhodium(BfrfsEEPROM, DboardManagerBase):
         return init_result
 
     def enable_lo_export(self, direction, enable):
-        """
-        For N321 devices. If enable is true, connect the RX 1:4 splitter to the
-        daughterboard LO export. If enable is false, connect the splitter to
-        LO input port 1 instead.
+        """Turn on LO export enable.
+
+        For N321 devices only. If enable is true, connect the RX 1:4 splitter
+        to the daughterboard LO export. If enable is false, connect the splitter
+        to LO input port 1 instead.
 
         Asserts if there is no LO distribution board attached (e.g. device is
         not an N321, or this is the daughterboard in slot B)
         """
-
         assert self._lo_dist is not None
         assert direction in ("RX", "TX")
         pin = self.lo_in_pin_map[direction]
@@ -370,7 +350,8 @@ class Rhodium(BfrfsEEPROM, DboardManagerBase):
         self._lo_dist.set(pin, pin_val)
 
     def enable_lo_output(self, direction, port_number, enable):
-        """
+        """Turn on LO output.
+
         For N321 devices. If enable is true, connect the RX 1:4 splitter to the
         daughterboard LO export. If enable is false, connect the splitter to
         LO input port 1 instead.
@@ -378,7 +359,6 @@ class Rhodium(BfrfsEEPROM, DboardManagerBase):
         Asserts if there is no LO distribution board attached (e.g. device is
         not an N321, or this is the daughterboard in slot B)
         """
-
         assert self._lo_dist is not None
         assert direction in ("RX", "TX")
         assert port_number in (0, 1, 2, 3)
@@ -394,7 +374,8 @@ class Rhodium(BfrfsEEPROM, DboardManagerBase):
         self._lo_dist.set(pin_info[0], pin_val)
 
     def is_lo_dist_present(self):
-        """
+        """Check if LO distribution is present.
+
         Returns true if this daughterboard has a LO distribution board
         attached and initialized, otherwise false.
         """
@@ -403,9 +384,9 @@ class Rhodium(BfrfsEEPROM, DboardManagerBase):
     ##########################################################################
     # Clocking control APIs
     ##########################################################################
-
     def set_clk_safe_state(self):
-        """
+        """Set clocking to safe state.
+
         Disable all components that could react badly to a sudden change in
         clocking. After calling this method, all clocks will be off. Calling
         _reinit() will turn them on again.
@@ -431,11 +412,12 @@ class Rhodium(BfrfsEEPROM, DboardManagerBase):
             # level clock.
 
     def _reinit(self, master_clock_rate):
-        """
-        This will re-run init(). We store all the settings in _init_args, so we
-        will bring the device into the same state that it was before, with the
-        exception of frequency and gain. Those need to be re-set by UHD in order
-        not to invalidate the UHD caches.
+        """Re-run init().
+
+        We store all the settings in _init_args, so we will bring the device
+        into the same state that it was before, with the exception of frequency
+        and gain. Those need to be re-set by UHD in order not to invalidate the
+        UHD caches.
         """
         args = self._init_args
         args["master_clock_rate"] = master_clock_rate
@@ -447,10 +429,10 @@ class Rhodium(BfrfsEEPROM, DboardManagerBase):
         # self.master_clock_rate is now OK again
 
     def set_master_clock_rate(self, rate):
-        """
-        Set the master clock rate to rate. Note this will trigger a
-        re-initialization of the entire clocking, unless rate matches the
-        current master clock rate.
+        """Set the master clock rate to `rate`.
+
+        Note this will trigger a re-initialization of the entire clocking,
+        unless rate matches the current master clock rate.
         """
         if rate == self.master_clock_rate:
             self.log.debug(
@@ -462,12 +444,11 @@ class Rhodium(BfrfsEEPROM, DboardManagerBase):
         return rate
 
     def get_master_clock_rate(self):
-        "Return master clock rate (== sampling rate / 2)"
+        """Return master clock rate (== sampling rate / 2)."""
         return self.master_clock_rate
 
     def get_ref_lock(self):
-        """
-        Returns True if the LMK reference is locked.
+        """Return True if the LMK reference is locked.
 
         Note: This does not return a sensor dict. The sensor API call is
         in the motherboard class.
@@ -480,7 +461,8 @@ class Rhodium(BfrfsEEPROM, DboardManagerBase):
         return lmk_lock_status
 
     def update_ref_clock_freq(self, freq, **kwargs):
-        """
+        """Reference clock callback.
+
         Call this function if the frequency of the reference clock changes
         (the 10, 20, 25 MHz one).
 
@@ -501,14 +483,16 @@ class Rhodium(BfrfsEEPROM, DboardManagerBase):
             self.log.debug("Daughter board re-initialization done.")
 
     def enable_tx_lowband_lo(self, enable):
-        """
+        """Enable TX lowband LO.
+
         Enables or disables the TX lowband LO output from the LMK on the
         daughterboard.
         """
         self.lmk.enable_tx_lb_lo(enable)
 
     def enable_rx_lowband_lo(self, enable):
-        """
+        """Enable RX lowband LO.
+
         Enables or disables the RX lowband LO output from the LMK on the
         daughterboard.
         """
@@ -519,7 +503,8 @@ class Rhodium(BfrfsEEPROM, DboardManagerBase):
     ##########################################################################
 
     def cpld_peek(self, addr):
-        """
+        """Peek into CPLD.
+
         Debug for accessing the CPLD via the RPC shell.
         """
         self.log.trace("CPLD Signature: 0x{:X}".format(self.cpld.peek16(0x00)))
@@ -530,7 +515,8 @@ class Rhodium(BfrfsEEPROM, DboardManagerBase):
         return self.cpld.peek16(addr)
 
     def cpld_poke(self, addr, data):
-        """
+        """Poke into CPLD.
+
         Debug for accessing the CPLD via the RPC shell.
         """
         self.log.trace("CPLD Signature: 0x{:X}".format(self.cpld.peek16(0x00)))
@@ -542,7 +528,8 @@ class Rhodium(BfrfsEEPROM, DboardManagerBase):
         return self.cpld.peek16(addr)
 
     def lmk_peek(self, addr):
-        """
+        """Peek into clock chip.
+
         Debug for accessing the LMK via the RPC shell.
         """
         lmk_regs = self._spi_ifaces["lmk"]
@@ -550,7 +537,8 @@ class Rhodium(BfrfsEEPROM, DboardManagerBase):
         return lmk_regs.peek8(addr)
 
     def lmk_poke(self, addr, data):
-        """
+        """Poke into clock chip.
+
         Debug for accessing the LMK via the RPC shell.
         """
         lmk_regs = self._spi_ifaces["lmk"]
@@ -559,14 +547,16 @@ class Rhodium(BfrfsEEPROM, DboardManagerBase):
         return lmk_regs.peek8(addr)
 
     def pdac_poke(self, addr, data):
-        """
+        """Poke into phase DAC.
+
         Debug for accessing the Phase DAC via the RPC shell.
         """
         pdac_regs = self._spi_ifaces["phase_dac"]
         pdac_regs.poke16(addr, data)
 
     def adc_peek(self, addr):
-        """
+        """Peek into ADC.
+
         Debug for accessing the ADC via the RPC shell.
         """
         adc_regs = self._spi_ifaces["adc"]
@@ -574,7 +564,8 @@ class Rhodium(BfrfsEEPROM, DboardManagerBase):
         return adc_regs.peek8(addr)
 
     def adc_poke(self, addr, data):
-        """
+        """Poke into ADC.
+
         Debug for accessing the ADC via the RPC shell
         """
         adc_regs = self._spi_ifaces["adc"]
@@ -583,9 +574,7 @@ class Rhodium(BfrfsEEPROM, DboardManagerBase):
         return adc_regs.peek8(addr)
 
     def dump_jesd_core(self):
-        """
-        Debug for reading out all JESD core registers via RPC shell
-        """
+        """Dump all JESD core registers to stdout."""
         with open_uio(label="dboard-regs-{}".format(self.slot_idx), read_only=False) as radio_regs:
             for i in range(0x2000, 0x2110, 0x10):
                 print(("0x%04X " % i), end=" ")
