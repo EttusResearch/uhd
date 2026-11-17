@@ -16,6 +16,10 @@ parameters:
   # Force-enable/disable MPM builds...
   # ... for all devs: mpm.build.all
   #
+  # Firmware builds: firmware.build.all, firmware.build.fx3,
+  # firmware.build.x3xx, firmware.build.octoclock
+  # X3xx firmware selections also build X300/X310 FPGA images.
+  #
   # Force-enable/disable FPGA images builds...
   # ... all FPGAs:   fpga.usrp3.all
   # ... E31X FPGAs:  fpga.usrp3.e31x
@@ -152,6 +156,7 @@ pr:
     - host
     - mpm
     - fpga
+    - firmware
     - .ci
     - images/manifest.txt
     exclude:

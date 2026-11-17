@@ -4,6 +4,8 @@
 # - hw.streaming.$DEVICE: Run streaming tests for $DEVICE.
 # - hw.rf.$DEVICE: Run RF tests for $DEVICE.
 # - devtest.$DEVICE: Run devtests for $DEVICE.
+# - firmware.build.$TARGET: Build firmware (all, fx3, x3xx, octoclock).
+#   Selecting x3xx or all also builds X300/X310 FPGAs with that firmware.
 
 ###############################################################################
 # STYLE / FORMATTING CHANGES
@@ -11,6 +13,43 @@
 - re: \.[ch]pp$
   add:
     - clang-format
+  stop: False
+
+###############################################################################
+# FIRMWARE CHANGES
+###############################################################################
+- re: ^firmware/fx3/
+  add:
+    - firmware.build.fx3
+- re: ^firmware/usrp3/
+  add:
+    - firmware.build.x3xx
+    - fpga.usrp3.x3xx
+- re: ^firmware/octoclock/
+  add:
+    - firmware.build.octoclock
+# Preserve existing host build/test rules for shared protocol headers.
+- re: ^host/lib/usrp/x300/.*\.h$
+  add:
+    - firmware.build.x3xx
+    - fpga.usrp3.x3xx
+  stop: False
+- re: ^host/lib/usrp_clock/
+  add:
+    - firmware.build.octoclock
+  stop: False
+- re: ^\.ci/(firmware/|templates/stage-build-firmware\.yml|utils/fetch_export\.py)
+  add:
+    - firmware.build.all
+    - fpga.usrp3.x3xx
+  stop: False
+- re: ^\.ci/fpga/templates/steps-x3xx-firmware\.yml
+  add:
+    - firmware.build.x3xx
+    - fpga.usrp3.x3xx
+- re: ^\.ci/templates/stages-.*\.yml
+  add:
+    - firmware.build.all
   stop: False
 
 ###############################################################################
@@ -479,4 +518,3 @@
 - label: ci:skip_streaming_tests
   remove_re:
     - "^hw\\.streaming"
-

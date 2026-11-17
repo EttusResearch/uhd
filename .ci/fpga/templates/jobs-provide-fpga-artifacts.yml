@@ -51,9 +51,12 @@ parameters:
 - name: additional_setup_steps
   type: stepList
   default: []
+- name: firmware_artifact
+  type: string
+  default: ''
 - name: rfnoc_include_dir
   type: string
-  default: ""
+  default: ''
   displayName: RFNoC OOT module path
 
 jobs:
@@ -64,6 +67,7 @@ jobs:
     clean_build: ${{ parameters.clean_ip_build }}
     num_jobs: ${{ parameters.num_ip_jobs }}
     additional_setup_steps: ${{ parameters.additional_setup_steps }}
+    firmware_artifact: ${{ parameters.firmware_artifact }}
 - template: ../templates/job-build-fpga.yml
   parameters:
     ${{ if eq(parameters.package_and_publish_images, true) }}:
@@ -75,6 +79,7 @@ jobs:
     publish_int_files: ${{ parameters.publish_int_files }}
     additional_setup_steps: ${{ parameters.additional_setup_steps }}
     rfnoc_include_dir: ${{ parameters.rfnoc_include_dir }}
+    firmware_artifact: ${{ parameters.firmware_artifact }}
 - template: ../templates/job-package-images.yml
   parameters:
     package_name: ${{ parameters.package_name }}

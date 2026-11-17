@@ -436,6 +436,19 @@ stages:
       skip_rule_checking: ${{ parameters.skip_rule_checking }}
 
 ###############################################################################
+# Firmware builds. X3xx firmware is consumed before bootram IP generation.
+###############################################################################
+- template: stage-build-firmware.yml
+  parameters:
+    target: fx3
+- template: stage-build-firmware.yml
+  parameters:
+    target: x3xx
+- template: stage-build-firmware.yml
+  parameters:
+    target: octoclock
+
+###############################################################################
 # SW Building & Testing Stages. No FPGA, no hardware involved.
 ###############################################################################
 - stage: build_uhd_stage_linux

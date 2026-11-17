@@ -122,10 +122,20 @@ stages:
 
 - stage: provide_x300_fpga_images_stage
   displayName: Provide X300 FPGA Images
-  dependsOn: analyze_changeset
+  dependsOn:
+  - analyze_changeset
+  - build_firmware_x3xx
+  condition: >
+    and(
+      not(failed()), not(canceled()),
+      in(dependencies.analyze_changeset.result, 'Succeeded', 'SucceededWithIssues'),
+      in(dependencies.build_firmware_x3xx.result, 'Succeeded', 'SucceededWithIssues')
+    )
   variables:
     UhdTestList: $[stageDependencies.analyze_changeset.analyze.outputs['gen_testlist.UhdTestList']]
     BuildRequired: $[or(
+                    contains(stageDependencies.analyze_changeset.analyze.outputs['gen_testlist.UhdTestList'], 'firmware.build.x3xx'),
+                    contains(stageDependencies.analyze_changeset.analyze.outputs['gen_testlist.UhdTestList'], 'firmware.build.all'),
                     contains(stageDependencies.analyze_changeset.analyze.outputs['gen_testlist.UhdTestList'], 'fpga.usrp3.x3xx'),
                     contains(stageDependencies.analyze_changeset.analyze.outputs['gen_testlist.UhdTestList'], 'fpga.usrp3.all')
                   )]
@@ -147,13 +157,24 @@ stages:
       target_reduced_matrix: ${{ parameters.x300_reduced_targets_matrix }}
       additional_setup_steps: ${{ parameters.additional_setup_steps }}
       rfnoc_include_dir: ${{ parameters.rfnoc_include_dir }}
+      firmware_artifact: firmware-x3xx
 
 - stage: provide_x310_fpga_images_stage
   displayName: Provide X310 FPGA Images
-  dependsOn: analyze_changeset
+  dependsOn:
+  - analyze_changeset
+  - build_firmware_x3xx
+  condition: >
+    and(
+      not(failed()), not(canceled()),
+      in(dependencies.analyze_changeset.result, 'Succeeded', 'SucceededWithIssues'),
+      in(dependencies.build_firmware_x3xx.result, 'Succeeded', 'SucceededWithIssues')
+    )
   variables:
     UhdTestList: $[stageDependencies.analyze_changeset.analyze.outputs['gen_testlist.UhdTestList']]
     BuildRequired: $[or(
+                    contains(stageDependencies.analyze_changeset.analyze.outputs['gen_testlist.UhdTestList'], 'firmware.build.x3xx'),
+                    contains(stageDependencies.analyze_changeset.analyze.outputs['gen_testlist.UhdTestList'], 'firmware.build.all'),
                     contains(stageDependencies.analyze_changeset.analyze.outputs['gen_testlist.UhdTestList'], 'fpga.usrp3.x3xx'),
                     contains(stageDependencies.analyze_changeset.analyze.outputs['gen_testlist.UhdTestList'], 'fpga.usrp3.all')
                   )]
@@ -175,5 +196,6 @@ stages:
       target_reduced_matrix: ${{ parameters.x310_reduced_targets_matrix }}
       additional_setup_steps: ${{ parameters.additional_setup_steps }}
       rfnoc_include_dir: ${{ parameters.rfnoc_include_dir }}
+      firmware_artifact: firmware-x3xx
 
 ### END: X310 stages

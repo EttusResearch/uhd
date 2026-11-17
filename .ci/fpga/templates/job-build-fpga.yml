@@ -45,9 +45,12 @@ parameters:
 - name: additional_setup_steps
   type: stepList
   default: []
+- name: firmware_artifact
+  type: string
+  default: ''
 - name: rfnoc_include_dir
   type: string
-  default: ""
+  default: ''
   displayName: RFNoC OOT module path
 
 
@@ -80,6 +83,13 @@ jobs:
         mv $(Pipeline.Workspace)/${{ parameters.ip_artifact }} \
            ${{ parameters.top_dir }}/build-ip/
       displayName: 'Populate build-ip'
+
+    - ${{ if ne(parameters.firmware_artifact, '') }}:
+      - template: steps-x3xx-firmware.yml
+        parameters:
+          directory: ${{ parameters.top_dir }}
+          artifact: ${{ parameters.firmware_artifact }}
+          action: install
 
     - bash: |
         # Purge any existing UHD install
@@ -168,6 +178,13 @@ jobs:
       artifact: 'Build artifacts for $(find_build_artifact_dir.image_core_basename) (Target $(target_name), Image core name $(image_core_name),  Attempt $(System.JobAttempt))'
       condition: and(always(), eq('${{ parameters.publish_int_files }}', true))
       displayName: 'Publish Build Directory'
+
+    - ${{ if ne(parameters.firmware_artifact, '') }}:
+      - template: steps-x3xx-firmware.yml
+        parameters:
+          directory: ${{ parameters.top_dir }}
+          artifact: ${{ parameters.firmware_artifact }}
+          action: restore
 
     # Check if FPGA build left any untracked files.
     - template: check_clean_repo_steps.yml

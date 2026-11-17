@@ -1,0 +1,29 @@
+parameters:
+- name: directory
+  type: string
+- name: artifact
+  type: string
+- name: action
+  type: string
+  values:
+  - install
+  - install-ip
+  - restore
+
+steps:
+- ${{ if ne(parameters.action, 'restore') }}:
+  - download: current
+    artifact: ${{ parameters.artifact }}
+    displayName: Download current x3xx firmware
+- bash: |
+    set -euo pipefail
+    bash "$(Build.SourcesDirectory)/uhddev/.ci/firmware/x3xx-bootram.sh" \
+      "$BOOTRAM_ACTION" "$TOP_DIR" "$FIRMWARE_DIR" "$BACKUP_FILE"
+  displayName: '${{ parameters.action }} generated X3xx bootram firmware'
+  ${{ if eq(parameters.action, 'restore') }}:
+    condition: always()
+  env:
+    BOOTRAM_ACTION: ${{ parameters.action }}
+    TOP_DIR: ${{ parameters.directory }}
+    FIRMWARE_DIR: $(Pipeline.Workspace)/${{ parameters.artifact }}
+    BACKUP_FILE: $(Agent.TempDirectory)/x3xx-bootram-$(System.JobId).coe
