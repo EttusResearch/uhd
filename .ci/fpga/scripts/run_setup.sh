@@ -52,6 +52,16 @@ python $(dirname $BASH_SOURCE)/merge_modelsim_ini.py \
 # Removing the temporary files
 rm -f modelsim.mpf compileFpgaLib.log
 
+echo "---- Fetch and apply the Vivado patch ----"
+export PATCHES_DIR=$BUILD_SOURCESDIRECTORY/patches
+mkdir -p $PATCHES_DIR
+pushd $PATCHES_DIR
+cp /opt/synced/Xilinx/patches/AR000040461_Vivado_2025_2_preliminary_rev0.zip .
+unzip -q -o AR000040461_Vivado_2025_2_preliminary_rev0.zip -d .
+rm -f AR000040461_Vivado_2025_2_preliminary_rev0.zip
+popd
+export XILINX_PATH=$PATCHES_DIR/AR000040461_Vivado_2025_2_preliminary_rev0/vivado
+
 echo "---- Configure modelsim paths ----"
 # Tell our build tools to use this modelsim.ini for this session
 export MODELSIM_INI=$BUILD_SOURCESDIRECTORY/modelsim.ini
