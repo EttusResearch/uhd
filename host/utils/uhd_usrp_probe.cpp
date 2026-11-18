@@ -8,6 +8,8 @@
 #include <uhd/device.hpp>
 #include <uhd/property_tree.hpp>
 #include <uhd/rfnoc/block_id.hpp>
+#include <uhd/rfnoc/mb_controller.hpp>
+#include <uhd/rfnoc/radio_control.hpp>
 #include <uhd/rfnoc_graph.hpp>
 #include <uhd/types/ranges.hpp>
 #include <uhd/types/sensors.hpp>
@@ -224,11 +226,17 @@ static std::string get_rfnoc_pp_string(
             get_dboard_pp_string("TX", block, tree, "blocks" / block / "dboard"));
         ss << make_border(
             get_dboard_pp_string("RX", block, tree, "blocks" / block / "dboard"));
+        ss << make_border(
+            "Discoverable features on " + block + ":\n"
+            + prop_names_to_pp_string(
+                graph->get_block<rfnoc::radio_control>(block)->enumerate_features())
+            + "\n");
     }
     return ss.str();
 }
 
-static std::string get_mboard_pp_string(property_tree::sptr tree, const fs_path& path)
+static std::string get_mboard_pp_string(
+    property_tree::sptr tree, const fs_path& path, rfnoc::rfnoc_graph::sptr graph)
 {
     std::stringstream ss;
     ss << boost::format("Mboard: %s") % (tree->access<std::string>(path / "name").get())
@@ -286,6 +294,13 @@ static std::string get_mboard_pp_string(property_tree::sptr tree, const fs_path&
             ss << "Sensors: " << prop_names_to_pp_string(tree->list(path / "sensors"))
                << std::endl;
         }
+        if (graph) {
+            ss << "Discoverable features: "
+               << prop_names_to_pp_string(
+                      graph->get_mb_controller(uhd::cast::from_str<size_t>(path.leaf()))
+                          ->enumerate_features())
+               << std::endl;
+        }
         if (tree->exists(path / "rx_dsps")) {
             for (const std::string& name : tree->list(path / "rx_dsps")) {
                 ss << make_border(get_dsp_pp_string("RX", tree, path / "rx_dsps" / name));
@@ -314,13 +329,14 @@ static std::string get_mboard_pp_string(property_tree::sptr tree, const fs_path&
 }
 
 
-static std::string get_device_pp_string(property_tree::sptr tree)
+static std::string get_device_pp_string(
+    property_tree::sptr tree, rfnoc::rfnoc_graph::sptr graph)
 {
     std::stringstream ss;
     ss << boost::format("Device: %s") % (tree->access<std::string>("/name").get())
        << std::endl;
     for (const std::string& name : tree->list("/mboards")) {
-        ss << make_border(get_mboard_pp_string(tree, "/mboards/" + name));
+        ss << make_border(get_mboard_pp_string(tree, "/mboards/" + name, graph));
     }
     return ss.str();
 }
@@ -506,7 +522,7 @@ int UHD_SAFE_MAIN(int argc, char* argv[])
     if (vm.count("tree") != 0) {
         print_tree("/", tree);
     } else if (not vm.count("init-only")) {
-        std::string device_pp_string = get_device_pp_string(tree);
+        std::string device_pp_string = get_device_pp_string(tree, graph);
         if (graph) {
             device_pp_string += get_rfnoc_pp_string(graph, tree);
         }
