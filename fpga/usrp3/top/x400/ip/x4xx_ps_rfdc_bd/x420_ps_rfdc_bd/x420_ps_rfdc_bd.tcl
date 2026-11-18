@@ -44,7 +44,7 @@ if { [string first $scripts_vivado_version $current_vivado_version] == -1 } {
 # source x420_ps_rfdc_bd_script.tcl
 
 
-# The design that will be created by this Tcl script contains the following 
+# The design that will be created by this Tcl script contains the following
 # module references:
 # axi_rfdc_info_memory, axi_stream_split, axi_stream_split, capture_sysref, x420_clock_gates, axi_stream_select, axi_stream_select, axi_stream_select, axi_stream_select, rf_nco_reset_wrapper, x420_rf_reset_controller, x420_rf_reset_controller, scale_2x, scale_2x, scale_2x, scale_2x, x420_resampler_reset_controller, gpio_to_axis_mux
 
@@ -101,7 +101,7 @@ if { ${design_name} eq "" } {
    set errMsg "Design <$design_name> already exists in your project, please set the variable <design_name> to another value."
    set nRet 1
 } elseif { [get_files -quiet ${design_name}.bd] ne "" } {
-   # USE CASES: 
+   # USE CASES:
    #    6) Current opened design, has components, but diff names, design_name exists in project.
    #    7) No opened design, design_name exists in project.
 
@@ -148,7 +148,7 @@ set bCheckIPsPassed 1
 ##################################################################
 set bCheckIPs 1
 if { $bCheckIPs == 1 } {
-   set list_check_ips "\ 
+   set list_check_ips "\
 xilinx.com:ip:zynq_ultra_ps_e:3.5\
 xilinx.com:ip:xlconcat:2.1\
 xilinx.com:ip:xlconstant:1.1\
@@ -183,7 +183,7 @@ xilinx.com:ip:smartconnect:1.0\
 ##################################################################
 set bCheckModules 1
 if { $bCheckModules == 1 } {
-   set list_check_mods "\ 
+   set list_check_mods "\
 axi_rfdc_info_memory\
 axi_stream_split\
 axi_stream_split\
@@ -792,8 +792,7 @@ proc create_hier_cell_rfdc { parentCell nameHier } {
   # Create pins
   create_bd_pin -dir O adc_enable_data_r0clk
   create_bd_pin -dir O adc_enable_data_r1clk
-  create_bd_pin -dir I adc_reset_pulse_r0clk
-  create_bd_pin -dir I adc_reset_pulse_r1clk
+  create_bd_pin -dir I rx_gearbox_reset_r0clk
   create_bd_pin -dir O adc_rfdc_axi_resetn_r0clk
   create_bd_pin -dir O adc_rfdc_axi_resetn_r1clk
   create_bd_pin -dir O clk_adc0
@@ -803,8 +802,7 @@ proc create_hier_cell_rfdc { parentCell nameHier } {
   create_bd_pin -dir O dac_data_in_resetn_r0clk2x
   create_bd_pin -dir O dac_data_in_resetn_r1clk
   create_bd_pin -dir O dac_data_in_resetn_r1clk2x
-  create_bd_pin -dir I dac_reset_pulse_r0clk
-  create_bd_pin -dir I dac_reset_pulse_r1clk
+  create_bd_pin -dir I tx_gearbox_reset_r0clk
   create_bd_pin -dir O -type clk data_clk
   create_bd_pin -dir O -type clk data_clk_2x
   create_bd_pin -dir O data_clock_locked
@@ -877,7 +875,7 @@ proc create_hier_cell_rfdc { parentCell nameHier } {
      catch {common::send_gid_msg -ssname BD::TCL -id 2096 -severity "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
      return 1
    }
-  
+
   # Create instance: axi_stream_split_1, and set properties
   set block_name axi_stream_split
   set block_cell_name axi_stream_split_1
@@ -888,7 +886,7 @@ proc create_hier_cell_rfdc { parentCell nameHier } {
      catch {common::send_gid_msg -ssname BD::TCL -id 2096 -severity "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
      return 1
    }
-  
+
   # Create instance: calibration_muxes
   create_hier_cell_calibration_muxes $hier_obj calibration_muxes
 
@@ -902,7 +900,7 @@ proc create_hier_cell_rfdc { parentCell nameHier } {
      catch {common::send_gid_msg -ssname BD::TCL -id 2096 -severity "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
      return 1
    }
-  
+
   set_property -dict [ list \
    CONFIG.FREQ_HZ {64000000} \
    CONFIG.PHASE {0} \
@@ -925,7 +923,7 @@ proc create_hier_cell_rfdc { parentCell nameHier } {
      catch {common::send_gid_msg -ssname BD::TCL -id 2096 -severity "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
      return 1
    }
-  
+
   # Create instance: const_0, and set properties
   set const_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconstant:1.1 const_0 ]
   set_property CONFIG.CONST_VAL {0} $const_0
@@ -933,6 +931,14 @@ proc create_hier_cell_rfdc { parentCell nameHier } {
 
   # Create instance: const_1, and set properties
   set const_1 [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconstant:1.1 const_1 ]
+
+  # Create instance: adc_dac_reset_pulse_tieoff, and set properties
+  set adc_dac_reset_pulse_tieoff [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconstant:1.1 adc_dac_reset_pulse_tieoff ]
+  set_property -dict [list \
+    CONFIG.CONST_VAL {0} \
+    CONFIG.CONST_WIDTH {1} \
+  ] $adc_dac_reset_pulse_tieoff
+
 
   # Create instance: data_clock_mmcm, and set properties
   set data_clock_mmcm [ create_bd_cell -type ip -vlnv xilinx.com:ip:clk_wiz:6.0 data_clock_mmcm ]
@@ -1281,7 +1287,7 @@ proc create_hier_cell_rfdc { parentCell nameHier } {
      catch {common::send_gid_msg -ssname BD::TCL -id 2096 -severity "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
      return 1
    }
-  
+
   # Create instance: rf_reset_controller_0, and set properties
   set block_name x420_rf_reset_controller
   set block_cell_name rf_reset_controller_0
@@ -1292,7 +1298,7 @@ proc create_hier_cell_rfdc { parentCell nameHier } {
      catch {common::send_gid_msg -ssname BD::TCL -id 2096 -severity "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
      return 1
    }
-  
+
   # Create instance: rf_reset_controller_1, and set properties
   set block_name x420_rf_reset_controller
   set block_cell_name rf_reset_controller_1
@@ -1303,7 +1309,7 @@ proc create_hier_cell_rfdc { parentCell nameHier } {
      catch {common::send_gid_msg -ssname BD::TCL -id 2096 -severity "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
      return 1
    }
-  
+
   # Create instance: scale_2x_db0_i, and set properties
   set block_name scale_2x
   set block_cell_name scale_2x_db0_i
@@ -1436,7 +1442,7 @@ proc create_hier_cell_rfdc { parentCell nameHier } {
      catch {common::send_gid_msg -ssname BD::TCL -id 2096 -severity "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
      return 1
    }
-  
+
   # Create interface connections
   connect_bd_intf_net -intf_net S_AXI_1_1 [get_bd_intf_pins axi_interconnect_rf/M06_AXI] [get_bd_intf_pins calibration_muxes/S_AXI_1]
   connect_bd_intf_net -intf_net adc0_clk_0_1 [get_bd_intf_pins adc0_clk] [get_bd_intf_pins rf_data_converter/adc0_clk]
@@ -1508,11 +1514,13 @@ proc create_hier_cell_rfdc { parentCell nameHier } {
   [get_bd_pins axi_interconnect_rf/M11_ARESETN] \
   [get_bd_pins reg_invert_iq_radio0/s_axi_aresetn] \
   [get_bd_pins reg_invert_iq_radio1/s_axi_aresetn]
-  connect_bd_net -net adc_reset_pulse_r0clk_1  [get_bd_pins adc_reset_pulse_r0clk] \
+  connect_bd_net -net adc_dac_reset_pulse_tieoff_net  [get_bd_pins adc_dac_reset_pulse_tieoff/dout] \
   [get_bd_pins rf_reset_controller_0/rAdcResetPulse] \
+  [get_bd_pins rf_reset_controller_0/rDacResetPulse] \
+  [get_bd_pins rf_reset_controller_1/rAdcResetPulse] \
+  [get_bd_pins rf_reset_controller_1/rDacResetPulse]
+  connect_bd_net -net adc_reset_pulse_r0clk_1  [get_bd_pins rx_gearbox_reset_r0clk] \
   [get_bd_pins x420_resampler_reset_0/dAdcResetPulse]
-  connect_bd_net -net adc_reset_pulse_r1clk_1  [get_bd_pins adc_reset_pulse_r1clk] \
-  [get_bd_pins rf_reset_controller_1/rAdcResetPulse]
   connect_bd_net -net capture_sysref_0_sysref_out_rclk  [get_bd_pins capture_sysref/sysref_out_rclk] \
   [get_bd_pins sysref_out_r0clk] \
   [get_bd_pins rf_data_converter/user_sysref_adc] \
@@ -1541,11 +1549,8 @@ proc create_hier_cell_rfdc { parentCell nameHier } {
   [get_bd_pins ThresholdRegister/In15]
   connect_bd_net -net dSysrefWaitCycles_0_1  [get_bd_pins sysref_wait_cycles] \
   [get_bd_pins rf_nco_reset_wrapper_0/d_sysref_wait_cycles]
-  connect_bd_net -net dac_reset_pulse_r0clk_1  [get_bd_pins dac_reset_pulse_r0clk] \
-  [get_bd_pins rf_reset_controller_0/rDacResetPulse] \
+  connect_bd_net -net dac_reset_pulse_r0clk_1  [get_bd_pins tx_gearbox_reset_r0clk] \
   [get_bd_pins x420_resampler_reset_0/dDacResetPulse]
-  connect_bd_net -net dac_reset_pulse_r1clk_1  [get_bd_pins dac_reset_pulse_r1clk] \
-  [get_bd_pins rf_reset_controller_1/rDacResetPulse]
   connect_bd_net -net data_clock_mmcm_data_clk  [get_bd_pins data_clock_mmcm/data_clk] \
   [get_bd_pins data_clk] \
   [get_bd_pins x420_resampler_reset_0/DataClk]
@@ -3386,8 +3391,7 @@ proc create_root_design { parentCell } {
   # Create ports
   set adc_enable_data_r0clk [ create_bd_port -dir O adc_enable_data_r0clk ]
   set adc_enable_data_r1clk [ create_bd_port -dir O adc_enable_data_r1clk ]
-  set adc_reset_pulse_r0clk [ create_bd_port -dir I adc_reset_pulse_r0clk ]
-  set adc_reset_pulse_r1clk [ create_bd_port -dir I adc_reset_pulse_r1clk ]
+  set rx_gearbox_reset_r0clk [ create_bd_port -dir I rx_gearbox_reset_r0clk ]
   set adc_rfdc_axi_resetn_r0clk [ create_bd_port -dir O adc_rfdc_axi_resetn_r0clk ]
   set adc_rfdc_axi_resetn_r1clk [ create_bd_port -dir O adc_rfdc_axi_resetn_r1clk ]
   set bus_clk [ create_bd_port -dir I -type clk -freq_hz 200000000 bus_clk ]
@@ -3407,8 +3411,7 @@ proc create_root_design { parentCell } {
   set dac_data_in_resetn_r0clk2x [ create_bd_port -dir O dac_data_in_resetn_r0clk2x ]
   set dac_data_in_resetn_r1clk [ create_bd_port -dir O dac_data_in_resetn_r1clk ]
   set dac_data_in_resetn_r1clk2x [ create_bd_port -dir O dac_data_in_resetn_r1clk2x ]
-  set dac_reset_pulse_r0clk [ create_bd_port -dir I dac_reset_pulse_r0clk ]
-  set dac_reset_pulse_r1clk [ create_bd_port -dir I dac_reset_pulse_r1clk ]
+  set tx_gearbox_reset_r0clk [ create_bd_port -dir I tx_gearbox_reset_r0clk ]
   set data_clk [ create_bd_port -dir O -type clk data_clk ]
   set_property -dict [ list \
    CONFIG.FREQ_HZ {320000000} \
@@ -3543,10 +3546,8 @@ proc create_root_design { parentCell } {
   # Create port connections
   connect_bd_net -net S02_ARESETN_0_1  [get_bd_ports bus_rstn] \
   [get_bd_pins ps/bus_rstn]
-  connect_bd_net -net adc_reset_pulse_r0clk_1  [get_bd_ports adc_reset_pulse_r0clk] \
-  [get_bd_pins rfdc/adc_reset_pulse_r0clk]
-  connect_bd_net -net adc_reset_pulse_r1clk_1  [get_bd_ports adc_reset_pulse_r1clk] \
-  [get_bd_pins rfdc/adc_reset_pulse_r1clk]
+  connect_bd_net -net adc_reset_pulse_r0clk_1  [get_bd_ports rx_gearbox_reset_r0clk] \
+  [get_bd_pins rfdc/rx_gearbox_reset_r0clk]
   connect_bd_net -net capture_sysref_sysref_out_pclk  [get_bd_pins rfdc/sysref_out_pclk] \
   [get_bd_ports sysref_out_pclk]
   connect_bd_net -net clk40_1  [get_bd_ports clk40] \
@@ -3559,10 +3560,8 @@ proc create_root_design { parentCell } {
   [get_bd_pins rfdc/pll_ref_clk_in]
   connect_bd_net -net dSysrefWaitCycles_0_1  [get_bd_ports sysref_wait_cycles] \
   [get_bd_pins rfdc/sysref_wait_cycles]
-  connect_bd_net -net dac_reset_pulse_r0clk_1  [get_bd_ports dac_reset_pulse_r0clk] \
-  [get_bd_pins rfdc/dac_reset_pulse_r0clk]
-  connect_bd_net -net dac_reset_pulse_r1clk_1  [get_bd_ports dac_reset_pulse_r1clk] \
-  [get_bd_pins rfdc/dac_reset_pulse_r1clk]
+  connect_bd_net -net dac_reset_pulse_r0clk_1  [get_bd_ports tx_gearbox_reset_r0clk] \
+  [get_bd_pins rfdc/tx_gearbox_reset_r0clk]
   connect_bd_net -net data_clock_mmcm_data_clk  [get_bd_pins rfdc/data_clk] \
   [get_bd_ports data_clk]
   connect_bd_net -net data_clock_mmcm_data_clk_2x  [get_bd_pins rfdc/data_clk_2x] \
