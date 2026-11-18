@@ -136,10 +136,10 @@ set bCheckIPsPassed 1
 set bCheckIPs 1
 if { $bCheckIPs == 1 } {
    set list_check_ips "\ 
-xilinx.com:ip:xlconstant:1.1\
 xilinx.com:ip:fir_compiler:7.2\
 xilinx.com:ip:xlconcat:2.1\
 xilinx.com:ip:axis_register_slice:1.1\
+xilinx.com:inline_hdl:ilconstant:1.0\
 "
 
    set list_ips_missing ""
@@ -269,9 +269,6 @@ proc create_root_design { parentCell } {
    CONFIG.ASSOCIATED_RESET {dac_data_in_resetn_rclk8x} \
  ] $rfdc_clk_8x
 
-  # Create instance: constant_high, and set properties
-  set constant_high [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconstant:1.1 constant_high ]
-
   # Create instance: dac_1_3_clk_converter_0, and set properties
   set block_name dac_1_3_clk_converter
   set block_cell_name dac_1_3_clk_converter_0
@@ -399,6 +396,9 @@ proc create_root_design { parentCell } {
   ] $registered_dac_data7
 
 
+  # Create instance: constant_high, and set properties
+  set constant_high [ create_bd_cell -type inline_hdl -vlnv xilinx.com:inline_hdl:ilconstant:1.0 constant_high ]
+
   # Create interface connections
   connect_bd_intf_net -intf_net dac_1_3_clk_converter_0_m_axis [get_bd_intf_pins dac_1_3_clk_converter_0/m_axis] [get_bd_intf_pins dac_interpolator/S_AXIS_DATA]
   connect_bd_intf_net -intf_net dac_8_1_clk_converter_0_m_axis [get_bd_intf_ports dac_data_out] [get_bd_intf_pins dac_8_1_clk_converter_0/m_axis]
@@ -409,7 +409,7 @@ proc create_root_design { parentCell } {
   [get_bd_pins dac_1_3_clk_converter_0/s_axis_aclk]
   connect_bd_net -net aresetn_0_1  [get_bd_ports dac_data_in_resetn_dclk] \
   [get_bd_pins dac_1_3_clk_converter_0/s_axis_aresetn]
-  connect_bd_net -net constant_high_dout  [get_bd_pins constant_high/dout] \
+  connect_bd_net -net const_1_dout  [get_bd_pins constant_high/dout] \
   [get_bd_pins registered_dac_data7/m_axis_tready]
   connect_bd_net -net dac_data_in_resetn_rclk2x  [get_bd_ports dac_data_in_resetn_rclk8x] \
   [get_bd_pins dac_1_3_clk_converter_0/m_axis_aresetn] \

@@ -245,24 +245,24 @@ proc create_root_design { parentCell } {
  ] $data_clk_2x
   set rfdc_clk [ create_bd_port -dir I -type clk -freq_hz 184320000 rfdc_clk ]
 
-  # Create instance: dac_gearbox_4x2_0, and set properties
+  # Create instance: dac_gearbox_4x2, and set properties
   set block_name dac_gearbox_4x2
-  set block_cell_name dac_gearbox_4x2_0
-  if { [catch {set dac_gearbox_4x2_0 [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
+  set block_cell_name dac_gearbox_4x2
+  if { [catch {set dac_gearbox_4x2 [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
      catch {common::send_gid_msg -ssname BD::TCL -id 2095 -severity "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
      return 1
-   } elseif { $dac_gearbox_4x2_0 eq "" } {
+   } elseif { $dac_gearbox_4x2 eq "" } {
      catch {common::send_gid_msg -ssname BD::TCL -id 2096 -severity "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
      return 1
    }
   
-  # Create instance: dac_gearbox_6x8_0, and set properties
+  # Create instance: dac_gearbox_6x8, and set properties
   set block_name dac_gearbox_6x8
-  set block_cell_name dac_gearbox_6x8_0
-  if { [catch {set dac_gearbox_6x8_0 [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
+  set block_cell_name dac_gearbox_6x8
+  if { [catch {set dac_gearbox_6x8 [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
      catch {common::send_gid_msg -ssname BD::TCL -id 2095 -severity "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
      return 1
-   } elseif { $dac_gearbox_6x8_0 eq "" } {
+   } elseif { $dac_gearbox_6x8 eq "" } {
      catch {common::send_gid_msg -ssname BD::TCL -id 2096 -severity "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
      return 1
    }
@@ -297,60 +297,60 @@ proc create_root_design { parentCell } {
   ] $dac_interpolator
 
 
-  # Create instance: duc_400m_saturate_0, and set properties
+  # Create instance: duc_400m_saturate, and set properties
   set block_name duc_400m_saturate
-  set block_cell_name duc_400m_saturate_0
-  if { [catch {set duc_400m_saturate_0 [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
+  set block_cell_name duc_400m_saturate
+  if { [catch {set duc_400m_saturate [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
      catch {common::send_gid_msg -ssname BD::TCL -id 2095 -severity "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
      return 1
-   } elseif { $duc_400m_saturate_0 eq "" } {
+   } elseif { $duc_400m_saturate eq "" } {
      catch {common::send_gid_msg -ssname BD::TCL -id 2096 -severity "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
      return 1
    }
   
   # Create port connections
   connect_bd_net -net dac_data_in_1  [get_bd_ports dac_data_in_tdata] \
-  [get_bd_pins dac_gearbox_4x2_0/data_in_1x]
+  [get_bd_pins dac_gearbox_4x2/data_in_1x]
   connect_bd_net -net dac_data_in_resetn_dclk_1  [get_bd_ports dac_data_in_resetn_dclk] \
-  [get_bd_pins dac_gearbox_4x2_0/reset_n_1x] \
-  [get_bd_pins dac_gearbox_6x8_0/ac1Reset_n]
+  [get_bd_pins dac_gearbox_4x2/reset_n_1x] \
+  [get_bd_pins dac_gearbox_6x8/ac1Reset_n]
   connect_bd_net -net dac_data_in_resetn_rclk_1  [get_bd_ports dac_data_in_resetn_rclk] \
-  [get_bd_pins dac_gearbox_6x8_0/arReset_n]
+  [get_bd_pins dac_gearbox_6x8/arReset_n]
   connect_bd_net -net dac_data_out_tready_1  [get_bd_ports dac_data_out_tready] \
-  [get_bd_pins dac_gearbox_6x8_0/rReadyForOutput]
+  [get_bd_pins dac_gearbox_6x8/rReadyForOutput]
   connect_bd_net -net dac_data_valid_in_1  [get_bd_ports dac_data_in_tvalid] \
-  [get_bd_pins dac_gearbox_4x2_0/valid_in_1x]
-  connect_bd_net -net dac_gearbox_4x2_0_data_out_2x  [get_bd_pins dac_gearbox_4x2_0/data_out_2x] \
+  [get_bd_pins dac_gearbox_4x2/valid_in_1x]
+  connect_bd_net -net dac_gearbox_4x2_0_data_out_2x  [get_bd_pins dac_gearbox_4x2/data_out_2x] \
   [get_bd_pins dac_interpolator/s_axis_data_tdata]
-  connect_bd_net -net dac_gearbox_4x2_0_ready_out_1x  [get_bd_pins dac_gearbox_4x2_0/ready_out_1x] \
+  connect_bd_net -net dac_gearbox_4x2_0_ready_out_1x  [get_bd_pins dac_gearbox_4x2/ready_out_1x] \
   [get_bd_ports dac_data_in_tready]
-  connect_bd_net -net dac_gearbox_4x2_0_valid_out_2x  [get_bd_pins dac_gearbox_4x2_0/valid_out_2x] \
+  connect_bd_net -net dac_gearbox_4x2_0_valid_out_2x  [get_bd_pins dac_gearbox_4x2/valid_out_2x] \
   [get_bd_pins dac_interpolator/s_axis_data_tvalid]
-  connect_bd_net -net dac_gearbox_6x8_0_rDataOut  [get_bd_pins dac_gearbox_6x8_0/rDataOut] \
+  connect_bd_net -net dac_gearbox_6x8_0_rDataOut  [get_bd_pins dac_gearbox_6x8/rDataOut] \
   [get_bd_ports dac_data_out_tdata]
-  connect_bd_net -net dac_gearbox_6x8_0_rDataValidOut  [get_bd_pins dac_gearbox_6x8_0/rDataValidOut] \
+  connect_bd_net -net dac_gearbox_6x8_0_rDataValidOut  [get_bd_pins dac_gearbox_6x8/rDataValidOut] \
   [get_bd_ports dac_data_out_tvalid]
   connect_bd_net -net dac_interpolator_m_axis_data_tdata  [get_bd_pins dac_interpolator/m_axis_data_tdata] \
-  [get_bd_pins duc_400m_saturate_0/cDataIn]
+  [get_bd_pins duc_400m_saturate/cDataIn]
   connect_bd_net -net dac_interpolator_m_axis_data_tvalid  [get_bd_pins dac_interpolator/m_axis_data_tvalid] \
-  [get_bd_pins duc_400m_saturate_0/cDataValidIn]
+  [get_bd_pins duc_400m_saturate/cDataValidIn]
   connect_bd_net -net data_clk_1  [get_bd_ports data_clk] \
-  [get_bd_pins dac_gearbox_4x2_0/clk1x] \
-  [get_bd_pins dac_gearbox_6x8_0/Clk1x]
+  [get_bd_pins dac_gearbox_4x2/clk1x] \
+  [get_bd_pins dac_gearbox_6x8/Clk1x]
   connect_bd_net -net data_clk_2x_1  [get_bd_ports data_clk_2x] \
-  [get_bd_pins dac_gearbox_4x2_0/clk2x] \
-  [get_bd_pins dac_gearbox_6x8_0/Clk2x] \
+  [get_bd_pins dac_gearbox_4x2/clk2x] \
+  [get_bd_pins dac_gearbox_6x8/Clk2x] \
   [get_bd_pins dac_interpolator/aclk] \
-  [get_bd_pins duc_400m_saturate_0/Clk]
+  [get_bd_pins duc_400m_saturate/Clk]
   connect_bd_net -net data_resetn_dclk2x_1  [get_bd_ports dac_data_in_resetn_dclk2x] \
-  [get_bd_pins dac_gearbox_6x8_0/ac2Reset_n] \
+  [get_bd_pins dac_gearbox_6x8/ac2Reset_n] \
   [get_bd_pins dac_interpolator/aresetn]
-  connect_bd_net -net duc_400m_saturate_0_cDataOut  [get_bd_pins duc_400m_saturate_0/cDataOut] \
-  [get_bd_pins dac_gearbox_6x8_0/c2DataIn]
-  connect_bd_net -net duc_400m_saturate_0_cDataValidOut  [get_bd_pins duc_400m_saturate_0/cDataValidOut] \
-  [get_bd_pins dac_gearbox_6x8_0/c2DataValidIn]
+  connect_bd_net -net duc_400m_saturate_0_cDataOut  [get_bd_pins duc_400m_saturate/cDataOut] \
+  [get_bd_pins dac_gearbox_6x8/c2DataIn]
+  connect_bd_net -net duc_400m_saturate_0_cDataValidOut  [get_bd_pins duc_400m_saturate/cDataValidOut] \
+  [get_bd_pins dac_gearbox_6x8/c2DataValidIn]
   connect_bd_net -net rfdc_clk_1  [get_bd_ports rfdc_clk] \
-  [get_bd_pins dac_gearbox_6x8_0/RfClk]
+  [get_bd_pins dac_gearbox_6x8/RfClk]
 
   # Create address segments
 
