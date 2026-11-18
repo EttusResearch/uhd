@@ -837,8 +837,7 @@ proc create_hier_cell_rfdc { parentCell nameHier } {
   # Create pins
   create_bd_pin -dir O adc_enable_data_r0clk
   create_bd_pin -dir O adc_enable_data_r1clk
-  create_bd_pin -dir I adc_reset_pulse_r0clk
-  create_bd_pin -dir I adc_reset_pulse_r1clk
+  create_bd_pin -dir I rx_gearbox_reset_r0clk
   create_bd_pin -dir O adc_rfdc_axi_resetn_r0clk
   create_bd_pin -dir O adc_rfdc_axi_resetn_r1clk
   create_bd_pin -dir O clk_adc0
@@ -846,8 +845,7 @@ proc create_hier_cell_rfdc { parentCell nameHier } {
   create_bd_pin -dir O dac_data_in_resetn_r0clk2x
   create_bd_pin -dir O dac_data_in_resetn_r1clk
   create_bd_pin -dir O dac_data_in_resetn_r1clk2x
-  create_bd_pin -dir I dac_reset_pulse_r0clk
-  create_bd_pin -dir I dac_reset_pulse_r1clk
+  create_bd_pin -dir I tx_gearbox_reset_r0clk
   create_bd_pin -dir O -type clk data_clk
   create_bd_pin -dir O -type clk data_clk_2x
   create_bd_pin -dir O data_clock_locked
@@ -951,6 +949,14 @@ proc create_hier_cell_rfdc { parentCell nameHier } {
   
   # Create instance: const_1, and set properties
   set const_1 [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconstant:1.1 const_1 ]
+
+  # Create instance: adc_dac_reset_pulse_tieoff, and set properties
+  set adc_dac_reset_pulse_tieoff [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconstant:1.1 adc_dac_reset_pulse_tieoff ]
+  set_property -dict [list \
+    CONFIG.CONST_VAL {0} \
+    CONFIG.CONST_WIDTH {1} \
+  ] $adc_dac_reset_pulse_tieoff
+
 
   # Create instance: data_clock_mmcm, and set properties
   set data_clock_mmcm [ create_bd_cell -type ip -vlnv xilinx.com:ip:clk_wiz:6.0 data_clock_mmcm ]
@@ -1429,11 +1435,13 @@ proc create_hier_cell_rfdc { parentCell nameHier } {
   [get_bd_pins axi_interconnect_rf/M11_ARESETN] \
   [get_bd_pins reg_invert_iq_radio0/s_axi_aresetn] \
   [get_bd_pins reg_invert_iq_radio1/s_axi_aresetn]
-  connect_bd_net -net adc_reset_pulse_r0clk_1  [get_bd_pins adc_reset_pulse_r0clk] \
+  connect_bd_net -net adc_dac_reset_pulse_tieoff_net  [get_bd_pins adc_dac_reset_pulse_tieoff/dout] \
   [get_bd_pins rf_reset_controller_0/rAdcResetPulse] \
+  [get_bd_pins rf_reset_controller_0/rDacResetPulse] \
+  [get_bd_pins rf_reset_controller_1/rAdcResetPulse] \
+  [get_bd_pins rf_reset_controller_1/rDacResetPulse]
+  connect_bd_net -net adc_reset_pulse_r0clk_1  [get_bd_pins rx_gearbox_reset_r0clk] \
   [get_bd_pins x440_resampler_reset_0/dAdcResetPulse]
-  connect_bd_net -net adc_reset_pulse_r1clk_1  [get_bd_pins adc_reset_pulse_r1clk] \
-  [get_bd_pins rf_reset_controller_1/rAdcResetPulse]
   connect_bd_net -net capture_sysref_0_sysref_out_rclk  [get_bd_pins capture_sysref/sysref_out_rclk] \
   [get_bd_pins sysref_out_r0clk] \
   [get_bd_pins rf_data_converter/user_sysref_adc] \
@@ -1457,11 +1465,8 @@ proc create_hier_cell_rfdc { parentCell nameHier } {
   [get_bd_pins data_clock_mmcm/r0_rfdc_clk_ce]
   connect_bd_net -net dSysrefWaitCycles_0_1  [get_bd_pins sysref_wait_cycles] \
   [get_bd_pins rf_nco_reset_wrapper_0/d_sysref_wait_cycles]
-  connect_bd_net -net dac_reset_pulse_r0clk_1  [get_bd_pins dac_reset_pulse_r0clk] \
-  [get_bd_pins rf_reset_controller_0/rDacResetPulse] \
+  connect_bd_net -net dac_reset_pulse_r0clk_1  [get_bd_pins tx_gearbox_reset_r0clk] \
   [get_bd_pins x440_resampler_reset_0/dDacResetPulse]
-  connect_bd_net -net dac_reset_pulse_r1clk_1  [get_bd_pins dac_reset_pulse_r1clk] \
-  [get_bd_pins rf_reset_controller_1/rDacResetPulse]
   connect_bd_net -net data_clock_mmcm_data_clk  [get_bd_pins data_clock_mmcm/data_clk] \
   [get_bd_pins data_clk] \
   [get_bd_pins x440_resampler_reset_0/DataClk]
@@ -3437,8 +3442,7 @@ proc create_root_design { parentCell } {
   # Create ports
   set adc_enable_data_r0clk [ create_bd_port -dir O adc_enable_data_r0clk ]
   set adc_enable_data_r1clk [ create_bd_port -dir O adc_enable_data_r1clk ]
-  set adc_reset_pulse_r0clk [ create_bd_port -dir I adc_reset_pulse_r0clk ]
-  set adc_reset_pulse_r1clk [ create_bd_port -dir I adc_reset_pulse_r1clk ]
+  set rx_gearbox_reset_r0clk [ create_bd_port -dir I rx_gearbox_reset_r0clk ]
   set adc_rfdc_axi_resetn_r0clk [ create_bd_port -dir O adc_rfdc_axi_resetn_r0clk ]
   set adc_rfdc_axi_resetn_r1clk [ create_bd_port -dir O adc_rfdc_axi_resetn_r1clk ]
   set bus_clk [ create_bd_port -dir I -type clk -freq_hz 200000000 bus_clk ]
@@ -3458,8 +3462,7 @@ proc create_root_design { parentCell } {
   set dac_data_in_resetn_r0clk2x [ create_bd_port -dir O dac_data_in_resetn_r0clk2x ]
   set dac_data_in_resetn_r1clk [ create_bd_port -dir O dac_data_in_resetn_r1clk ]
   set dac_data_in_resetn_r1clk2x [ create_bd_port -dir O dac_data_in_resetn_r1clk2x ]
-  set dac_reset_pulse_r0clk [ create_bd_port -dir I dac_reset_pulse_r0clk ]
-  set dac_reset_pulse_r1clk [ create_bd_port -dir I dac_reset_pulse_r1clk ]
+  set tx_gearbox_reset_r0clk [ create_bd_port -dir I tx_gearbox_reset_r0clk ]
   set data_clk [ create_bd_port -dir O -type clk data_clk ]
   set_property -dict [ list \
    CONFIG.FREQ_HZ {256000000} \
@@ -3611,10 +3614,8 @@ proc create_root_design { parentCell } {
   # Create port connections
   connect_bd_net -net S02_ARESETN_0_1  [get_bd_ports bus_rstn] \
   [get_bd_pins ps/bus_rstn]
-  connect_bd_net -net adc_reset_pulse_r0clk_1  [get_bd_ports adc_reset_pulse_r0clk] \
-  [get_bd_pins rfdc/adc_reset_pulse_r0clk]
-  connect_bd_net -net adc_reset_pulse_r1clk_1  [get_bd_ports adc_reset_pulse_r1clk] \
-  [get_bd_pins rfdc/adc_reset_pulse_r1clk]
+  connect_bd_net -net adc_reset_pulse_r0clk_1  [get_bd_ports rx_gearbox_reset_r0clk] \
+  [get_bd_pins rfdc/rx_gearbox_reset_r0clk]
   connect_bd_net -net capture_sysref_sysref_out_pclk  [get_bd_pins rfdc/sysref_out_pclk] \
   [get_bd_ports sysref_out_pclk]
   connect_bd_net -net clk40_1  [get_bd_ports clk40] \
@@ -3627,10 +3628,8 @@ proc create_root_design { parentCell } {
   [get_bd_pins rfdc/pll_ref_clk_in]
   connect_bd_net -net dSysrefWaitCycles_0_1  [get_bd_ports sysref_wait_cycles] \
   [get_bd_pins rfdc/sysref_wait_cycles]
-  connect_bd_net -net dac_reset_pulse_r0clk_1  [get_bd_ports dac_reset_pulse_r0clk] \
-  [get_bd_pins rfdc/dac_reset_pulse_r0clk]
-  connect_bd_net -net dac_reset_pulse_r1clk_1  [get_bd_ports dac_reset_pulse_r1clk] \
-  [get_bd_pins rfdc/dac_reset_pulse_r1clk]
+  connect_bd_net -net dac_reset_pulse_r0clk_1  [get_bd_ports tx_gearbox_reset_r0clk] \
+  [get_bd_pins rfdc/tx_gearbox_reset_r0clk]
   connect_bd_net -net data_clock_mmcm_data_clk  [get_bd_pins rfdc/data_clk] \
   [get_bd_ports data_clk]
   connect_bd_net -net data_clock_mmcm_data_clk_2x  [get_bd_pins rfdc/data_clk_2x] \
