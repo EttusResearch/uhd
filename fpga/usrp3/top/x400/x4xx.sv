@@ -991,8 +991,8 @@ module x4xx (
   wire                       start_nco_reset;
   wire                       noc_reset_sync_failed;
   wire [7:0]                 sysref_wait_cycles;
-  wire [NUM_TIMEKEEPERS-1:0] adc_reset_pulse;
-  wire [NUM_TIMEKEEPERS-1:0] dac_reset_pulse;
+  wire [NUM_TIMEKEEPERS-1:0] rx_gearbox_reset;
+  wire [NUM_TIMEKEEPERS-1:0] tx_gearbox_reset;
 
   // Rear panel LEDs control
   //
@@ -1086,7 +1086,7 @@ module x4xx (
     x410_ps_rfdc_bd x410_ps_rfdc_bd_i (
       .adc_data_out_resetn_dclk      (adc_data_out_resetn_dclk),
       .adc_enable_data_rclk          (adc_enable_data_rclk),
-      .adc_reset_pulse_dclk          (adc_reset_pulse),
+      .adc_reset_pulse_dclk          (rx_gearbox_reset),
       .adc_rfdc_axi_resetn_rclk      (adc_rfdc_axi_resetn_rclk),
       .bus_clk                       (bus_clk),
       .bus_rstn                      (bus_clk_rstn),
@@ -1096,7 +1096,7 @@ module x4xx (
       .dac_data_in_resetn_dclk2x     (dac_data_in_resetn_dclk2x),
       .dac_data_in_resetn_rclk       (dac_data_in_resetn_rclk),
       .dac_data_in_resetn_rclk2x     (dac_data_in_resetn_rclk2x),
-      .dac_reset_pulse_dclk          (dac_reset_pulse),
+      .dac_reset_pulse_dclk          (tx_gearbox_reset),
       .data_clk                      (data_clk),
       .data_clk_2x                   (data_clk_2x),
       .data_clock_locked             (),
@@ -1489,8 +1489,7 @@ module x4xx (
       .tx_resampler_reset_pulse_dclk (tx_resampler_reset_pulse_dclk),
       .adc_enable_data_r0clk         (adc_enable_data_rclk[0]),
       .adc_enable_data_r1clk         (adc_enable_data_rclk[1]),
-      .adc_reset_pulse_r0clk         (adc_reset_pulse[0]),
-      .adc_reset_pulse_r1clk         (adc_reset_pulse[1]),
+      .rx_gearbox_reset_r0clk        (rx_gearbox_reset[0]),
       .adc_rfdc_axi_resetn_r0clk     (adc_rfdc_axi_resetn_rclk[0]),
       .adc_rfdc_axi_resetn_r1clk     (adc_rfdc_axi_resetn_rclk[1]),
       .bus_clk                       (bus_clk),
@@ -1501,8 +1500,7 @@ module x4xx (
       .dac_data_in_resetn_r1clk      (dac_data_in_resetn_rclk[1]),
       .dac_data_in_resetn_r0clk2x    (dac_data_in_resetn_rclk2x[0]),
       .dac_data_in_resetn_r1clk2x    (dac_data_in_resetn_rclk2x[1]),
-      .dac_reset_pulse_r0clk         (dac_reset_pulse[0]),
-      .dac_reset_pulse_r1clk         (dac_reset_pulse[1]),
+      .tx_gearbox_reset_r0clk        (tx_gearbox_reset[0]),
       .data_clk                      (data_clk),
       .data_clk_2x                   (data_clk_2x),
       .data_clock_locked             (),
@@ -1893,8 +1891,7 @@ module x4xx (
   `endif
       .adc_enable_data_r0clk         (adc_enable_data_rclk[0]),
       .adc_enable_data_r1clk         (adc_enable_data_rclk[1]),
-      .adc_reset_pulse_r0clk         (adc_reset_pulse[0]),
-      .adc_reset_pulse_r1clk         (adc_reset_pulse[1]),
+      .rx_gearbox_reset_r0clk        (rx_gearbox_reset[0]),
       .adc_rfdc_axi_resetn_r0clk     (adc_rfdc_axi_resetn_rclk[0]),
       .adc_rfdc_axi_resetn_r1clk     (adc_rfdc_axi_resetn_rclk[1]),
       .bus_clk                       (bus_clk),
@@ -1905,8 +1902,7 @@ module x4xx (
       .dac_data_in_resetn_r1clk      (dac_data_in_resetn_rclk[1]),
       .dac_data_in_resetn_r0clk2x    (dac_data_in_resetn_rclk2x[0]),
       .dac_data_in_resetn_r1clk2x    (dac_data_in_resetn_rclk2x[1]),
-      .dac_reset_pulse_r0clk         (dac_reset_pulse[0]),
-      .dac_reset_pulse_r1clk         (dac_reset_pulse[1]),
+      .tx_gearbox_reset_r0clk        (tx_gearbox_reset[0]),
       .rx_resampler_reset_pulse_dclk (rx_resampler_reset_pulse_dclk),
       .tx_resampler_reset_pulse_dclk (tx_resampler_reset_pulse_dclk),
       .data_clk                      (data_clk),
@@ -3736,8 +3732,8 @@ module x4xx (
     .nco_reset_done                (nco_reset_done),
     .noc_reset_sync_failed         (noc_reset_sync_failed),
     .sysref_wait_cycles            (sysref_wait_cycles),
-    .adc_reset_pulse               (adc_reset_pulse),
-    .dac_reset_pulse               (dac_reset_pulse),
+    .rx_gearbox_reset              (rx_gearbox_reset),
+    .tx_gearbox_reset              (tx_gearbox_reset),
     .version_info                  (x4xx_core_version_info)
   );
 

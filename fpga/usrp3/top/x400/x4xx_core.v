@@ -340,8 +340,8 @@ module x4xx_core #(
   input  wire                       nco_reset_done,
   input  wire                       noc_reset_sync_failed,
   output wire [7:0]                 sysref_wait_cycles,
-  output wire [NUM_TIMEKEEPERS-1:0] adc_reset_pulse,
-  output wire [NUM_TIMEKEEPERS-1:0] dac_reset_pulse,
+  output wire [NUM_TIMEKEEPERS-1:0] rx_gearbox_reset,
+  output wire [NUM_TIMEKEEPERS-1:0] tx_gearbox_reset,
 
   // Version (Constant)
   // Each component consists of a 96-bit vector (refer to versioning_utils.vh)
@@ -529,8 +529,8 @@ module x4xx_core #(
     .nco_reset_done                   (nco_reset_done),
     .noc_reset_sync_failed            (noc_reset_sync_failed),
     .sysref_wait_cycles               (sysref_wait_cycles),
-    .adc_reset_pulse                  (adc_reset_pulse),
-    .dac_reset_pulse                  (dac_reset_pulse),
+    .rx_gearbox_reset                 (rx_gearbox_reset),
+    .tx_gearbox_reset                 (tx_gearbox_reset),
     .tx_running                       (tx_running),
     .rx_running                       (rx_running),
     .qsfp_port_0_0_info               (qsfp_port_0_0_info),
