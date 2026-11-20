@@ -362,7 +362,17 @@ resources:
     type: github
     name: EttusResearch/meta-ettus-dev
     endpoint: EttusResearch
-    ref: scarthgap
+    # The embedded filesystems are built with NILE: the branch must provide
+    # job_build_nile_filesystem.yml (with run_from_external_repo) and the
+    # meta-nile based kernel recipes.
+    ref: refs/heads/scarthgap-nile
+  # NILE build framework (kas targets, lockfiles, build-nile container) used by
+  # the NILE based embedded filesystem builds.
+  - repository: nile
+    type: github
+    name: bbachmanNI/nile
+    endpoint: EttusResearch
+    ref: refs/heads/scarthgap-nile
   - repository: gnuradio
     type: github
     name: gnuradio/gnuradio
@@ -534,6 +544,9 @@ stages:
     cache_sstate: ${{ parameters.cache_sstate }}
     ext_fpga: ${{ parameters.ext_fpga }}
     fpga_imgs_source: ${{ parameters.fpga_imgs_source }}
+    nile_target: kas/targets/gnuradio-image_e310_sg1.yml
+    nile_sdk_target: gnuradio-image
+    nile_machine: ni-e31x-sg1-mender
 
 - template: stage-build-uhd-embedded-system-image.yml
   parameters:
@@ -547,6 +560,9 @@ stages:
     cache_sstate: ${{ parameters.cache_sstate }}
     ext_fpga: ${{ parameters.ext_fpga }}
     fpga_imgs_source: ${{ parameters.fpga_imgs_source }}
+    nile_target: kas/targets/gnuradio-image_e310_sg3.yml
+    nile_sdk_target: gnuradio-image
+    nile_machine: ni-e31x-sg3-mender
 
 - template: stage-build-uhd-embedded-system-image.yml
   parameters:
@@ -560,6 +576,9 @@ stages:
     cache_sstate: ${{ parameters.cache_sstate }}
     ext_fpga: ${{ parameters.ext_fpga }}
     fpga_imgs_source: ${{ parameters.fpga_imgs_source }}
+    nile_target: kas/targets/gnuradio-image_e320.yml
+    nile_sdk_target: mc:ni-neon:gnuradio-image
+    nile_machine: ni-neon-rev2-mender
 
 - template: stage-build-uhd-embedded-system-image.yml
   parameters:
@@ -573,6 +592,9 @@ stages:
     cache_sstate: ${{ parameters.cache_sstate }}
     ext_fpga: ${{ parameters.ext_fpga }}
     fpga_imgs_source: ${{ parameters.fpga_imgs_source }}
+    nile_target: kas/targets/gnuradio-image_n3xx.yml
+    nile_sdk_target: mc:ni-sulfur:gnuradio-image
+    nile_machine: ni-sulfur-rev11-mender
 
 - template: stage-build-uhd-embedded-system-image.yml
   parameters:
@@ -586,6 +608,9 @@ stages:
     cache_sstate: ${{ parameters.cache_sstate }}
     ext_fpga: ${{ parameters.ext_fpga }}
     fpga_imgs_source: ${{ parameters.fpga_imgs_source }}
+    nile_target: kas/targets/gnuradio-image_x4xx.yml
+    nile_sdk_target: mc:ni-titanium:gnuradio-image
+    nile_machine: ni-titanium-rev5-mender
 
 - stage: package_uhd_src
   displayName: Package UHD Source

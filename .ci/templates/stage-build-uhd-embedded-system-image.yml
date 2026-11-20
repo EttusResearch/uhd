@@ -24,7 +24,16 @@ parameters:
   type: boolean
 - name: ext_fpga
   type: boolean
+# Selects the images server of uhd_images_downloader in the filesystem build:
+# 'Internal…' uses the internal file server, everything else files.ettus.com.
 - name: fpga_imgs_source
+  type: string
+# NILE kas target, SDK target and Yocto machine
+- name: nile_target
+  type: string
+- name: nile_sdk_target
+  type: string
+- name: nile_machine
   type: string
 
 stages:
@@ -39,62 +48,33 @@ stages:
       )
   ${{ else }}:
     condition: false
+  # Images server of uhd_images_downloader in the NILE build ('internal' or
+  # 'public'; the secret URL is mapped by the meta-ettus template). Passed as
+  # a variable (not a template parameter), so it is ignored by meta-ettus
+  # versions of job_build_nile_filesystem.yml that do not support it yet.
   variables:
-    AUTO_CONF: $(Agent.BuildDirectory)/auto.conf
+    ${{ if contains(parameters.fpga_imgs_source, 'Internal') }}:
+      NILE_UHD_IMAGES_SERVER: internal
+    ${{ else }}:
+      NILE_UHD_IMAGES_SERVER: public
   jobs:
-  - template: .ci/templates/job_build_filesystem.yml@meta-ettus
+  # NILE based build (meta-ettus job_build_nile_filesystem.yml): uhd/mpmd from
+  # this uhddev revision (ext_uhd), FPGA images from the uhddev mono pipeline
+  # (ext_fpga). The NILE repository resource "nile" and the meta-ettus branch
+  # must provide the NILE targets.
+  - template: .ci/templates/job_build_nile_filesystem.yml@meta-ettus
     parameters:
+      run_from_external_repo: true
+      target: ${{ parameters.nile_target }}
+      sdk_target: ${{ parameters.nile_sdk_target }}
+      machine: ${{ parameters.nile_machine }}
+      machineName: ${{ parameters.machine_name }}
       create_sbom: ${{ parameters.create_sbom }}
       build_sdk: ${{ parameters.build_sdk }}
       cache_sstate: ${{ parameters.cache_sstate }}
       cache_downloads: False
-      machines:
-        - ${{ parameters.machine_name }}
-      auto_conf: $AUTO_CONF
-      run_from_external_repo: true
-      prebuild_steps:
-      - script: |
-          rm $(AUTO_CONF)
-          touch $(AUTO_CONF)
-        displayName: create auto.conf
-      - template: .ci/templates/oe_localconf_externalsrc.yml@meta-ettus
-        parameters:
-          conf_file: $AUTO_CONF
-          repository: self
-          package_paths:
-            - package: uhd
-              path: host
-            - package: mpmd
-              path: mpm
-      - ${{ if parameters.ext_fpga }}:
-          - template: .ci/templates/oe_localconf_externalsrc_pipeline.yml@meta-ettus
-            parameters:
-              conf_file: $AUTO_CONF
-              pipeline: uhd_mono_pipeline
-              patterns: |
-                usrp_e310_*_fpga.*
-                usrp_e320_fpga_*.*
-                usrp_n3??_fpga_*.*
-                usrp_x4??_fpga_*.*
-              packages:
-              - uhd-fpga-images
-              flatten: true
-          - script: |
-              ls -l $(Agent.BuildDirectory)/uhd_mono_pipeline
-            displayName: list fpga images
-      - ${{ if contains(parameters.fpga_imgs_source, 'Internal') }}:
-        - bash: |
-            cat <<EOF >>$AUTO_CONF
-            UHD_BASE_URL = "$FILE_SERVER_URL"
-            EOF
-          env:
-            FILE_SERVER_URL: $(InternalFileServerUrl)
-      - bash: |
-            cat <<EOF >>$AUTO_CONF
-            PREFERRED_UHD_VERSION = "4.11%"
-            EOF
-      postbuild_steps:
-      - script: |
-          rm $(AUTO_CONF)
-        displayName: delete auto.conf
-        condition: always()
+      # true: uhd/mpmd built from this uhddev revision (externalsrc host/, mpm/);
+      # false: UHD release pinned by PREFERRED_UHD_VERSION in the NILE kas config.
+      ext_uhd: true
+      ext_fpga: ${{ parameters.ext_fpga }}
+      fpga_pipeline: uhd_mono_pipeline
