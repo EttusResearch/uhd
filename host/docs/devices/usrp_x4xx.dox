@@ -679,7 +679,7 @@ DDC/DUC implementation, but are not shipped as pre-compiled bitfiles:
 
 | USRP Model | FPGA Image Flavor | Number of \n Channels | Bandwidth \n per Channel | QSFP28 Port 0 Interface | QSFP28 Port 1 Interface | DDC/DUC | DRAM |
 |------------|-------------------|-----------------------|--------------------------|-------------------------|-------------------------|---------|------|
-| X410       | X4_400            | 4 (2 per ZBX)         | 400 MHz                  | 4x 10 GbE (All Lanes)   | Unused                  | Yes (multisample) | Yes (4 GiB, 4-Ch Replay) |
+| X410       | X4_400            | 4 (2 per ZBX)         | 400 MHz                  | 4x 10 GbE (All Lanes)   | Unused                  | Yes (multisample) | Yes (8 GiB, 4-Ch Replay*) |
 
 In the DDC/DUC column of the device-specific tables:
 - `legacy` denotes the single-sample
