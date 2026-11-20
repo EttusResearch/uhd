@@ -6,7 +6,7 @@
 
 The USRP FPGA build system requires a UNIX-like environment with the following dependencies:
 
-- [AMD Vivado ML Enterprise 2025.2](https://www.amd.com/en/support/downloads/adaptive-socs-and-fpgas/development-tools/2025-2.html) (For 7 Series and SoCs)
+- [AMD Vivado ML Enterprise 2025.2](https://www.amd.com/en/support/downloads/adaptive-socs-and-fpgas/development-tools/2025-2.html) with the [AR000040461 patch](https://adaptivesupport.amd.com/s/article/000040461?language=en_US) (For 7 Series and SoCs)
 - [Xilinx ISE Design Suite 14.7](https://www.xilinx.com/support/download/index.html/content/xilinx/en/downloadNav/vivado-design-tools/archive-ise.html) (For all other FPGAs)
 - [GNU Make 3.6+](https://www.gnu.org/software/make/)
 - [GNU Bash 4.0+](https://www.gnu.org/software/bash/)
@@ -66,6 +66,16 @@ Download and install Xilinx Vivado or Xilinx ISE based on the target USRP.
 - Please check the Xilinx requirements for the FPGA technology used by your USRP device.
 - You may need to acquire a synthesis and implementation license from Xilinx to build some USRP designs.
 - You may need to acquire a simulation license from Xilinx to run some testbenches.
+
+Before sourcing a device's `setupenv.sh`, download and extract the
+`AR000040461_Vivado_2025_2_preliminary_rev0.zip` patch from AMD Support, then
+set `XILINX_PATH` to its `vivado` directory:
+
+    export XILINX_PATH="/path/to/AR000040461_Vivado_2025_2_preliminary_rev0/vivado"
+
+Keep this variable set in the shell used to run Vivado. This patch is required
+by all Vivado device setup scripts, including `x300`, `e31x`, `e320`, `n3xx`,
+`x400`, and `b300`.
 
 ## Download and Install ModelSim (Optional)
 
