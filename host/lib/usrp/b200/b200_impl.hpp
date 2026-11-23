@@ -11,6 +11,7 @@
 #include "b200_cores.hpp"
 #include "b200_iface.hpp"
 #include "b200_radio_ctrl_core.hpp"
+#include "b200_regs.hpp"
 #include "b200_uart.hpp"
 #include <uhd/device.hpp>
 #include <uhd/property_tree.hpp>
@@ -142,6 +143,8 @@ private:
      * those needs to be enabled from software.
      */
     const bool _enable_user_regs;
+    rf_switch_state_t _atr_states_side1 = ATR_STATES_SIDE1;
+    rf_switch_state_t _atr_states_side2 = ATR_STATES_SIDE2;
 
     // controllers
     b200_iface::sptr _iface;

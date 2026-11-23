@@ -158,6 +158,18 @@ static constexpr rf_switch_state_t ATR_STATES_SIDE2 = {(SFDX_RX | SRX_TX),
     (TX_ENABLE | SFDX_RX | SFDX_TX | LED_TXRX_TX | LED_RX),
     (TX_ENABLE | SFDX_RX | SFDX_TX | LED_TXRX_TX)};
 
+static constexpr rf_switch_state_t ATR_STATES_FAST_TX_SIDE1 = {(SFDX_RX | SFDX_TX),
+    (SFDX_RX | SFDX_TX | LED_RX),
+    ATR_STATES_SIDE1.txrx,
+    ATR_STATES_SIDE1.fdx,
+    ATR_STATES_SIDE1.tx};
+
+static constexpr rf_switch_state_t ATR_STATES_FAST_TX_SIDE2 = {(SFDX_RX | SFDX_TX),
+    (SFDX_RX | SFDX_TX | LED_RX),
+    ATR_STATES_SIDE2.txrx,
+    ATR_STATES_SIDE2.fdx,
+    ATR_STATES_SIDE2.tx};
+
 // Compile-time checks to make sure exactly one input is selected per switch.
 constexpr bool atr_state_has_one_hot_switches(
     uint32_t state, uint32_t sfdx_rx, uint32_t srx_rx, uint32_t sfdx_tx, uint32_t srx_tx)
@@ -197,6 +209,19 @@ static_assert(atr_state_has_one_hot_switches(
 static_assert(
     atr_state_has_one_hot_switches(ATR_STATES_SIDE2.tx, SFDX_RX, SRX_RX, SFDX_TX, SRX_TX),
     "STATE_TX2_TXRX must select exactly one input per switch");
+
+static_assert(atr_state_has_one_hot_switches(
+                  ATR_STATES_FAST_TX_SIDE1.off, SFDX_RX, SRX_RX, SFDX_TX, SRX_TX),
+    "FAST_TX_SIDE1.off must select exactly one input per switch");
+static_assert(atr_state_has_one_hot_switches(
+                  ATR_STATES_FAST_TX_SIDE1.rx2, SFDX_RX, SRX_RX, SFDX_TX, SRX_TX),
+    "FAST_TX_SIDE1.rx2 must select exactly one input per switch");
+static_assert(atr_state_has_one_hot_switches(
+                  ATR_STATES_FAST_TX_SIDE2.off, SFDX_RX, SRX_RX, SFDX_TX, SRX_TX),
+    "FAST_TX_SIDE2.off must select exactly one input per switch");
+static_assert(atr_state_has_one_hot_switches(
+                  ATR_STATES_FAST_TX_SIDE2.rx2, SFDX_RX, SRX_RX, SFDX_TX, SRX_TX),
+    "FAST_TX_SIDE2.rx2 must select exactly one input per switch");
 
 
 #endif /* INCLUDED_B200_REGS_HPP */

@@ -317,6 +317,16 @@ b200_impl::b200_impl(
     , _time_set_with_pps(false)
     , _tick_rate(0.0) // Forces a clock initialization at startup
 {
+    const std::string rf_profile = device_addr.get("rf_profile", "default");
+    if (rf_profile != "default" and rf_profile != "max_isolation"
+        and rf_profile != "fast_tx") {
+        UHD_LOG_WARNING(
+            "B200", "Invalid rf_profile '" << rf_profile << "'; using max_isolation.");
+    } else if (rf_profile == "fast_tx") {
+        _atr_states_side1 = ATR_STATES_FAST_TX_SIDE1;
+        _atr_states_side2 = ATR_STATES_FAST_TX_SIDE2;
+    }
+
     _tree                 = property_tree::make();
     _type                 = device::USRP;
     const fs_path mb_path = "/mboards/0";
@@ -1432,8 +1442,8 @@ void b200_impl::update_atrs(void)
         }
     };
 
-    update_atr(_fe1, ATR_STATES_SIDE1);
-    update_atr(_fe2, ATR_STATES_SIDE2);
+    update_atr(_fe1, _atr_states_side1);
+    update_atr(_fe2, _atr_states_side2);
 }
 
 void b200_impl::update_antenna_sel(const size_t which, const std::string& ant)
