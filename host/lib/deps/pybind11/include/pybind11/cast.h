@@ -37,13 +37,16 @@ using make_caster = type_caster<intrinsic_t<type>>;
 
 template <typename T>
 typename make_caster<T>::template cast_op_type<T> cast_op(make_caster<T> &caster) {
-    return caster.operator typename make_caster<T>::template cast_op_type<T>();
+    // See pybind11 PR 4893.
+    using result_t = typename make_caster<T>::template cast_op_type<T>;
+    return caster.operator result_t();
 }
 template <typename T>
 typename make_caster<T>::template cast_op_type<typename std::add_rvalue_reference<T>::type>
 cast_op(make_caster<T> &&caster) {
-    return std::move(caster).operator typename make_caster<T>::
-        template cast_op_type<typename std::add_rvalue_reference<T>::type>();
+    using result_t = typename make_caster<T>::template cast_op_type<
+        typename std::add_rvalue_reference<T>::type>; // See pybind11 PR 4893.
+    return std::move(caster).operator result_t();
 }
 
 template <typename type>
