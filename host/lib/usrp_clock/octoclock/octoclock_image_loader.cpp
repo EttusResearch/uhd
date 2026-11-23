@@ -381,4 +381,6 @@ UHD_STATIC_BLOCK(register_octoclock_image_loader)
 
     image_loader::register_image_loader(
         "octoclock", octoclock_image_loader, recovery_instructions);
+    image_loader::register_image_loader(
+        "octoclock-bootloader", octoclock_image_loader, recovery_instructions);
 }

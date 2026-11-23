@@ -64,7 +64,8 @@ device_addrs_t octoclock_find(const device_addr_t& hint)
     device_addrs_t octoclock_addrs;
 
     // return an empty list of addresses when type is set to non-OctoClock
-    if (hint.has_key("type") and hint["type"].find("octoclock") == std::string::npos)
+    if (hint.has_key("type") and hint["type"] != "octoclock"
+        and hint["type"] != "octoclock-bootloader")
         return octoclock_addrs;
 
     // Return an empty list of addresses when a resource is specified,
