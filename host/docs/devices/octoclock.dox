@@ -102,7 +102,7 @@ Device Address:
 This means that UHD successfully recognizes your device's bootloader and can download the firmware image. Run the
 following command:
 
-    uhd_image_loader --args="type=octoclock,addr=192.168.10.3"
+    uhd_image_loader --args="type=octoclock-bootloader,addr=192.168.10.3"
 
 Once this completes, your OctoClock will load its firmware. Run the <b>uhd_find_devices</b> utility again, and
 the output should be similar to the following:
