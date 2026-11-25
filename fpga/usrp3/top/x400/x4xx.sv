@@ -856,6 +856,8 @@ module x4xx (
   wire                       start_nco_reset;
   wire                       noc_reset_sync_failed;
   wire [7:0]                 sysref_wait_cycles;
+  // NOTE: The gearbox reset logic uses these reset-pulse signals. Their corresponding
+  //       ports were renamed on master, but that change has not been backported here.
   wire [NUM_TIMEKEEPERS-1:0] adc_reset_pulse;
   wire [NUM_TIMEKEEPERS-1:0] dac_reset_pulse;
 
@@ -1352,8 +1354,6 @@ module x4xx (
     x420_ps_rfdc_bd x420_ps_rfdc_bd_i (
       .adc_enable_data_r0clk         (adc_enable_data_rclk[0]),
       .adc_enable_data_r1clk         (adc_enable_data_rclk[1]),
-      .adc_reset_pulse_r0clk         (adc_reset_pulse[0]),
-      .adc_reset_pulse_r1clk         (adc_reset_pulse[1]),
       .adc_rfdc_axi_resetn_r0clk     (adc_rfdc_axi_resetn_rclk[0]),
       .adc_rfdc_axi_resetn_r1clk     (adc_rfdc_axi_resetn_rclk[1]),
       .bus_clk                       (bus_clk),
@@ -1364,8 +1364,6 @@ module x4xx (
       .dac_data_in_resetn_r1clk      (dac_data_in_resetn_rclk[1]),
       .dac_data_in_resetn_r0clk2x    (dac_data_in_resetn_rclk2x[0]),
       .dac_data_in_resetn_r1clk2x    (dac_data_in_resetn_rclk2x[1]),
-      .dac_reset_pulse_r0clk         (dac_reset_pulse[0]),
-      .dac_reset_pulse_r1clk         (dac_reset_pulse[1]),
       .data_clk                      (data_clk),
       .data_clk_2x                   (data_clk_2x),
       .data_clock_locked             (),
@@ -1752,8 +1750,6 @@ module x4xx (
     x440_ps_rfdc_bd x440_ps_rfdc_bd_i (
       .adc_enable_data_r0clk         (adc_enable_data_rclk[0]),
       .adc_enable_data_r1clk         (adc_enable_data_rclk[1]),
-      .adc_reset_pulse_r0clk         (adc_reset_pulse[0]),
-      .adc_reset_pulse_r1clk         (adc_reset_pulse[1]),
       .adc_rfdc_axi_resetn_r0clk     (adc_rfdc_axi_resetn_rclk[0]),
       .adc_rfdc_axi_resetn_r1clk     (adc_rfdc_axi_resetn_rclk[1]),
       .bus_clk                       (bus_clk),
@@ -1764,8 +1760,6 @@ module x4xx (
       .dac_data_in_resetn_r1clk      (dac_data_in_resetn_rclk[1]),
       .dac_data_in_resetn_r0clk2x    (dac_data_in_resetn_rclk2x[0]),
       .dac_data_in_resetn_r1clk2x    (dac_data_in_resetn_rclk2x[1]),
-      .dac_reset_pulse_r0clk         (dac_reset_pulse[0]),
-      .dac_reset_pulse_r1clk         (dac_reset_pulse[1]),
       .data_clk                      (data_clk),
       .data_clk_2x                   (data_clk_2x),
       .data_clock_locked             (),
