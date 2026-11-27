@@ -604,7 +604,7 @@ class MPMServer(mpm_server_pb2_grpc.MpmServerServiceServicer):
                             # Check if this corresponds to a repeated field in the request
                             request_descriptor = request.DESCRIPTOR
                             for field in request_descriptor.fields:
-                                if field.name == param_name and field.label == field.LABEL_REPEATED:
+                                if field.name == param_name and pbu.field_is_repeated(field):
                                     filtered_args[param_name] = []
                                     break
                 elif has_var_positional:

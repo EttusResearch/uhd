@@ -10,6 +10,14 @@ the functions offered here may not be generally applicable outside of MPM.
 """
 
 
+def field_is_repeated(field_descriptor):
+    """Return whether a protobuf field is repeated across protobuf versions."""
+    try:
+        return field_descriptor.is_repeated
+    except AttributeError:
+        return field_descriptor.label == field_descriptor.LABEL_REPEATED
+
+
 def snake_to_camelcase(word):
     """Convert snake_case to CamelCase."""
 
@@ -173,7 +181,7 @@ def populate_response_field(response_obj, field_name, value, field_descriptor, l
     field_type = field_descriptor.type
 
     # Handle repeated fields (lists)
-    if field_descriptor.label == field_descriptor.LABEL_REPEATED:
+    if field_is_repeated(field_descriptor):
         repeated_field = getattr(response_obj, field_name)
 
         # Check if this is actually a map field (not a true repeated field)
