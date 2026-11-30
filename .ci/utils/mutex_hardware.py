@@ -6,9 +6,11 @@ into a state where it can be used for testing.
 """
 
 import argparse
+import ipaddress
 import os
 import pathlib
 import shlex
+import socket
 import subprocess
 import sys
 import time
@@ -95,6 +97,37 @@ def jtag_x3xx(dev_type, dev_model, jtag_server, jtag_serial, fpga_folder, fpga, 
         time.sleep(15)
 
 
+def forget_host_keys(*hosts):
+    """Remove known_hosts entries for a freshly flashed device.
+
+    The device generates a new SSH host key on every flash. Tests may connect
+    via the short name, the FQDN or an IP address. Include the short names
+    derived from FQDNs even when only an IP address was supplied.
+    Otherwise OpenSSH refuses password/keyboard-interactive authentication
+    even with StrictHostKeyChecking=no.
+    """
+    names = set()
+    for host in filter(None, hosts):
+        names.add(host)
+        names.add(socket.getfqdn(host))
+        try:
+            for info in socket.getaddrinfo(host, None, flags=socket.AI_CANONNAME):
+                names.update(filter(None, (info[3], info[4][0])))
+        except socket.gaierror:
+            pass
+    for name in tuple(names):
+        short_name, dot, _ = name.partition(".")
+        if not short_name or not dot:
+            continue
+        try:
+            ipaddress.ip_address(name)
+        except ValueError:
+            names.add(short_name)
+    known_hosts_path = os.path.expanduser("~/.ssh/known_hosts")
+    for name in sorted({name.lower() for name in names}):
+        subprocess.run(["ssh-keygen", "-f", known_hosts_path, "-R", name], check=False)
+
+
 def set_sfp_addrs(mgmt_addr, sfp_addrs):
     """Configure IP addresses of the SFP adapters."""
     with Connection(
@@ -161,8 +194,7 @@ def flash_sdimage_sdmux(
         time.sleep(120)
         cp_linux.write("\n".encode())
         cp_linux.expect("login:", timeout=5)
-        known_hosts_path = os.path.expanduser("~/.ssh/known_hosts")
-        subprocess.run(shlex.split(f'ssh-keygen -f "{known_hosts_path}" -R "{mgmt_addr}"'))
+        forget_host_keys(mgmt_addr, *(sfp_addrs or []))
 
         if sfp_addrs:
             set_sfp_addrs(mgmt_addr, sfp_addrs)
@@ -257,10 +289,7 @@ def flash_sdimage_tftp(
         print("Waiting 2 minutes for device to boot", flush=True)
         time.sleep(120)
         cp_linux.expect("login:", timeout=30)
-        known_hosts_path = os.path.expanduser("~/.ssh/known_hosts")
-        subprocess.run(
-            args=shlex.split(f'ssh-keygen -f "{known_hosts_path}" -R "{mgmt_addr}"'), check=False
-        )
+        forget_host_keys(mgmt_addr, *(sfp_addrs or []))
 
         if sfp_addrs:
             set_sfp_addrs(mgmt_addr, sfp_addrs)
