@@ -991,12 +991,16 @@ module axi_rate_change_ms_tb #(
     user_mon_en = 1'b0;
   endtask
 
-  // Verify ctrlport register write/readback for the timestamp increment
+  // Verify ctrlport register reset value and write/readback for the timestamp increment
   task automatic test_register_readback();
     logic [CTRLPORT_DATA_W-1:0] read_data;
     logic [CTRLPORT_DATA_W-1:0] write_data;
 
     pulse_clear();
+
+    ctrl_bfm.read(REG_AXI_RATE_SR_TIME_INCR_ADDR, read_data);
+    `ASSERT_ERROR(read_data == SPC,
+      $sformatf("TIME_INCR reset value mismatch. Actual=%0d Expected=%0d", read_data, SPC))
 
     if (MAX_N<19) begin
       write_data = MAX_N;
@@ -1007,6 +1011,31 @@ module axi_rate_change_ms_tb #(
     ctrl_bfm.read(REG_AXI_RATE_SR_TIME_INCR_ADDR, read_data);
     `ASSERT_ERROR(read_data == write_data,
       $sformatf("TIME_INCR readback mismatch. Actual=%0d", read_data))
+  endtask
+
+  // Verify that writing 0 to TIME_INCR falls back to SPC ticks per output word
+  task automatic test_zero_time_incr_fallback();
+    axis_pkt_queue_t input_packets;
+    axis_pkt_queue_t expected_packets;
+    int              max_spp;
+
+    pulse_clear();
+    set_rate(1, 1, 0);
+    set_stall_probs(1'b0, 1'b0);
+    build_rate_input_packets(
+      1, 1, DEFAULT_SPP * 3, DEFAULT_SPP, 1'b0, 1'b1,
+      input_packets, max_spp);
+    build_expected_rate_packets(
+      1, 1, DEFAULT_SPP * 3, DEFAULT_SPP, SPC, 1'b0,
+      expected_packets);
+
+    fork
+      send_packets(input_packets);
+      check_packets(expected_packets, "zero time_incr fallback");
+    join
+
+    axis_bfm.wait_complete();
+    clk_gen.clk_wait_r(4);
   endtask
 
 
@@ -1035,6 +1064,10 @@ module axi_rate_change_ms_tb #(
 
     test.start_test("CtrlPort Register Readback");
     test_register_readback();
+    test.end_test();
+
+    test.start_test("Test Zero Time Increment Fallback");
+    test_zero_time_incr_fallback();
     test.end_test();
 
     // Run a bounded set of random decimation rates with random stalls.

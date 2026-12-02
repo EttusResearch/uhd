@@ -124,7 +124,7 @@ module axi_rate_change_ms
   // =========================================================================
   // CtrlPort register decode
   // =========================================================================
-  logic [TIME_INCR_W-1:0] r_time_incr = 0;
+  logic [TIME_INCR_W-1:0] r_time_incr = TIME_INCR_W'(SPC);
 
   always_ff @(posedge clk) begin
     s_ctrlport_resp_ack    <= '0;
@@ -156,7 +156,7 @@ module axi_rate_change_ms
     end
     if (rst) begin
       s_ctrlport_resp_ack <= '0;
-      r_time_incr         <= '0;
+      r_time_incr         <= TIME_INCR_W'(SPC);
     end
   end
 
@@ -271,7 +271,8 @@ module axi_rate_change_ms
 
   always_ff @(posedge clk) begin
     if (first_burst_transfer) begin
-      time_incr <= r_time_incr;
+      // Default time increment to SPC when unconfigured (0)
+      time_incr <= (r_time_incr == '0) ? TIME_INCR_W'(SPC) : r_time_incr;
     end
   end
 
