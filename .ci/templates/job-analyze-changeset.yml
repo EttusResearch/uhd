@@ -22,9 +22,10 @@ jobs:
     variables:
       - ${{ if not(parameters.skip_rule_checking) }}:
         - group: github-ettusresearch-uhddev
+        - group: sdr-pipeline-vars
     pool:
       name: Drivers-NIBuildFarm-RFMIBUILD
-      demands: 
+      demands:
         - Agent.OS -equals Linux
     steps:
     - ${{ if parameters.skip_rule_checking }}:
@@ -42,6 +43,11 @@ jobs:
         clean: true
         fetchDepth: 0
         fetchTags: false
+      - bash: |
+          python3 tools/check_commit_message.py --excluded-commits "$COMMIT_CHECK_EXCLUDED_COMMITS"
+        displayName: Commit Check only
+        env:
+          COMMIT_CHECK_EXCLUDED_COMMITS: $(commit-check-excluded-commits)
       - bash: |
           python3 -m venv $AGENT_TEMPDIRECTORY/ac_venv
           source $AGENT_TEMPDIRECTORY/ac_venv/bin/activate
