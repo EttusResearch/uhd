@@ -35,9 +35,11 @@ public:
     {
         _regs = ltc5594_regs_t();
         _regs.save_state();
-        // Use HD2IX register as a simple communication test
-        const uint8_t random_value = static_cast<uint8_t>(time(NULL));
-        _regs.HD2IX                = random_value;
+        // Use HD2IX register as a simple communication test. The value must
+        // differ from the cached one, otherwise commit() writes nothing.
+        const uint8_t random_value = static_cast<uint8_t>(
+            _regs.HD2IX ^ (1 + static_cast<unsigned>(time(NULL)) % 255));
+        _regs.HD2IX = random_value;
         commit();
         update_field("HD2IX");
         UHD_ASSERT_THROW(_regs.HD2IX == random_value);
