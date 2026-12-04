@@ -123,6 +123,82 @@ class TestMpmSecurityLogging(unittest.TestCase):
             [{"error_type": "OSError"}],
         )
 
+    def test_caller_metadata_for_all_logging_methods(self):
+        diagnostic = CaptureHandler("diagnostic-target")
+        self.logger.addHandler(diagnostic)
+        for enabled in (False, True):
+            self.logger.setLevel(mpmlog.TRACE if enabled else logging.CRITICAL + 1)
+            # This directly constructed logger is not registered with the
+            # manager, whose setLevel cache invalidation would normally apply.
+            self.logger.__dict__.get("_cache", {}).clear()
+            for name in ("trace", "debug", "info", "warning", "error", "critical", "log"):
+                with self.subTest(enabled=enabled, method=name):
+                    diagnostic.records.clear()
+                    self.security_handler.records.clear()
+                    method = getattr(self.logger, name)
+                    args = (logging.INFO, "event") if name == "log" else ("event",)
+                    expected_line = sys._getframe().f_lineno + 1
+                    method(*args, security_event=True)
+                    records = self.security_handler.records + diagnostic.records
+                    self.assertEqual(len(records), 2 if enabled else 1)
+                    for record in records:
+                        self.assertEqual(record.pathname, __file__)
+                        self.assertEqual(record.lineno, expected_line)
+                        self.assertEqual(
+                            record.funcName, "test_caller_metadata_for_all_logging_methods"
+                        )
+
+    def test_python37_logging_signatures(self):
+        # Enforce the old signatures even when running on a newer interpreter.
+        original_find_caller = self.logger.findCaller
+
+        def legacy_log(level, msg, args, exc_info=None, extra=None, stack_info=False):
+            original_find_caller(stack_info)
+
+        with patch.object(self.logger, "_log", side_effect=legacy_log) as log_call:
+            with patch.object(
+                self.logger, "findCaller", side_effect=original_find_caller
+            ) as find_call:
+                self.logger.setLevel(logging.INFO)
+                self.logger.info("diagnostic")
+                self.logger.info("security", security_event=True)
+                self.assertEqual(log_call.call_count, 2)
+                find_call.assert_called_once_with(False, 1)
+        self.assertEqual(len(self.security_handler.records), 1)
+
+    def test_diagnostic_exception_extra_and_stack_info(self):
+        diagnostic = CaptureHandler("diagnostic-target")
+        self.logger.addHandler(diagnostic)
+        self.logger.setLevel(logging.INFO)
+        try:
+            raise ValueError("test error")
+        except ValueError:
+            expected_line = sys._getframe().f_lineno + 1
+            self.logger.exception("failed", extra={"operation": "test"}, stack_info=True)
+        record = diagnostic.records[0]
+        self.assertEqual(record.lineno, expected_line)
+        self.assertEqual(record.pathname, __file__)
+        self.assertEqual(record.funcName, "test_diagnostic_exception_extra_and_stack_info")
+        self.assertIs(record.exc_info[0], ValueError)
+        self.assertEqual(record.operation, "test")
+        self.assertTrue(record.stack_info.startswith("Stack (most recent call last):\n"))
+
+    @unittest.skipIf(sys.version_info < (3, 8), "Logger._log gained stacklevel in Python 3.8")
+    def test_explicit_stacklevel_matches_both_routes(self):
+        diagnostic = CaptureHandler("diagnostic-target")
+        self.logger.addHandler(diagnostic)
+        self.logger.setLevel(logging.INFO)
+
+        def application_wrapper():
+            self.logger.info("event", security_event=True, stacklevel=2)
+
+        expected_line = sys._getframe().f_lineno + 1
+        application_wrapper()
+        for record in self.security_handler.records + diagnostic.records:
+            self.assertEqual(record.pathname, __file__)
+            self.assertEqual(record.lineno, expected_line)
+            self.assertEqual(record.funcName, "test_explicit_stacklevel_matches_both_routes")
+
     def test_journal_target_preference_from_config(self):
         from usrp_mpm.prefs import _MPMPrefs
 
@@ -138,7 +214,8 @@ class TestMpmSecurityLogging(unittest.TestCase):
     def test_journal_is_the_default_security_event_target(self):
         from usrp_mpm.prefs import _MPMPrefs
 
-        prefs = _MPMPrefs()
+        with patch.object(_MPMPrefs, "read", return_value=[]):
+            prefs = _MPMPrefs()
         self.assertEqual(prefs.get_security_event_logging_target(), "journal")
 
     def test_journal_handler_initialization_failure_falls_back_to_stderr(self):
@@ -184,7 +261,8 @@ class TestMpmSecurityLogging(unittest.TestCase):
 
     def test_syslog_security_handler_formatter(self):
         handler = CaptureHandler("syslog")
-        handler.socket = object()
+        handler.socket = MagicMock()
+        handler.socket.fileno.return_value = 1
         with patch("usrp_mpm.mpmlog.handlers.SysLogHandler", return_value=handler):
             self.assertIs(mpmlog._make_syslog_security_handler(), handler)
 
@@ -195,6 +273,14 @@ class TestMpmSecurityLogging(unittest.TestCase):
             handler.format(record),
             "[MPM.security-test] [usrp-audit] UHD_SECURITY_EVENT=1 claim accepted",
         )
+
+    def test_syslog_security_handler_rejects_closed_socket(self):
+        handler = CaptureHandler("syslog")
+        handler.socket = MagicMock()
+        handler.socket.fileno.return_value = -1
+        with patch("usrp_mpm.mpmlog.handlers.SysLogHandler", return_value=handler):
+            with self.assertRaises(OSError):
+                mpmlog._make_syslog_security_handler()
 
     def test_journal_handler_initialization_failure_uses_syslog(self):
         journal_module = types.ModuleType("systemd.journal")

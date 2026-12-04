@@ -55,7 +55,9 @@ from __future__ import print_function
 
 import collections
 import copy
+import io
 import logging
+import traceback
 from builtins import str
 from logging import CRITICAL, DEBUG, ERROR, handlers, INFO, WARNING
 
@@ -123,9 +125,9 @@ def _make_syslog_security_handler():
         address="/dev/log", facility=handlers.SysLogHandler.LOG_AUTHPRIV
     )
     # SysLogHandler may swallow a failed Unix-socket connection during
-    # construction, leaving the socket unset. Treat that as unavailable so
-    # logger setup can proceed to the stderr fallback.
-    if handler.socket is None:
+    # construction, leaving the socket unset or closed. Treat either as
+    # unavailable so logger setup can proceed to the stderr fallback.
+    if handler.socket is None or handler.socket.fileno() < 0:
         handler.close()
         raise OSError("syslog socket /dev/log is unavailable")
     handler.setFormatter(
@@ -280,6 +282,36 @@ class MPMLogger(logging.getLoggerClass()):
     def log(self, level, msg, *args, **kwargs):
         self._dispatch(level, msg, *args, **kwargs)
 
+    def findCaller(self, stack_info=False, stacklevel=1):
+        """Resolve application callers on Python 3.7+, skipping logging wrappers.
+
+        Accept both the Python 3.7 and newer findCaller signatures. Count only
+        application frames so explicit stacklevel values work on runtimes whose
+        standard Logger._log supports that keyword.
+        """
+        frame = logging.currentframe()
+        try:
+            remaining = max(1, stacklevel)
+            while frame is not None:
+                if frame.f_globals.get("__name__") not in ("logging", __name__):
+                    remaining -= 1
+                    if remaining == 0:
+                        break
+                frame = frame.f_back
+            if frame is None:
+                return "(unknown file)", 0, "(unknown function)", None
+
+            stack_text = None
+            if stack_info:
+                with io.StringIO() as stream:
+                    stream.write("Stack (most recent call last):\n")
+                    traceback.print_stack(frame, file=stream)
+                    stack_text = stream.getvalue().rstrip("\n")
+            return frame.f_code.co_filename, frame.f_lineno, frame.f_code.co_name, stack_text
+        finally:
+            # Do not retain references to application frames.
+            del frame
+
     def _dispatch(self, level, msg, *args, **kwargs):
         security_event = kwargs.pop("security_event", False)
         if security_event:
@@ -288,7 +320,6 @@ class MPMLogger(logging.getLoggerClass()):
         # Always retain normal diagnostic behavior. If both paths reach the
         # same sink, the duplicate is intentional and the audit copy is tagged.
         if self.isEnabledFor(level):
-            kwargs["stacklevel"] = kwargs.get("stacklevel", 1) + 1
             self._log(level, msg, args, **kwargs)
 
     def _emit_security_event(self, level, msg, args, kwargs):
@@ -308,7 +339,7 @@ class MPMLogger(logging.getLoggerClass()):
         message = msg % args if args else msg
         if not isinstance(message, str):
             message = str(message)
-        fn, lno, func, _ = self.findCaller(False, kwargs.get("stacklevel", 1) + 2)
+        fn, lno, func, _ = self.findCaller(False, kwargs.get("stacklevel", 1))
         record = self.makeRecord(self.name, level, fn, lno, message, (), None, func, None, None)
         # This is an independent security-event path. Duplicates with normal
         # diagnostics are intentional; the formatter labels this copy [usrp-audit].

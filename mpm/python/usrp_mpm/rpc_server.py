@@ -48,6 +48,14 @@ MPM_COMPAT_NUM = (8, 0)  # Compatibility number for MPM
 # Maximum gRPC message size (in bytes) to accommodate large FPGA bitfiles while
 # preventing trivial memory exhaustion / DoS attacks.
 MAX_GRPC_MESSAGE_SIZE = 128 * 1024 * 1024  # 128 MB in bytes
+MAX_AUDIT_SESSION_ID_LENGTH = 128  # Characters retained in security-event logs
+
+
+def _format_audit_session_id(session_id):
+    """Remove control characters and bound a client-supplied audit session ID."""
+    return "".join(char for char in str(session_id) if char.isprintable())[
+        :MAX_AUDIT_SESSION_ID_LENGTH
+    ]
 
 
 class MpmGenericRpcHandler(grpc.GenericRpcHandler):
@@ -855,7 +863,10 @@ class MPMServer(mpm_server_pb2_grpc.MpmServerServiceServicer):
         else:
             self.periph_manager.set_connection_type("remote")
         self.log.debug(
-            "Claimed from: %s, Session ID: %s", self.client_host, session_id, security_event=True
+            "Claimed from: %s, Session ID: %s",
+            self.client_host,
+            _format_audit_session_id(session_id),
+            security_event=True,
         )
         # Return token as string (decode bytes to string for gRPC)
         return token_val.decode("ascii") if isinstance(token_val, bytes) else token_val
@@ -912,7 +923,11 @@ class MPMServer(mpm_server_pb2_grpc.MpmServerServiceServicer):
             self._state.claim_status.value = False
             self._state.claim_token.value = b""
             self._state.lock.release()
-            self.log.debug("Device unclaimed, Session ID: %s", self.session_id, security_event=True)
+            self.log.debug(
+                "Device unclaimed, Session ID: %s",
+                _format_audit_session_id(self.session_id),
+                security_event=True,
+            )
             self.session_id = None
 
     def unclaim(self):
