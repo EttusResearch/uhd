@@ -29,6 +29,8 @@ jobs:
     - docker
     - Agent.OS -equals Linux
     - SUPER_HIGH_CPU_PER_THREAD
+  workspace:
+    clean: outputs
   steps:
   - template: setup_steps.yml
 
@@ -195,6 +197,6 @@ jobs:
       condition: and(succeededOrFailed(), eq(variables['rfnocImageCoreBuildReady'], 'true'))
 
   - publish: $(Build.ArtifactStagingDirectory)/rfnoc-image-core-cocotb
-    artifact: rfnoc-image-core-cocotb-logs
+    artifact: 'rfnoc-image-core-cocotb-logs (Attempt $(System.JobAttempt))'
     displayName: Publish X420 Cocotb logs
     condition: and(succeededOrFailed(), eq(variables['rfnocImageCoreBuildReady'], 'true'))
