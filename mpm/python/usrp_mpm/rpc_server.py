@@ -13,7 +13,7 @@ import traceback
 import weakref
 from concurrent import futures
 from contextlib import contextmanager
-from multiprocessing import Process, RLock, current_process
+from multiprocessing import current_process, Process, RLock
 from random import choice
 from string import ascii_letters, digits
 
@@ -854,6 +854,9 @@ class MPMServer(mpm_server_pb2_grpc.MpmServerServiceServicer):
             self.periph_manager.set_connection_type("local")
         else:
             self.periph_manager.set_connection_type("remote")
+        self.log.debug(
+            "Claimed from: %s, Session ID: %s", self.client_host, session_id, security_event=True
+        )
         # Return token as string (decode bytes to string for gRPC)
         return token_val.decode("ascii") if isinstance(token_val, bytes) else token_val
 
@@ -909,6 +912,7 @@ class MPMServer(mpm_server_pb2_grpc.MpmServerServiceServicer):
             self._state.claim_status.value = False
             self._state.claim_token.value = b""
             self._state.lock.release()
+            self.log.debug("Device unclaimed, Session ID: %s", self.session_id, security_event=True)
             self.session_id = None
 
     def unclaim(self):
@@ -1059,40 +1063,74 @@ class MPMServer(mpm_server_pb2_grpc.MpmServerServiceServicer):
         :param file_metadata_l: List of dictionary of strings containing metadata
         :param data_l: List of binary string with the file contents to be written
         """
-        with self._timeout_disabler():
-            result = self.periph_manager.update_component(file_metadata_l, data_l)
-            if not result:
-                component_ids = [metadata["id"] for metadata in file_metadata_l]
-                raise RuntimeError("Failed to update components: {}".format(component_ids))
 
-            # Check if we need to reset the peripheral manager
-            reset_now = False
-            for metadata, data in zip(file_metadata_l, data_l):
-                # Make sure the component is in the updateable_components
-                component_id = metadata["id"]
-                if component_id in self.periph_manager.updateable_components:
-                    # Check if that updating that component means the PM should be reset
-                    reset_now = (
-                        reset_now
-                        or self.periph_manager.updateable_components[component_id]["reset"]
-                    ) and not metadata.get("reset", "").lower() == "false"
-                else:
-                    self.log.debug(
-                        "ID {} not in updateable components ({})".format(
-                            component_id, self.periph_manager.updateable_components
+        def safe_audit_value(value, max_length):
+            """Bound an audit field and replace control characters to keep records line-safe."""
+            return "".join(char if char.isprintable() else "?" for char in str(value))[:max_length]
+
+        update_targets = tuple(
+            (
+                safe_audit_value(metadata.get("id", "unknown"), 64),
+                safe_audit_value(os.path.basename(str(metadata.get("filename", "unknown"))), 128),
+            )
+            for metadata in file_metadata_l
+        )
+        update_targets_text = "; ".join(
+            "id={}, filename={}".format(component_id, filename)
+            for component_id, filename in update_targets
+        )
+        self.log.debug(
+            "Component update request started: targets=%s", update_targets_text, security_event=True
+        )
+
+        try:
+            with self._timeout_disabler():
+                result = self.periph_manager.update_component(file_metadata_l, data_l)
+                if not result:
+                    component_ids = [metadata["id"] for metadata in file_metadata_l]
+                    raise RuntimeError("Failed to update components: {}".format(component_ids))
+
+                # Check if we need to reset the peripheral manager
+                reset_now = False
+                for metadata, data in zip(file_metadata_l, data_l):
+                    # Make sure the component is in the updateable_components
+                    component_id = metadata["id"]
+                    if component_id in self.periph_manager.updateable_components:
+                        # Check if that updating that component means the PM should be reset
+                        reset_now = (
+                            reset_now
+                            or self.periph_manager.updateable_components[component_id]["reset"]
+                        ) and not metadata.get("reset", "").lower() == "false"
+                    else:
+                        self.log.debug(
+                            "ID {} not in updateable components ({})".format(
+                                component_id, self.periph_manager.updateable_components
+                            )
                         )
-                    )
-            try:
-                self.log.trace("Reset after updating component? {}".format(reset_now))
-                if reset_now:
-                    self._reset_mgr()
-                    self.log.debug("Reset the periph manager")
-            except Exception as ex:
-                self.log.error("Error in update_component while resetting: {}".format(ex))
-                raise
+                try:
+                    self.log.trace("Reset after updating component? {}".format(reset_now))
+                    if reset_now:
+                        self._reset_mgr()
+                        self.log.debug("Reset the periph manager")
+                except Exception as ex:
+                    self.log.error("Error in update_component while resetting: {}".format(ex))
+                    raise
 
-        self.log.debug("End of update_component")
-        self._reset_timer()
+            self.log.debug("End of update_component")
+            self._reset_timer()
+        except Exception:
+            self.log.warning(
+                "Component update request failed: targets=%s",
+                update_targets_text,
+                security_event=True,
+            )
+            raise
+
+        self.log.debug(
+            "Component update request completed: targets=%s",
+            update_targets_text,
+            security_event=True,
+        )
 
 
 def _is_connection_local(client_hostname):
