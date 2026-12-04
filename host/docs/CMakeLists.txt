@@ -190,8 +190,12 @@ if(ENABLE_MANUAL_OR_DOXYGEN)
     #make doxygen directory depend on the header files
     file(GLOB_RECURSE header_files ${UHD_SOURCE_DIR}/include/*.hpp)
     add_custom_command(
-        OUTPUT ${CMAKE_CURRENT_BINARY_DIR_DOXYGEN} DEPENDS ${DOXYGEN_DEPENDENCIES}
+        OUTPUT ${CMAKE_CURRENT_BINARY_DIR_DOXYGEN}
+        DEPENDS ${DOXYGEN_DEPENDENCIES}
+                "${CMAKE_CURRENT_BINARY_DIR}/Doxyfile"
+                "${CMAKE_CURRENT_SOURCE_DIR}/uhd-html.css"
         COMMAND ${DOXYGEN_EXECUTABLE} ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile
+        COMMAND ${CMAKE_COMMAND} -E touch ${CMAKE_CURRENT_BINARY_DIR_DOXYGEN}
         COMMENT "Generating documentation with doxygen"
     )
 

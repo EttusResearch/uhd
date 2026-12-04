@@ -629,7 +629,7 @@ index 3260cb41f..ead8f0445 100644
 +# documentation.
  # This tag requires that the tag GENERATE_HTML is set to YES.
  
- HTML_EXTRA_STYLESHEET  =
+ HTML_EXTRA_STYLESHEET  = "@UHD_SOURCE_DIR@/docs/uhd-html.css"
 @@ -1231,9 +1364,22 @@ HTML_EXTRA_STYLESHEET  =
  
  HTML_EXTRA_FILES       = @DOXYGEN_EXTRA_FILES@
@@ -1028,13 +1028,7 @@ index 3260cb41f..ead8f0445 100644
  
  # If the COMPACT_LATEX tag is set to YES, doxygen generates more compact LaTeX
  # documents. This may be useful for small projects and may help to save some
-@@ -1794,31 +1992,34 @@ PAPER_TYPE             = letter
- # If left blank no extra packages will be included.
- # This tag requires that the tag GENERATE_LATEX is set to YES.
- 
--EXTRA_PACKAGES         = {amsmath} {pmboxdraw}
-+EXTRA_PACKAGES         = {amsmath} \
-+                         {pmboxdraw}
+@@ -1798,27 +1996,29 @@ EXTRA_PACKAGES         =
  
 -# The LATEX_HEADER tag can be used to specify a personal LaTeX header for the
 -# generated LaTeX document. The header should contain everything until the first
