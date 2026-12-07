@@ -6,44 +6,57 @@
 sysfs thermal sensors API
 """
 
+import os
 import statistics
 import traceback
+
 import pyudev
 
-class SysfsThermalSensors():
-    """
-    Provides access to IIO/thermal temperature sensors in the sysfs tree.
 
-    During __init__ all IIO/thermal devices that expose in_temp_raw are enumerated
-    once and their static attribute name are cached in sensor_map.
-    Subsequent reads only fetch in_temp_raw from
-    the already-known device object, mirroring the HwmonTempSensors pattern.
+def _read_sysfs_value(sensor_path):
+    """Read and strip the current value directly from a sysfs attribute file."""
+    with open(sensor_path, "r", encoding="utf-8") as sensor_file:
+        return sensor_file.read().strip()
+
+
+class SysfsThermalSensors:
+    """
+    Provides access to IIO/thermal temperature and fan sensors in the sysfs tree.
+
+    During __init__, devices under the requested subsystem that expose any of
+    data_probe are discovered once via pyudev and their sysfs directory paths
+    are cached in sensor_map. Subsequent reads open and read the sysfs attribute
+    files directly to avoid stale libudev attribute caching, mirroring the
+    HwmonTempSensors pattern.
     """
 
     def __init__(self, log=None, subsystem="iio", attribute="name", data_probe=["in_temp_raw"]):
         self.log = log
         self.context = pyudev.Context()
-        # sensor name -> {'device': pyudev.Device}
+        # sensor name -> sysfs device directory path
         self.sensor_map = {}
-        cnt=1
+        cnt = 1
         for device in self.context.list_devices(subsystem=subsystem):
             if not any([attr in device.attributes.available_attributes for attr in data_probe]):
                 continue
             try:
                 name = device.attributes.asstring(attribute)
-                if name not in self.sensor_map:   
-                    self.sensor_map[name] = {"device": device}
+                if name not in self.sensor_map:
+                    self.sensor_map[name] = device.sys_path
                 else:
-                    self.sensor_map[name+str(cnt)] = {"device": device}
+                    self.sensor_map[name + str(cnt)] = device.sys_path
                     cnt += 1
-                    
+
                 if self.log:
                     self.log.debug(f"Found {subsystem} temp sensor: {name}")
             except Exception as ex:
                 if self.log:
-                    self.log.warning(f"Could not parse {subsystem} sensor at {device.sys_path}: {str(ex)}")
-        
-        self.log.debug(f"Found {self.sensor_map}")
+                    self.log.warning(
+                        f"Could not parse {subsystem} sensor at {device.sys_path}: {str(ex)}"
+                    )
+
+        if self.log:
+            self.log.debug(f"Found {self.sensor_map}")
 
         if not self.sensor_map and self.log:
             self.log.warning(f"No {subsystem} temperature sensors found.")
@@ -54,14 +67,15 @@ class SysfsThermalSensors():
 
     def read_thermal_sensor_value(self, sensor_names, data_probe=None, reduce_fn=statistics.mean):
         """
-        Read current temperature for each name in sensor_names.
+        Read current temperature for each name in sensor_names directly from sysfs.
 
-        Uses sensor_map built during __init__: only in_temp_raw is fetched
-        at call time; offset and scale are reused from the cache.
+        Uses sensor_map built during __init__ to locate each device's sysfs path.
         Matches the HwmonTempSensors.read_thermal_sensor_value interface.
 
         Arguments:
-        sensor_names -- iterable of IIO device name strings, e.g. ['RFSoC']
+        sensor_names -- iterable of sensor name strings, e.g. ['RFSoC']
+        data_probe   -- sysfs attribute name to read (e.g. 'temp'), or None to
+                        read IIO in_temp_raw/in_temp_offset/in_temp_scale
         reduce_fn    -- callable applied to the list of temperatures
         """
         temps = []
@@ -69,23 +83,22 @@ class SysfsThermalSensors():
             for sensor_name in sensor_names:
                 if sensor_name not in self.sensor_map:
                     raise KeyError(sensor_name)
-                entry = self.sensor_map[sensor_name]
+                sys_path = self.sensor_map[sensor_name]
                 # sysfs-bus-iio: temp_in_mC = (raw + offset) * scale
                 # https://www.kernel.org/doc/Documentation/ABI/testing/sysfs-bus-iio
                 if data_probe is None:
-                    data_probe = ["in_temp_raw"]
-                    temp_raw    = float(entry["device"].attributes.asstring("in_temp_raw"))
-                    temp_offset = float(entry["device"].attributes.asstring("in_temp_offset"))
-                    temp_scale  = float(entry["device"].attributes.asstring("in_temp_scale"))
+                    temp_raw = float(_read_sysfs_value(os.path.join(sys_path, "in_temp_raw")))
+                    temp_offset = float(_read_sysfs_value(os.path.join(sys_path, "in_temp_offset")))
+                    temp_scale = float(_read_sysfs_value(os.path.join(sys_path, "in_temp_scale")))
                     temp_in_deg_c = (temp_raw + temp_offset) * temp_scale / 1000
                 else:
-                    temp_in_deg_c = float(entry["device"].attributes.asstring(data_probe)) / 1000
+                    temp_in_deg_c = float(_read_sysfs_value(os.path.join(sys_path, data_probe))) / 1000
                 temps.append(temp_in_deg_c)
-        except ValueError:
+        except (ValueError, OSError) as ex:
             if self.log:
-                self.log.warning("Error when converting temperature value.")
+                self.log.warning(f"Error when reading/converting temperature value: {ex}")
             temps = [-1]
-        except KeyError as ex:
+        except KeyError:
             if self.log:
                 self.log.warning(f"Can't read temp on thermal_zone {sensor_names}.")
             temps = [-1]
@@ -93,28 +106,29 @@ class SysfsThermalSensors():
             "name": "temperature",
             "type": "REALNUM",
             "unit": "C",
-            "value": str(reduce_fn(temps))}
-    
+            "value": str(reduce_fn(temps)),
+        }
+
     def read_fan_sensor_value(self, fan_name, data_probe):
         """
         This function will return the rpm value of the fan sensor.
 
         Arguments:
-        fan_name -- Is "attribute" of udev.  This can be fpga-thermal-zone,
-                   magnesium-db0-zone, croc-ec-thermal etc.
+        fan_name   -- Sensor name in sensor_map (e.g. 'ec-fan0', 'Fan').
+        data_probe -- sysfs attribute name to read (e.g. 'cur_state').
         """
         try:
             if fan_name not in self.sensor_map:
                 raise KeyError(fan_name)
-            entry = self.sensor_map[fan_name]
-            rpm = entry["device"].attributes.asstring(data_probe)
+            sys_path = self.sensor_map[fan_name]
+            rpm = _read_sysfs_value(os.path.join(sys_path, data_probe))
             if self.log:
                 self.log.debug(f"{fan_name}: {rpm} RPM")
-        except ValueError as ex:
+        except (ValueError, OSError) as ex:
             if self.log:
                 self.log.warning(f"Error occurred when getting {fan_name} speed value: {ex}")
             rpm = "-1"
-        except KeyError as ex:
+        except KeyError:
             if self.log:
                 self.log.warning(f"Can't read {data_probe} on {fan_name}.")
             rpm = "-1"
@@ -125,10 +139,11 @@ class SysfsThermalSensors():
             "value": str(rpm),
         }
 
+
 def read_sysfs_sensors_value(sensor_type, data_probe, subsystem, attribute):
     """
-    This function will return a list of all the float value of
-    the sysfs thermal sensor subsystems and attribute
+    This function will return a list of all the float values of
+    the sysfs thermal sensor subsystems and attribute.
 
     Arguments:
     sensor_type -- Is "attribute" of udev.  This can be fpga-thermal-zone,
@@ -140,10 +155,10 @@ def read_sysfs_sensors_value(sensor_type, data_probe, subsystem, attribute):
     attribute -- matching attribute for the sensor e.g. 'type', 'name'
     """
     reading_sensors = [
-        float(x.attributes.asstring(data_probe))
+        float(_read_sysfs_value(os.path.join(x.sys_path, data_probe)))
         for x in pyudev.Context()
         .list_devices(subsystem=subsystem)
-        .match_attribute(attribute,sensor_type)
+        .match_attribute(attribute, sensor_type)
     ]
     return reading_sensors
 

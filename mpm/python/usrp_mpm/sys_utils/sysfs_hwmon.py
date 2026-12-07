@@ -5,7 +5,9 @@
 """
 sysfs thermal sensors API
 """
+import os
 import statistics
+import time
 
 import pyudev
 
@@ -13,9 +15,9 @@ import pyudev
 class HwmonTempSensors:
     """
     This class provides access to the temperature and fan sensors under the subsystem.
-    It queries udev for devices under the subsystem, finds
-    the one corresponding to the ChromeEC microcontroller,
-    and reads the temperature and fan sensor values from it.
+    It queries udev once during initialization to locate the device and map sensor
+    labels to their sysfs file paths, then reads sensor values directly from sysfs
+    to avoid stale libudev attribute caching.
     """
 
     def __init__(self, log=None, subsystem="hwmon", dev_filter={}, sensor_list=["temp", "fan"]):
@@ -49,18 +51,24 @@ class HwmonTempSensors:
                 input_attr = attr
             else:
                 continue
+            sensor_path = os.path.join(self.device.sys_path, input_attr)
             try:
-                # dummy read - this will fail with KeyError if either
-                # - the input attribute is not available or
-                # - input attribute is available but no data can be read from it
-                # self.device.attributes.asint(input_attr)
-                float(self.device.attributes.asstring(input_attr))
-                self.sensor_map[label] = input_attr
-            except KeyError:
+                # dummy read - this will fail if either
+                # - the sysfs file is not available or
+                # - the sysfs file is available but no valid numeric data can be read from it
+                float(self._read_sysfs_value(sensor_path))
+                self.sensor_map[label] = sensor_path
+            except (OSError, ValueError):
                 if self.log:
                     self.log.warning(f"Sensor {label} cannot be read")
             if self.log:
                 self.log.trace(f"Sensor map: {self.sensor_map}")
+
+    @staticmethod
+    def _read_sysfs_value(sensor_path):
+        """Read and strip the current value directly from a sysfs attribute file."""
+        with open(sensor_path, "r", encoding="utf-8") as sensor_file:
+            return sensor_file.read().strip()
 
     def get_sensor_names(self):
         """Return the sensor names"""
@@ -68,23 +76,23 @@ class HwmonTempSensors:
 
     def print_sensors(self):
         """Print the sensor values"""
-        for sensor_name, input_attr in self.sensor_map.items():
-            if input_attr.startswith("temp"):
-                temp_C = self.device.attributes.asint(input_attr) / 1000
+        for sensor_name, sensor_path in self.sensor_map.items():
+            attr_name = os.path.basename(sensor_path)
+            if attr_name.startswith("temp"):
+                temp_C = int(self._read_sysfs_value(sensor_path)) / 1000
                 if self.log:
-                    self.log.debug(f"{sensor_name} {input_attr}: {temp_C} C")
-            elif input_attr.startswith("fan"):
-                rpm = self.device.attributes.asint(input_attr)
+                    self.log.debug(f"{sensor_name} {attr_name}: {temp_C} C")
+            elif attr_name.startswith("fan"):
+                rpm = int(self._read_sysfs_value(sensor_path))
                 if self.log:
-                    self.log.debug(f"{sensor_name} {input_attr}: {rpm} RPM")
+                    self.log.debug(f"{sensor_name} {attr_name}: {rpm} RPM")
 
     def read_thermal_sensor_value(self, sensor_names, reduce_fn=statistics.mean):
         """
         This function will return the float value of the thermal sensor.
 
         Arguments:
-        sensor_name -- Is "attribute" of udev.  This can be fpga-thermal-zone,
-                   magnesium-db0-zone, croc-ec-thermal etc.
+        sensor_names -- Iterable of sensor names from sensor_map.
         reduce_fn    -- callable applied to the list of temperatures
         """
         temps = []
@@ -92,11 +100,12 @@ class HwmonTempSensors:
             if sensor_name not in self.sensor_map:
                 raise KeyError(f"{self.subsystem} subsystem sensor {sensor_name} not found!")
             try:
-                temp_C = self.device.attributes.asint(self.sensor_map[sensor_name]) / 1000.0
+                temp_C = int(self._read_sysfs_value(self.sensor_map[sensor_name])) / 1000.0
                 temps.append(temp_C)
-            except ValueError:
+            except (ValueError, OSError) as ex:
                 if self.log:
-                    self.log.warning("Error when converting temperature value.")
+                    self.log.warning(f"Error when reading/converting temperature value: {ex}")
+            temps = [-1]
         return {
             "name": "temperature",
             "type": "REALNUM",
@@ -109,16 +118,16 @@ class HwmonTempSensors:
         This function will return the rpm value of the fan sensor.
 
         Arguments:
-        fan_name -- Is "attribute" of udev.  This can be fpga-thermal-zone,
-                   magnesium-db0-zone, croc-ec-thermal etc.
+        fan_name -- Name prefix of the fan sensor in sensor_map (e.g. 'fan0').
         """
-        for sensor_name in self.sensor_map.keys():
+        for sensor_name, sensor_path in self.sensor_map.items():
             if sensor_name.startswith(fan_name):
+                rpm = -1
                 try:
-                    rpm = self.device.attributes.asint(self.sensor_map[sensor_name])
+                    rpm = int(self._read_sysfs_value(sensor_path))
                     if self.log:
                         self.log.debug(f"{sensor_name}: {rpm} RPM")
-                except ValueError as ex:
+                except (ValueError, OSError) as ex:
                     if self.log:
                         self.log.warning(
                             f"Error occurred when getting {fan_name} speed value: {ex}"
@@ -134,20 +143,19 @@ class HwmonTempSensors:
 
     def read_raw_sensor_value(self, sensor_name):
         """
-        This function will return the raw integer value of the sensor.
+        This function will return the raw float value of the sensor.
 
         Arguments:
-        sensor_name -- Is "attribute" of udev.  This can be fpga-thermal-zone,
-                   magnesium-db0-zone, croc-ec-thermal etc.
+        sensor_name -- Sensor name in sensor_map.
         """
         raw_val = -1
         if sensor_name not in self.sensor_map:
             raise KeyError(f"{self.subsystem} subsystem sensor {sensor_name} not found!")
         try:
-            raw_val = float(self.device.attributes.asstring(self.sensor_map[sensor_name]))
-        except ValueError:
+            raw_val = float(self._read_sysfs_value(self.sensor_map[sensor_name]))
+        except (ValueError, OSError) as ex:
             if self.log:
-                self.log.warning("Error when converting temperature value.")
+                self.log.warning(f"Error when reading/converting sensor value: {ex}")
         return raw_val
 
 
@@ -183,9 +191,14 @@ def main():
         sensors = HwmonTempSensors(log=log, dev_filter=dev_filter, sensor_list=["temp", "fan"])
         sensors.print_sensors()
     if args.device == "x4xx":
+        time.sleep(5)
         log.debug(f"RFSoC: {sensors.read_thermal_sensor_value(['RFSoC'])}")
+        time.sleep(5)
+        log.debug(f"RFSoC: {sensors.read_thermal_sensor_value(['RFSoC'])}")
+        time.sleep(5)
+        log.debug(f"RFSoC: {sensors.read_thermal_sensor_value(['RFSoC'])}")
+        log.debug(f"fan0: {sensors.read_fan_sensor_value('fan0')}")
         log.debug(f"fan1: {sensors.read_fan_sensor_value('fan1')}")
-        log.debug(f"fan2: {sensors.read_fan_sensor_value('fan2')}")
     elif args.device == "n3xx":
         log.debug(f"fan1: {sensors.read_fan_sensor_value('fan1')}")
         log.debug(f"fan2: {sensors.read_fan_sensor_value('fan2')}")

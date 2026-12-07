@@ -662,7 +662,8 @@ class e31x(ZynqComponents, PeriphManagerBase):
                     break
                 except IndexError:
                     continue
-
+                except OSError as e:
+                    self.log.warning(f"File {e.filename} not found when reading MB temperature!")
         self.log.trace("Reading temperature.")
         temp = "-1"
         raw_val = {}
@@ -676,6 +677,8 @@ class e31x(ZynqComponents, PeriphManagerBase):
             self.log.warning("Error when converting temperature value")
         except KeyError:
             self.log.warning("Can't read MB temperature!")
+        except OSError as e:
+            self.log.warning(f"File {e.filename} not found when reading MB temperature!")
         return {"name": "temp_mb", "type": "REALNUM", "unit": "C", "value": temp}
 
     def get_fpga_temp_sensor(self):
@@ -698,6 +701,8 @@ class e31x(ZynqComponents, PeriphManagerBase):
             self.log.warning("Error when converting temperature value")
         except KeyError:
             self.log.warning("Can't read FPGA temperature!")
+        except OSError as e:
+            self.log.warning(f"File {e.filename} not found when reading FPGA temperature!")
         return {"name": "temp_fpga", "type": "REALNUM", "unit": "C", "value": temp}
 
     ###########################################################################
