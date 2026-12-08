@@ -43,168 +43,274 @@ package PkgRFDC_REGS_REGMAP is
 
   -- FABRIC_DSP_REGTYPE Type (from common_regs.v)
   constant kFABRIC_DSP_REGTYPESize: integer := 32;
+  subtype FABRIC_DSP_REGTYPESize_t is natural range kFABRIC_DSP_REGTYPESize-1 downto 0;
+  subtype FABRIC_DSP_REGTYPE_t is std_logic_vector(FABRIC_DSP_REGTYPESize_t);
   constant kFABRIC_DSP_REGTYPEMask : std_logic_vector(31 downto 0) := X"ffffffff";
   constant kFABRIC_DSP_RX_CNTSize       : integer := 4;  --FABRIC_DSP_REGTYPE:FABRIC_DSP_RX_CNT
   constant kFABRIC_DSP_RX_CNTMsb        : integer := 3;  --FABRIC_DSP_REGTYPE:FABRIC_DSP_RX_CNT
   constant kFABRIC_DSP_RX_CNT           : integer := 0;  --FABRIC_DSP_REGTYPE:FABRIC_DSP_RX_CNT
+  subtype FABRIC_DSP_RX_CNTSize_t is natural range kFABRIC_DSP_RX_CNTSize-1 downto 0;  --FABRIC_DSP_REGTYPE:FABRIC_DSP_RX_CNT
+  subtype FABRIC_DSP_RX_CNT_t is natural range kFABRIC_DSP_RX_CNTMsb downto kFABRIC_DSP_RX_CNT;  --FABRIC_DSP_REGTYPE:FABRIC_DSP_RX_CNT
   constant kFABRIC_DSP_TX_CNTSize       : integer := 4;  --FABRIC_DSP_REGTYPE:FABRIC_DSP_TX_CNT
   constant kFABRIC_DSP_TX_CNTMsb        : integer := 7;  --FABRIC_DSP_REGTYPE:FABRIC_DSP_TX_CNT
   constant kFABRIC_DSP_TX_CNT           : integer := 4;  --FABRIC_DSP_REGTYPE:FABRIC_DSP_TX_CNT
+  subtype FABRIC_DSP_TX_CNTSize_t is natural range kFABRIC_DSP_TX_CNTSize-1 downto 0;  --FABRIC_DSP_REGTYPE:FABRIC_DSP_TX_CNT
+  subtype FABRIC_DSP_TX_CNT_t is natural range kFABRIC_DSP_TX_CNTMsb downto kFABRIC_DSP_TX_CNT;  --FABRIC_DSP_REGTYPE:FABRIC_DSP_TX_CNT
   constant kFABRIC_DSP_RESERVEDSize       : integer := 2;  --FABRIC_DSP_REGTYPE:FABRIC_DSP_RESERVED
   constant kFABRIC_DSP_RESERVEDMsb        : integer := 9;  --FABRIC_DSP_REGTYPE:FABRIC_DSP_RESERVED
   constant kFABRIC_DSP_RESERVED           : integer := 8;  --FABRIC_DSP_REGTYPE:FABRIC_DSP_RESERVED
+  subtype FABRIC_DSP_RESERVEDSize_t is natural range kFABRIC_DSP_RESERVEDSize-1 downto 0;  --FABRIC_DSP_REGTYPE:FABRIC_DSP_RESERVED
+  subtype FABRIC_DSP_RESERVED_t is natural range kFABRIC_DSP_RESERVEDMsb downto kFABRIC_DSP_RESERVED;  --FABRIC_DSP_REGTYPE:FABRIC_DSP_RESERVED
   constant kFABRIC_DSP_RX_CNT_DB1Size       : integer :=  4;  --FABRIC_DSP_REGTYPE:FABRIC_DSP_RX_CNT_DB1
   constant kFABRIC_DSP_RX_CNT_DB1Msb        : integer := 13;  --FABRIC_DSP_REGTYPE:FABRIC_DSP_RX_CNT_DB1
   constant kFABRIC_DSP_RX_CNT_DB1           : integer := 10;  --FABRIC_DSP_REGTYPE:FABRIC_DSP_RX_CNT_DB1
+  subtype FABRIC_DSP_RX_CNT_DB1Size_t is natural range kFABRIC_DSP_RX_CNT_DB1Size-1 downto 0;  --FABRIC_DSP_REGTYPE:FABRIC_DSP_RX_CNT_DB1
+  subtype FABRIC_DSP_RX_CNT_DB1_t is natural range kFABRIC_DSP_RX_CNT_DB1Msb downto kFABRIC_DSP_RX_CNT_DB1;  --FABRIC_DSP_REGTYPE:FABRIC_DSP_RX_CNT_DB1
   constant kFABRIC_DSP_TX_CNT_DB1Size       : integer :=  4;  --FABRIC_DSP_REGTYPE:FABRIC_DSP_TX_CNT_DB1
   constant kFABRIC_DSP_TX_CNT_DB1Msb        : integer := 17;  --FABRIC_DSP_REGTYPE:FABRIC_DSP_TX_CNT_DB1
   constant kFABRIC_DSP_TX_CNT_DB1           : integer := 14;  --FABRIC_DSP_REGTYPE:FABRIC_DSP_TX_CNT_DB1
+  subtype FABRIC_DSP_TX_CNT_DB1Size_t is natural range kFABRIC_DSP_TX_CNT_DB1Size-1 downto 0;  --FABRIC_DSP_REGTYPE:FABRIC_DSP_TX_CNT_DB1
+  subtype FABRIC_DSP_TX_CNT_DB1_t is natural range kFABRIC_DSP_TX_CNT_DB1Msb downto kFABRIC_DSP_TX_CNT_DB1;  --FABRIC_DSP_REGTYPE:FABRIC_DSP_TX_CNT_DB1
   constant kFABRIC_DSP_RESERVED_DB1Size       : integer :=  2;  --FABRIC_DSP_REGTYPE:FABRIC_DSP_RESERVED_DB1
   constant kFABRIC_DSP_RESERVED_DB1Msb        : integer := 19;  --FABRIC_DSP_REGTYPE:FABRIC_DSP_RESERVED_DB1
   constant kFABRIC_DSP_RESERVED_DB1           : integer := 18;  --FABRIC_DSP_REGTYPE:FABRIC_DSP_RESERVED_DB1
+  subtype FABRIC_DSP_RESERVED_DB1Size_t is natural range kFABRIC_DSP_RESERVED_DB1Size-1 downto 0;  --FABRIC_DSP_REGTYPE:FABRIC_DSP_RESERVED_DB1
+  subtype FABRIC_DSP_RESERVED_DB1_t is natural range kFABRIC_DSP_RESERVED_DB1Msb downto kFABRIC_DSP_RESERVED_DB1;  --FABRIC_DSP_REGTYPE:FABRIC_DSP_RESERVED_DB1
   constant kFABRIC_DSP_BWSize       : integer := 12;  --FABRIC_DSP_REGTYPE:FABRIC_DSP_BW
   constant kFABRIC_DSP_BWMsb        : integer := 31;  --FABRIC_DSP_REGTYPE:FABRIC_DSP_BW
   constant kFABRIC_DSP_BW           : integer := 20;  --FABRIC_DSP_REGTYPE:FABRIC_DSP_BW
+  subtype FABRIC_DSP_BWSize_t is natural range kFABRIC_DSP_BWSize-1 downto 0;  --FABRIC_DSP_REGTYPE:FABRIC_DSP_BW
+  subtype FABRIC_DSP_BW_t is natural range kFABRIC_DSP_BWMsb downto kFABRIC_DSP_BW;  --FABRIC_DSP_REGTYPE:FABRIC_DSP_BW
 
   -- RF_AXI_STATUS_REGTYPE Type (from common_regs.v)
   constant kRF_AXI_STATUS_REGTYPESize: integer := 32;
+  subtype RF_AXI_STATUS_REGTYPESize_t is natural range kRF_AXI_STATUS_REGTYPESize-1 downto 0;
+  subtype RF_AXI_STATUS_REGTYPE_t is std_logic_vector(RF_AXI_STATUS_REGTYPESize_t);
   constant kRF_AXI_STATUS_REGTYPEMask : std_logic_vector(31 downto 0) := X"ffffffff";
   constant kRFDC_DAC_TREADYSize       : integer := 2;  --RF_AXI_STATUS_REGTYPE:RFDC_DAC_TREADY
   constant kRFDC_DAC_TREADYMsb        : integer := 1;  --RF_AXI_STATUS_REGTYPE:RFDC_DAC_TREADY
   constant kRFDC_DAC_TREADY           : integer := 0;  --RF_AXI_STATUS_REGTYPE:RFDC_DAC_TREADY
+  subtype RFDC_DAC_TREADYSize_t is natural range kRFDC_DAC_TREADYSize-1 downto 0;  --RF_AXI_STATUS_REGTYPE:RFDC_DAC_TREADY
+  subtype RFDC_DAC_TREADY_t is natural range kRFDC_DAC_TREADYMsb downto kRFDC_DAC_TREADY;  --RF_AXI_STATUS_REGTYPE:RFDC_DAC_TREADY
   constant kRFDC_DAC_TVALIDSize       : integer := 2;  --RF_AXI_STATUS_REGTYPE:RFDC_DAC_TVALID
   constant kRFDC_DAC_TVALIDMsb        : integer := 3;  --RF_AXI_STATUS_REGTYPE:RFDC_DAC_TVALID
   constant kRFDC_DAC_TVALID           : integer := 2;  --RF_AXI_STATUS_REGTYPE:RFDC_DAC_TVALID
+  subtype RFDC_DAC_TVALIDSize_t is natural range kRFDC_DAC_TVALIDSize-1 downto 0;  --RF_AXI_STATUS_REGTYPE:RFDC_DAC_TVALID
+  subtype RFDC_DAC_TVALID_t is natural range kRFDC_DAC_TVALIDMsb downto kRFDC_DAC_TVALID;  --RF_AXI_STATUS_REGTYPE:RFDC_DAC_TVALID
   constant kRFDC_ADC_Q_TREADYSize       : integer := 2;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_Q_TREADY
   constant kRFDC_ADC_Q_TREADYMsb        : integer := 5;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_Q_TREADY
   constant kRFDC_ADC_Q_TREADY           : integer := 4;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_Q_TREADY
+  subtype RFDC_ADC_Q_TREADYSize_t is natural range kRFDC_ADC_Q_TREADYSize-1 downto 0;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_Q_TREADY
+  subtype RFDC_ADC_Q_TREADY_t is natural range kRFDC_ADC_Q_TREADYMsb downto kRFDC_ADC_Q_TREADY;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_Q_TREADY
   constant kRFDC_ADC_I_TREADYSize       : integer := 2;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_I_TREADY
   constant kRFDC_ADC_I_TREADYMsb        : integer := 7;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_I_TREADY
   constant kRFDC_ADC_I_TREADY           : integer := 6;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_I_TREADY
+  subtype RFDC_ADC_I_TREADYSize_t is natural range kRFDC_ADC_I_TREADYSize-1 downto 0;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_I_TREADY
+  subtype RFDC_ADC_I_TREADY_t is natural range kRFDC_ADC_I_TREADYMsb downto kRFDC_ADC_I_TREADY;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_I_TREADY
   constant kRFDC_ADC_Q_TVALIDSize       : integer := 2;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_Q_TVALID
   constant kRFDC_ADC_Q_TVALIDMsb        : integer := 9;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_Q_TVALID
   constant kRFDC_ADC_Q_TVALID           : integer := 8;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_Q_TVALID
+  subtype RFDC_ADC_Q_TVALIDSize_t is natural range kRFDC_ADC_Q_TVALIDSize-1 downto 0;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_Q_TVALID
+  subtype RFDC_ADC_Q_TVALID_t is natural range kRFDC_ADC_Q_TVALIDMsb downto kRFDC_ADC_Q_TVALID;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_Q_TVALID
   constant kRFDC_ADC_I_TVALIDSize       : integer :=  2;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_I_TVALID
   constant kRFDC_ADC_I_TVALIDMsb        : integer := 11;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_I_TVALID
   constant kRFDC_ADC_I_TVALID           : integer := 10;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_I_TVALID
+  subtype RFDC_ADC_I_TVALIDSize_t is natural range kRFDC_ADC_I_TVALIDSize-1 downto 0;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_I_TVALID
+  subtype RFDC_ADC_I_TVALID_t is natural range kRFDC_ADC_I_TVALIDMsb downto kRFDC_ADC_I_TVALID;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_I_TVALID
   constant kUSER_ADC_TVALIDSize       : integer :=  2;  --RF_AXI_STATUS_REGTYPE:USER_ADC_TVALID
   constant kUSER_ADC_TVALIDMsb        : integer := 13;  --RF_AXI_STATUS_REGTYPE:USER_ADC_TVALID
   constant kUSER_ADC_TVALID           : integer := 12;  --RF_AXI_STATUS_REGTYPE:USER_ADC_TVALID
+  subtype USER_ADC_TVALIDSize_t is natural range kUSER_ADC_TVALIDSize-1 downto 0;  --RF_AXI_STATUS_REGTYPE:USER_ADC_TVALID
+  subtype USER_ADC_TVALID_t is natural range kUSER_ADC_TVALIDMsb downto kUSER_ADC_TVALID;  --RF_AXI_STATUS_REGTYPE:USER_ADC_TVALID
   constant kUSER_ADC_TREADYSize       : integer :=  2;  --RF_AXI_STATUS_REGTYPE:USER_ADC_TREADY
   constant kUSER_ADC_TREADYMsb        : integer := 15;  --RF_AXI_STATUS_REGTYPE:USER_ADC_TREADY
   constant kUSER_ADC_TREADY           : integer := 14;  --RF_AXI_STATUS_REGTYPE:USER_ADC_TREADY
+  subtype USER_ADC_TREADYSize_t is natural range kUSER_ADC_TREADYSize-1 downto 0;  --RF_AXI_STATUS_REGTYPE:USER_ADC_TREADY
+  subtype USER_ADC_TREADY_t is natural range kUSER_ADC_TREADYMsb downto kUSER_ADC_TREADY;  --RF_AXI_STATUS_REGTYPE:USER_ADC_TREADY
   constant kRFDC_DAC_TREADY_DB1Size       : integer :=  2;  --RF_AXI_STATUS_REGTYPE:RFDC_DAC_TREADY_DB1
   constant kRFDC_DAC_TREADY_DB1Msb        : integer := 17;  --RF_AXI_STATUS_REGTYPE:RFDC_DAC_TREADY_DB1
   constant kRFDC_DAC_TREADY_DB1           : integer := 16;  --RF_AXI_STATUS_REGTYPE:RFDC_DAC_TREADY_DB1
+  subtype RFDC_DAC_TREADY_DB1Size_t is natural range kRFDC_DAC_TREADY_DB1Size-1 downto 0;  --RF_AXI_STATUS_REGTYPE:RFDC_DAC_TREADY_DB1
+  subtype RFDC_DAC_TREADY_DB1_t is natural range kRFDC_DAC_TREADY_DB1Msb downto kRFDC_DAC_TREADY_DB1;  --RF_AXI_STATUS_REGTYPE:RFDC_DAC_TREADY_DB1
   constant kRFDC_DAC_TVALID_DB1Size       : integer :=  2;  --RF_AXI_STATUS_REGTYPE:RFDC_DAC_TVALID_DB1
   constant kRFDC_DAC_TVALID_DB1Msb        : integer := 19;  --RF_AXI_STATUS_REGTYPE:RFDC_DAC_TVALID_DB1
   constant kRFDC_DAC_TVALID_DB1           : integer := 18;  --RF_AXI_STATUS_REGTYPE:RFDC_DAC_TVALID_DB1
+  subtype RFDC_DAC_TVALID_DB1Size_t is natural range kRFDC_DAC_TVALID_DB1Size-1 downto 0;  --RF_AXI_STATUS_REGTYPE:RFDC_DAC_TVALID_DB1
+  subtype RFDC_DAC_TVALID_DB1_t is natural range kRFDC_DAC_TVALID_DB1Msb downto kRFDC_DAC_TVALID_DB1;  --RF_AXI_STATUS_REGTYPE:RFDC_DAC_TVALID_DB1
   constant kRFDC_ADC_Q_TREADY_DB1Size       : integer :=  2;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_Q_TREADY_DB1
   constant kRFDC_ADC_Q_TREADY_DB1Msb        : integer := 21;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_Q_TREADY_DB1
   constant kRFDC_ADC_Q_TREADY_DB1           : integer := 20;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_Q_TREADY_DB1
+  subtype RFDC_ADC_Q_TREADY_DB1Size_t is natural range kRFDC_ADC_Q_TREADY_DB1Size-1 downto 0;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_Q_TREADY_DB1
+  subtype RFDC_ADC_Q_TREADY_DB1_t is natural range kRFDC_ADC_Q_TREADY_DB1Msb downto kRFDC_ADC_Q_TREADY_DB1;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_Q_TREADY_DB1
   constant kRFDC_ADC_I_TREADY_DB1Size       : integer :=  2;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_I_TREADY_DB1
   constant kRFDC_ADC_I_TREADY_DB1Msb        : integer := 23;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_I_TREADY_DB1
   constant kRFDC_ADC_I_TREADY_DB1           : integer := 22;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_I_TREADY_DB1
+  subtype RFDC_ADC_I_TREADY_DB1Size_t is natural range kRFDC_ADC_I_TREADY_DB1Size-1 downto 0;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_I_TREADY_DB1
+  subtype RFDC_ADC_I_TREADY_DB1_t is natural range kRFDC_ADC_I_TREADY_DB1Msb downto kRFDC_ADC_I_TREADY_DB1;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_I_TREADY_DB1
   constant kRFDC_ADC_Q_TVALID_DB1Size       : integer :=  2;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_Q_TVALID_DB1
   constant kRFDC_ADC_Q_TVALID_DB1Msb        : integer := 25;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_Q_TVALID_DB1
   constant kRFDC_ADC_Q_TVALID_DB1           : integer := 24;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_Q_TVALID_DB1
+  subtype RFDC_ADC_Q_TVALID_DB1Size_t is natural range kRFDC_ADC_Q_TVALID_DB1Size-1 downto 0;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_Q_TVALID_DB1
+  subtype RFDC_ADC_Q_TVALID_DB1_t is natural range kRFDC_ADC_Q_TVALID_DB1Msb downto kRFDC_ADC_Q_TVALID_DB1;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_Q_TVALID_DB1
   constant kRFDC_ADC_I_TVALID_DB1Size       : integer :=  2;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_I_TVALID_DB1
   constant kRFDC_ADC_I_TVALID_DB1Msb        : integer := 27;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_I_TVALID_DB1
   constant kRFDC_ADC_I_TVALID_DB1           : integer := 26;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_I_TVALID_DB1
+  subtype RFDC_ADC_I_TVALID_DB1Size_t is natural range kRFDC_ADC_I_TVALID_DB1Size-1 downto 0;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_I_TVALID_DB1
+  subtype RFDC_ADC_I_TVALID_DB1_t is natural range kRFDC_ADC_I_TVALID_DB1Msb downto kRFDC_ADC_I_TVALID_DB1;  --RF_AXI_STATUS_REGTYPE:RFDC_ADC_I_TVALID_DB1
   constant kUSER_ADC_TVALID_DB1Size       : integer :=  2;  --RF_AXI_STATUS_REGTYPE:USER_ADC_TVALID_DB1
   constant kUSER_ADC_TVALID_DB1Msb        : integer := 29;  --RF_AXI_STATUS_REGTYPE:USER_ADC_TVALID_DB1
   constant kUSER_ADC_TVALID_DB1           : integer := 28;  --RF_AXI_STATUS_REGTYPE:USER_ADC_TVALID_DB1
+  subtype USER_ADC_TVALID_DB1Size_t is natural range kUSER_ADC_TVALID_DB1Size-1 downto 0;  --RF_AXI_STATUS_REGTYPE:USER_ADC_TVALID_DB1
+  subtype USER_ADC_TVALID_DB1_t is natural range kUSER_ADC_TVALID_DB1Msb downto kUSER_ADC_TVALID_DB1;  --RF_AXI_STATUS_REGTYPE:USER_ADC_TVALID_DB1
   constant kUSER_ADC_TREADY_DB1Size       : integer :=  2;  --RF_AXI_STATUS_REGTYPE:USER_ADC_TREADY_DB1
   constant kUSER_ADC_TREADY_DB1Msb        : integer := 31;  --RF_AXI_STATUS_REGTYPE:USER_ADC_TREADY_DB1
   constant kUSER_ADC_TREADY_DB1           : integer := 30;  --RF_AXI_STATUS_REGTYPE:USER_ADC_TREADY_DB1
+  subtype USER_ADC_TREADY_DB1Size_t is natural range kUSER_ADC_TREADY_DB1Size-1 downto 0;  --RF_AXI_STATUS_REGTYPE:USER_ADC_TREADY_DB1
+  subtype USER_ADC_TREADY_DB1_t is natural range kUSER_ADC_TREADY_DB1Msb downto kUSER_ADC_TREADY_DB1;  --RF_AXI_STATUS_REGTYPE:USER_ADC_TREADY_DB1
 
   -- RF_RESET_CONTROL_REGTYPE Type (from common_regs.v)
   constant kRF_RESET_CONTROL_REGTYPESize: integer := 32;
+  subtype RF_RESET_CONTROL_REGTYPESize_t is natural range kRF_RESET_CONTROL_REGTYPESize-1 downto 0;
+  subtype RF_RESET_CONTROL_REGTYPE_t is std_logic_vector(RF_RESET_CONTROL_REGTYPESize_t);
   constant kRF_RESET_CONTROL_REGTYPEMask : std_logic_vector(31 downto 0) := X"00000771";
   constant kFSM_RESETSize       : integer := 1;  --RF_RESET_CONTROL_REGTYPE:FSM_RESET
   constant kFSM_RESETMsb        : integer := 0;  --RF_RESET_CONTROL_REGTYPE:FSM_RESET
   constant kFSM_RESET           : integer := 0;  --RF_RESET_CONTROL_REGTYPE:FSM_RESET
+  subtype FSM_RESETSize_t is natural range kFSM_RESETSize-1 downto 0;  --RF_RESET_CONTROL_REGTYPE:FSM_RESET
+  subtype FSM_RESET_t is natural range kFSM_RESETMsb downto kFSM_RESET;  --RF_RESET_CONTROL_REGTYPE:FSM_RESET
   constant kADC_RESETSize       : integer := 1;  --RF_RESET_CONTROL_REGTYPE:ADC_RESET
   constant kADC_RESETMsb        : integer := 4;  --RF_RESET_CONTROL_REGTYPE:ADC_RESET
   constant kADC_RESET           : integer := 4;  --RF_RESET_CONTROL_REGTYPE:ADC_RESET
+  subtype ADC_RESETSize_t is natural range kADC_RESETSize-1 downto 0;  --RF_RESET_CONTROL_REGTYPE:ADC_RESET
+  subtype ADC_RESET_t is natural range kADC_RESETMsb downto kADC_RESET;  --RF_RESET_CONTROL_REGTYPE:ADC_RESET
   constant kADC_ENABLESize       : integer := 1;  --RF_RESET_CONTROL_REGTYPE:ADC_ENABLE
   constant kADC_ENABLEMsb        : integer := 5;  --RF_RESET_CONTROL_REGTYPE:ADC_ENABLE
   constant kADC_ENABLE           : integer := 5;  --RF_RESET_CONTROL_REGTYPE:ADC_ENABLE
+  subtype ADC_ENABLESize_t is natural range kADC_ENABLESize-1 downto 0;  --RF_RESET_CONTROL_REGTYPE:ADC_ENABLE
+  subtype ADC_ENABLE_t is natural range kADC_ENABLEMsb downto kADC_ENABLE;  --RF_RESET_CONTROL_REGTYPE:ADC_ENABLE
   constant kADC_GEARBOX_RESETSize       : integer := 1;  --RF_RESET_CONTROL_REGTYPE:ADC_GEARBOX_RESET
   constant kADC_GEARBOX_RESETMsb        : integer := 6;  --RF_RESET_CONTROL_REGTYPE:ADC_GEARBOX_RESET
   constant kADC_GEARBOX_RESET           : integer := 6;  --RF_RESET_CONTROL_REGTYPE:ADC_GEARBOX_RESET
+  subtype ADC_GEARBOX_RESETSize_t is natural range kADC_GEARBOX_RESETSize-1 downto 0;  --RF_RESET_CONTROL_REGTYPE:ADC_GEARBOX_RESET
+  subtype ADC_GEARBOX_RESET_t is natural range kADC_GEARBOX_RESETMsb downto kADC_GEARBOX_RESET;  --RF_RESET_CONTROL_REGTYPE:ADC_GEARBOX_RESET
   constant kDAC_RESETSize       : integer := 1;  --RF_RESET_CONTROL_REGTYPE:DAC_RESET
   constant kDAC_RESETMsb        : integer := 8;  --RF_RESET_CONTROL_REGTYPE:DAC_RESET
   constant kDAC_RESET           : integer := 8;  --RF_RESET_CONTROL_REGTYPE:DAC_RESET
+  subtype DAC_RESETSize_t is natural range kDAC_RESETSize-1 downto 0;  --RF_RESET_CONTROL_REGTYPE:DAC_RESET
+  subtype DAC_RESET_t is natural range kDAC_RESETMsb downto kDAC_RESET;  --RF_RESET_CONTROL_REGTYPE:DAC_RESET
   constant kDAC_ENABLESize       : integer := 1;  --RF_RESET_CONTROL_REGTYPE:DAC_ENABLE
   constant kDAC_ENABLEMsb        : integer := 9;  --RF_RESET_CONTROL_REGTYPE:DAC_ENABLE
   constant kDAC_ENABLE           : integer := 9;  --RF_RESET_CONTROL_REGTYPE:DAC_ENABLE
+  subtype DAC_ENABLESize_t is natural range kDAC_ENABLESize-1 downto 0;  --RF_RESET_CONTROL_REGTYPE:DAC_ENABLE
+  subtype DAC_ENABLE_t is natural range kDAC_ENABLEMsb downto kDAC_ENABLE;  --RF_RESET_CONTROL_REGTYPE:DAC_ENABLE
   constant kDAC_GEARBOX_RESETSize       : integer :=  1;  --RF_RESET_CONTROL_REGTYPE:DAC_GEARBOX_RESET
   constant kDAC_GEARBOX_RESETMsb        : integer := 10;  --RF_RESET_CONTROL_REGTYPE:DAC_GEARBOX_RESET
   constant kDAC_GEARBOX_RESET           : integer := 10;  --RF_RESET_CONTROL_REGTYPE:DAC_GEARBOX_RESET
+  subtype DAC_GEARBOX_RESETSize_t is natural range kDAC_GEARBOX_RESETSize-1 downto 0;  --RF_RESET_CONTROL_REGTYPE:DAC_GEARBOX_RESET
+  subtype DAC_GEARBOX_RESET_t is natural range kDAC_GEARBOX_RESETMsb downto kDAC_GEARBOX_RESET;  --RF_RESET_CONTROL_REGTYPE:DAC_GEARBOX_RESET
 
   -- RF_RESET_STATUS_REGTYPE Type (from common_regs.v)
   constant kRF_RESET_STATUS_REGTYPESize: integer := 32;
+  subtype RF_RESET_STATUS_REGTYPESize_t is natural range kRF_RESET_STATUS_REGTYPESize-1 downto 0;
+  subtype RF_RESET_STATUS_REGTYPE_t is std_logic_vector(RF_RESET_STATUS_REGTYPESize_t);
   constant kRF_RESET_STATUS_REGTYPEMask : std_logic_vector(31 downto 0) := X"00000888";
   constant kFSM_RESET_DONESize       : integer := 1;  --RF_RESET_STATUS_REGTYPE:FSM_RESET_DONE
   constant kFSM_RESET_DONEMsb        : integer := 3;  --RF_RESET_STATUS_REGTYPE:FSM_RESET_DONE
   constant kFSM_RESET_DONE           : integer := 3;  --RF_RESET_STATUS_REGTYPE:FSM_RESET_DONE
+  subtype FSM_RESET_DONESize_t is natural range kFSM_RESET_DONESize-1 downto 0;  --RF_RESET_STATUS_REGTYPE:FSM_RESET_DONE
+  subtype FSM_RESET_DONE_t is natural range kFSM_RESET_DONEMsb downto kFSM_RESET_DONE;  --RF_RESET_STATUS_REGTYPE:FSM_RESET_DONE
   constant kADC_SEQ_DONESize       : integer := 1;  --RF_RESET_STATUS_REGTYPE:ADC_SEQ_DONE
   constant kADC_SEQ_DONEMsb        : integer := 7;  --RF_RESET_STATUS_REGTYPE:ADC_SEQ_DONE
   constant kADC_SEQ_DONE           : integer := 7;  --RF_RESET_STATUS_REGTYPE:ADC_SEQ_DONE
+  subtype ADC_SEQ_DONESize_t is natural range kADC_SEQ_DONESize-1 downto 0;  --RF_RESET_STATUS_REGTYPE:ADC_SEQ_DONE
+  subtype ADC_SEQ_DONE_t is natural range kADC_SEQ_DONEMsb downto kADC_SEQ_DONE;  --RF_RESET_STATUS_REGTYPE:ADC_SEQ_DONE
   constant kDAC_SEQ_DONESize       : integer :=  1;  --RF_RESET_STATUS_REGTYPE:DAC_SEQ_DONE
   constant kDAC_SEQ_DONEMsb        : integer := 11;  --RF_RESET_STATUS_REGTYPE:DAC_SEQ_DONE
   constant kDAC_SEQ_DONE           : integer := 11;  --RF_RESET_STATUS_REGTYPE:DAC_SEQ_DONE
+  subtype DAC_SEQ_DONESize_t is natural range kDAC_SEQ_DONESize-1 downto 0;  --RF_RESET_STATUS_REGTYPE:DAC_SEQ_DONE
+  subtype DAC_SEQ_DONE_t is natural range kDAC_SEQ_DONEMsb downto kDAC_SEQ_DONE;  --RF_RESET_STATUS_REGTYPE:DAC_SEQ_DONE
 
   -- RFDC_INFO_MEMTYPE Type (from rfdc_info_pkg.sv)
   constant kRFDC_INFO_MEMTYPESize: integer := 32;
+  subtype RFDC_INFO_MEMTYPESize_t is natural range kRFDC_INFO_MEMTYPESize-1 downto 0;
+  subtype RFDC_INFO_MEMTYPE_t is std_logic_vector(RFDC_INFO_MEMTYPESize_t);
   constant kRFDC_INFO_MEMTYPEMask : std_logic_vector(31 downto 0) := X"00000fff";
   constant kBLOCK_MODESize       : integer := 2;  --RFDC_INFO_MEMTYPE:BLOCK_MODE
   constant kBLOCK_MODEMsb        : integer := 1;  --RFDC_INFO_MEMTYPE:BLOCK_MODE
   constant kBLOCK_MODE           : integer := 0;  --RFDC_INFO_MEMTYPE:BLOCK_MODE
+  subtype BLOCK_MODESize_t is natural range kBLOCK_MODESize-1 downto 0;  --RFDC_INFO_MEMTYPE:BLOCK_MODE
+  subtype BLOCK_MODE_t is natural range kBLOCK_MODEMsb downto kBLOCK_MODE;  --RFDC_INFO_MEMTYPE:BLOCK_MODE
   constant kBLOCKSize       : integer := 2;  --RFDC_INFO_MEMTYPE:BLOCK
   constant kBLOCKMsb        : integer := 3;  --RFDC_INFO_MEMTYPE:BLOCK
   constant kBLOCK           : integer := 2;  --RFDC_INFO_MEMTYPE:BLOCK
+  subtype BLOCKSize_t is natural range kBLOCKSize-1 downto 0;  --RFDC_INFO_MEMTYPE:BLOCK
+  subtype BLOCK_t is natural range kBLOCKMsb downto kBLOCK;  --RFDC_INFO_MEMTYPE:BLOCK
   constant kTILESize       : integer := 2;  --RFDC_INFO_MEMTYPE:TILE
   constant kTILEMsb        : integer := 5;  --RFDC_INFO_MEMTYPE:TILE
   constant kTILE           : integer := 4;  --RFDC_INFO_MEMTYPE:TILE
+  subtype TILESize_t is natural range kTILESize-1 downto 0;  --RFDC_INFO_MEMTYPE:TILE
+  subtype TILE_t is natural range kTILEMsb downto kTILE;  --RFDC_INFO_MEMTYPE:TILE
   constant kSUBCHANNELSize       : integer := 2;  --RFDC_INFO_MEMTYPE:SUBCHANNEL
   constant kSUBCHANNELMsb        : integer := 7;  --RFDC_INFO_MEMTYPE:SUBCHANNEL
   constant kSUBCHANNEL           : integer := 6;  --RFDC_INFO_MEMTYPE:SUBCHANNEL
+  subtype SUBCHANNELSize_t is natural range kSUBCHANNELSize-1 downto 0;  --RFDC_INFO_MEMTYPE:SUBCHANNEL
+  subtype SUBCHANNEL_t is natural range kSUBCHANNELMsb downto kSUBCHANNEL;  --RFDC_INFO_MEMTYPE:SUBCHANNEL
   constant kCHANNELSize       : integer := 2;  --RFDC_INFO_MEMTYPE:CHANNEL
   constant kCHANNELMsb        : integer := 9;  --RFDC_INFO_MEMTYPE:CHANNEL
   constant kCHANNEL           : integer := 8;  --RFDC_INFO_MEMTYPE:CHANNEL
+  subtype CHANNELSize_t is natural range kCHANNELSize-1 downto 0;  --RFDC_INFO_MEMTYPE:CHANNEL
+  subtype CHANNEL_t is natural range kCHANNELMsb downto kCHANNEL;  --RFDC_INFO_MEMTYPE:CHANNEL
   constant kDBSize       : integer :=  1;  --RFDC_INFO_MEMTYPE:DB
   constant kDBMsb        : integer := 10;  --RFDC_INFO_MEMTYPE:DB
   constant kDB           : integer := 10;  --RFDC_INFO_MEMTYPE:DB
+  subtype DBSize_t is natural range kDBSize-1 downto 0;  --RFDC_INFO_MEMTYPE:DB
+  subtype DB_t is natural range kDBMsb downto kDB;  --RFDC_INFO_MEMTYPE:DB
   constant kIS_ADCSize       : integer :=  1;  --RFDC_INFO_MEMTYPE:IS_ADC
   constant kIS_ADCMsb        : integer := 11;  --RFDC_INFO_MEMTYPE:IS_ADC
   constant kIS_ADC           : integer := 11;  --RFDC_INFO_MEMTYPE:IS_ADC
+  subtype IS_ADCSize_t is natural range kIS_ADCSize-1 downto 0;  --RFDC_INFO_MEMTYPE:IS_ADC
+  subtype IS_ADC_t is natural range kIS_ADCMsb downto kIS_ADC;  --RFDC_INFO_MEMTYPE:IS_ADC
 
   -- RFDC_INFO_REGTYPE Type (from common_regs.v)
   constant kRFDC_INFO_REGTYPESize: integer := 32;
+  subtype RFDC_INFO_REGTYPESize_t is natural range kRFDC_INFO_REGTYPESize-1 downto 0;
+  subtype RFDC_INFO_REGTYPE_t is std_logic_vector(RFDC_INFO_REGTYPESize_t);
   constant kRFDC_INFO_REGTYPEMask : std_logic_vector(31 downto 0) := X"03ff83ff";
   constant kRFDC_INFO_XTRA_RESAMPSize       : integer := 4;  --RFDC_INFO_REGTYPE:RFDC_INFO_XTRA_RESAMP
   constant kRFDC_INFO_XTRA_RESAMPMsb        : integer := 3;  --RFDC_INFO_REGTYPE:RFDC_INFO_XTRA_RESAMP
   constant kRFDC_INFO_XTRA_RESAMP           : integer := 0;  --RFDC_INFO_REGTYPE:RFDC_INFO_XTRA_RESAMP
+  subtype RFDC_INFO_XTRA_RESAMPSize_t is natural range kRFDC_INFO_XTRA_RESAMPSize-1 downto 0;  --RFDC_INFO_REGTYPE:RFDC_INFO_XTRA_RESAMP
+  subtype RFDC_INFO_XTRA_RESAMP_t is natural range kRFDC_INFO_XTRA_RESAMPMsb downto kRFDC_INFO_XTRA_RESAMP;  --RFDC_INFO_REGTYPE:RFDC_INFO_XTRA_RESAMP
   constant kRFDC_INFO_SPC_RXSize       : integer := 3;  --RFDC_INFO_REGTYPE:RFDC_INFO_SPC_RX
   constant kRFDC_INFO_SPC_RXMsb        : integer := 6;  --RFDC_INFO_REGTYPE:RFDC_INFO_SPC_RX
   constant kRFDC_INFO_SPC_RX           : integer := 4;  --RFDC_INFO_REGTYPE:RFDC_INFO_SPC_RX
+  subtype RFDC_INFO_SPC_RXSize_t is natural range kRFDC_INFO_SPC_RXSize-1 downto 0;  --RFDC_INFO_REGTYPE:RFDC_INFO_SPC_RX
+  subtype RFDC_INFO_SPC_RX_t is natural range kRFDC_INFO_SPC_RXMsb downto kRFDC_INFO_SPC_RX;  --RFDC_INFO_REGTYPE:RFDC_INFO_SPC_RX
   constant kRFDC_INFO_SPC_TXSize       : integer := 3;  --RFDC_INFO_REGTYPE:RFDC_INFO_SPC_TX
   constant kRFDC_INFO_SPC_TXMsb        : integer := 9;  --RFDC_INFO_REGTYPE:RFDC_INFO_SPC_TX
   constant kRFDC_INFO_SPC_TX           : integer := 7;  --RFDC_INFO_REGTYPE:RFDC_INFO_SPC_TX
+  subtype RFDC_INFO_SPC_TXSize_t is natural range kRFDC_INFO_SPC_TXSize-1 downto 0;  --RFDC_INFO_REGTYPE:RFDC_INFO_SPC_TX
+  subtype RFDC_INFO_SPC_TX_t is natural range kRFDC_INFO_SPC_TXMsb downto kRFDC_INFO_SPC_TX;  --RFDC_INFO_REGTYPE:RFDC_INFO_SPC_TX
   constant kRFDC_CLK_DIV4_ENABLESize       : integer :=  1;  --RFDC_INFO_REGTYPE:RFDC_CLK_DIV4_ENABLE
   constant kRFDC_CLK_DIV4_ENABLEMsb        : integer := 15;  --RFDC_INFO_REGTYPE:RFDC_CLK_DIV4_ENABLE
   constant kRFDC_CLK_DIV4_ENABLE           : integer := 15;  --RFDC_INFO_REGTYPE:RFDC_CLK_DIV4_ENABLE
+  subtype RFDC_CLK_DIV4_ENABLESize_t is natural range kRFDC_CLK_DIV4_ENABLESize-1 downto 0;  --RFDC_INFO_REGTYPE:RFDC_CLK_DIV4_ENABLE
+  subtype RFDC_CLK_DIV4_ENABLE_t is natural range kRFDC_CLK_DIV4_ENABLEMsb downto kRFDC_CLK_DIV4_ENABLE;  --RFDC_INFO_REGTYPE:RFDC_CLK_DIV4_ENABLE
   constant kRFDC_INFO_XTRA_RESAMP_DB1Size       : integer :=  4;  --RFDC_INFO_REGTYPE:RFDC_INFO_XTRA_RESAMP_DB1
   constant kRFDC_INFO_XTRA_RESAMP_DB1Msb        : integer := 19;  --RFDC_INFO_REGTYPE:RFDC_INFO_XTRA_RESAMP_DB1
   constant kRFDC_INFO_XTRA_RESAMP_DB1           : integer := 16;  --RFDC_INFO_REGTYPE:RFDC_INFO_XTRA_RESAMP_DB1
+  subtype RFDC_INFO_XTRA_RESAMP_DB1Size_t is natural range kRFDC_INFO_XTRA_RESAMP_DB1Size-1 downto 0;  --RFDC_INFO_REGTYPE:RFDC_INFO_XTRA_RESAMP_DB1
+  subtype RFDC_INFO_XTRA_RESAMP_DB1_t is natural range kRFDC_INFO_XTRA_RESAMP_DB1Msb downto kRFDC_INFO_XTRA_RESAMP_DB1;  --RFDC_INFO_REGTYPE:RFDC_INFO_XTRA_RESAMP_DB1
   constant kRFDC_INFO_SPC_RX_DB1Size       : integer :=  3;  --RFDC_INFO_REGTYPE:RFDC_INFO_SPC_RX_DB1
   constant kRFDC_INFO_SPC_RX_DB1Msb        : integer := 22;  --RFDC_INFO_REGTYPE:RFDC_INFO_SPC_RX_DB1
   constant kRFDC_INFO_SPC_RX_DB1           : integer := 20;  --RFDC_INFO_REGTYPE:RFDC_INFO_SPC_RX_DB1
+  subtype RFDC_INFO_SPC_RX_DB1Size_t is natural range kRFDC_INFO_SPC_RX_DB1Size-1 downto 0;  --RFDC_INFO_REGTYPE:RFDC_INFO_SPC_RX_DB1
+  subtype RFDC_INFO_SPC_RX_DB1_t is natural range kRFDC_INFO_SPC_RX_DB1Msb downto kRFDC_INFO_SPC_RX_DB1;  --RFDC_INFO_REGTYPE:RFDC_INFO_SPC_RX_DB1
   constant kRFDC_INFO_SPC_TX_DB1Size       : integer :=  3;  --RFDC_INFO_REGTYPE:RFDC_INFO_SPC_TX_DB1
   constant kRFDC_INFO_SPC_TX_DB1Msb        : integer := 25;  --RFDC_INFO_REGTYPE:RFDC_INFO_SPC_TX_DB1
   constant kRFDC_INFO_SPC_TX_DB1           : integer := 23;  --RFDC_INFO_REGTYPE:RFDC_INFO_SPC_TX_DB1
+  subtype RFDC_INFO_SPC_TX_DB1Size_t is natural range kRFDC_INFO_SPC_TX_DB1Size-1 downto 0;  --RFDC_INFO_REGTYPE:RFDC_INFO_SPC_TX_DB1
+  subtype RFDC_INFO_SPC_TX_DB1_t is natural range kRFDC_INFO_SPC_TX_DB1Msb downto kRFDC_INFO_SPC_TX_DB1;  --RFDC_INFO_REGTYPE:RFDC_INFO_SPC_TX_DB1
 
 --===============================================================================
 -- Register Group RFDC_REGS
@@ -232,181 +338,285 @@ package PkgRFDC_REGS_REGMAP is
   -- INVERT_DB0_IQ_REG Register (from x410_rfdc_regs.v)
   constant kINVERT_DB0_IQ_REG : integer := 16#10000#; -- Register Offset
   constant kINVERT_DB0_IQ_REGSize: integer := 32;  -- register width in bits
+  subtype INVERT_DB0_IQ_REGSize_t is natural range kINVERT_DB0_IQ_REGSize-1 downto 0;
+  subtype INVERT_DB0_IQ_REG_t is std_logic_vector(INVERT_DB0_IQ_REGSize_t);
   constant kINVERT_DB0_IQ_REGMask : std_logic_vector(31 downto 0) := X"00000f0f";
   constant kINVERT_DB0_ADC0_IQSize       : integer := 1;  --INVERT_DB0_IQ_REG:INVERT_DB0_ADC0_IQ
   constant kINVERT_DB0_ADC0_IQMsb        : integer := 0;  --INVERT_DB0_IQ_REG:INVERT_DB0_ADC0_IQ
   constant kINVERT_DB0_ADC0_IQ           : integer := 0;  --INVERT_DB0_IQ_REG:INVERT_DB0_ADC0_IQ
+  subtype INVERT_DB0_ADC0_IQSize_t is natural range kINVERT_DB0_ADC0_IQSize-1 downto 0;  --INVERT_DB0_IQ_REG:INVERT_DB0_ADC0_IQ
+  subtype INVERT_DB0_ADC0_IQ_t is natural range kINVERT_DB0_ADC0_IQMsb downto kINVERT_DB0_ADC0_IQ;  --INVERT_DB0_IQ_REG:INVERT_DB0_ADC0_IQ
   constant kINVERT_DB0_ADC1_IQSize       : integer := 1;  --INVERT_DB0_IQ_REG:INVERT_DB0_ADC1_IQ
   constant kINVERT_DB0_ADC1_IQMsb        : integer := 1;  --INVERT_DB0_IQ_REG:INVERT_DB0_ADC1_IQ
   constant kINVERT_DB0_ADC1_IQ           : integer := 1;  --INVERT_DB0_IQ_REG:INVERT_DB0_ADC1_IQ
+  subtype INVERT_DB0_ADC1_IQSize_t is natural range kINVERT_DB0_ADC1_IQSize-1 downto 0;  --INVERT_DB0_IQ_REG:INVERT_DB0_ADC1_IQ
+  subtype INVERT_DB0_ADC1_IQ_t is natural range kINVERT_DB0_ADC1_IQMsb downto kINVERT_DB0_ADC1_IQ;  --INVERT_DB0_IQ_REG:INVERT_DB0_ADC1_IQ
   constant kINVERT_DB0_ADC2_IQSize       : integer := 1;  --INVERT_DB0_IQ_REG:INVERT_DB0_ADC2_IQ
   constant kINVERT_DB0_ADC2_IQMsb        : integer := 2;  --INVERT_DB0_IQ_REG:INVERT_DB0_ADC2_IQ
   constant kINVERT_DB0_ADC2_IQ           : integer := 2;  --INVERT_DB0_IQ_REG:INVERT_DB0_ADC2_IQ
+  subtype INVERT_DB0_ADC2_IQSize_t is natural range kINVERT_DB0_ADC2_IQSize-1 downto 0;  --INVERT_DB0_IQ_REG:INVERT_DB0_ADC2_IQ
+  subtype INVERT_DB0_ADC2_IQ_t is natural range kINVERT_DB0_ADC2_IQMsb downto kINVERT_DB0_ADC2_IQ;  --INVERT_DB0_IQ_REG:INVERT_DB0_ADC2_IQ
   constant kINVERT_DB0_ADC3_IQSize       : integer := 1;  --INVERT_DB0_IQ_REG:INVERT_DB0_ADC3_IQ
   constant kINVERT_DB0_ADC3_IQMsb        : integer := 3;  --INVERT_DB0_IQ_REG:INVERT_DB0_ADC3_IQ
   constant kINVERT_DB0_ADC3_IQ           : integer := 3;  --INVERT_DB0_IQ_REG:INVERT_DB0_ADC3_IQ
+  subtype INVERT_DB0_ADC3_IQSize_t is natural range kINVERT_DB0_ADC3_IQSize-1 downto 0;  --INVERT_DB0_IQ_REG:INVERT_DB0_ADC3_IQ
+  subtype INVERT_DB0_ADC3_IQ_t is natural range kINVERT_DB0_ADC3_IQMsb downto kINVERT_DB0_ADC3_IQ;  --INVERT_DB0_IQ_REG:INVERT_DB0_ADC3_IQ
   constant kINVERT_DB0_DAC0_IQSize       : integer := 1;  --INVERT_DB0_IQ_REG:INVERT_DB0_DAC0_IQ
   constant kINVERT_DB0_DAC0_IQMsb        : integer := 8;  --INVERT_DB0_IQ_REG:INVERT_DB0_DAC0_IQ
   constant kINVERT_DB0_DAC0_IQ           : integer := 8;  --INVERT_DB0_IQ_REG:INVERT_DB0_DAC0_IQ
+  subtype INVERT_DB0_DAC0_IQSize_t is natural range kINVERT_DB0_DAC0_IQSize-1 downto 0;  --INVERT_DB0_IQ_REG:INVERT_DB0_DAC0_IQ
+  subtype INVERT_DB0_DAC0_IQ_t is natural range kINVERT_DB0_DAC0_IQMsb downto kINVERT_DB0_DAC0_IQ;  --INVERT_DB0_IQ_REG:INVERT_DB0_DAC0_IQ
   constant kINVERT_DB0_DAC1_IQSize       : integer := 1;  --INVERT_DB0_IQ_REG:INVERT_DB0_DAC1_IQ
   constant kINVERT_DB0_DAC1_IQMsb        : integer := 9;  --INVERT_DB0_IQ_REG:INVERT_DB0_DAC1_IQ
   constant kINVERT_DB0_DAC1_IQ           : integer := 9;  --INVERT_DB0_IQ_REG:INVERT_DB0_DAC1_IQ
+  subtype INVERT_DB0_DAC1_IQSize_t is natural range kINVERT_DB0_DAC1_IQSize-1 downto 0;  --INVERT_DB0_IQ_REG:INVERT_DB0_DAC1_IQ
+  subtype INVERT_DB0_DAC1_IQ_t is natural range kINVERT_DB0_DAC1_IQMsb downto kINVERT_DB0_DAC1_IQ;  --INVERT_DB0_IQ_REG:INVERT_DB0_DAC1_IQ
   constant kINVERT_DB0_DAC2_IQSize       : integer :=  1;  --INVERT_DB0_IQ_REG:INVERT_DB0_DAC2_IQ
   constant kINVERT_DB0_DAC2_IQMsb        : integer := 10;  --INVERT_DB0_IQ_REG:INVERT_DB0_DAC2_IQ
   constant kINVERT_DB0_DAC2_IQ           : integer := 10;  --INVERT_DB0_IQ_REG:INVERT_DB0_DAC2_IQ
+  subtype INVERT_DB0_DAC2_IQSize_t is natural range kINVERT_DB0_DAC2_IQSize-1 downto 0;  --INVERT_DB0_IQ_REG:INVERT_DB0_DAC2_IQ
+  subtype INVERT_DB0_DAC2_IQ_t is natural range kINVERT_DB0_DAC2_IQMsb downto kINVERT_DB0_DAC2_IQ;  --INVERT_DB0_IQ_REG:INVERT_DB0_DAC2_IQ
   constant kINVERT_DB0_DAC3_IQSize       : integer :=  1;  --INVERT_DB0_IQ_REG:INVERT_DB0_DAC3_IQ
   constant kINVERT_DB0_DAC3_IQMsb        : integer := 11;  --INVERT_DB0_IQ_REG:INVERT_DB0_DAC3_IQ
   constant kINVERT_DB0_DAC3_IQ           : integer := 11;  --INVERT_DB0_IQ_REG:INVERT_DB0_DAC3_IQ
+  subtype INVERT_DB0_DAC3_IQSize_t is natural range kINVERT_DB0_DAC3_IQSize-1 downto 0;  --INVERT_DB0_IQ_REG:INVERT_DB0_DAC3_IQ
+  subtype INVERT_DB0_DAC3_IQ_t is natural range kINVERT_DB0_DAC3_IQMsb downto kINVERT_DB0_DAC3_IQ;  --INVERT_DB0_IQ_REG:INVERT_DB0_DAC3_IQ
 
   -- INVERT_DB1_IQ_REG Register (from x410_rfdc_regs.v)
   constant kINVERT_DB1_IQ_REG : integer := 16#10800#; -- Register Offset
   constant kINVERT_DB1_IQ_REGSize: integer := 32;  -- register width in bits
+  subtype INVERT_DB1_IQ_REGSize_t is natural range kINVERT_DB1_IQ_REGSize-1 downto 0;
+  subtype INVERT_DB1_IQ_REG_t is std_logic_vector(INVERT_DB1_IQ_REGSize_t);
   constant kINVERT_DB1_IQ_REGMask : std_logic_vector(31 downto 0) := X"00000f0f";
   constant kINVERT_DB1_ADC0_IQSize       : integer := 1;  --INVERT_DB1_IQ_REG:INVERT_DB1_ADC0_IQ
   constant kINVERT_DB1_ADC0_IQMsb        : integer := 0;  --INVERT_DB1_IQ_REG:INVERT_DB1_ADC0_IQ
   constant kINVERT_DB1_ADC0_IQ           : integer := 0;  --INVERT_DB1_IQ_REG:INVERT_DB1_ADC0_IQ
+  subtype INVERT_DB1_ADC0_IQSize_t is natural range kINVERT_DB1_ADC0_IQSize-1 downto 0;  --INVERT_DB1_IQ_REG:INVERT_DB1_ADC0_IQ
+  subtype INVERT_DB1_ADC0_IQ_t is natural range kINVERT_DB1_ADC0_IQMsb downto kINVERT_DB1_ADC0_IQ;  --INVERT_DB1_IQ_REG:INVERT_DB1_ADC0_IQ
   constant kINVERT_DB1_ADC1_IQSize       : integer := 1;  --INVERT_DB1_IQ_REG:INVERT_DB1_ADC1_IQ
   constant kINVERT_DB1_ADC1_IQMsb        : integer := 1;  --INVERT_DB1_IQ_REG:INVERT_DB1_ADC1_IQ
   constant kINVERT_DB1_ADC1_IQ           : integer := 1;  --INVERT_DB1_IQ_REG:INVERT_DB1_ADC1_IQ
+  subtype INVERT_DB1_ADC1_IQSize_t is natural range kINVERT_DB1_ADC1_IQSize-1 downto 0;  --INVERT_DB1_IQ_REG:INVERT_DB1_ADC1_IQ
+  subtype INVERT_DB1_ADC1_IQ_t is natural range kINVERT_DB1_ADC1_IQMsb downto kINVERT_DB1_ADC1_IQ;  --INVERT_DB1_IQ_REG:INVERT_DB1_ADC1_IQ
   constant kINVERT_DB1_ADC2_IQSize       : integer := 1;  --INVERT_DB1_IQ_REG:INVERT_DB1_ADC2_IQ
   constant kINVERT_DB1_ADC2_IQMsb        : integer := 2;  --INVERT_DB1_IQ_REG:INVERT_DB1_ADC2_IQ
   constant kINVERT_DB1_ADC2_IQ           : integer := 2;  --INVERT_DB1_IQ_REG:INVERT_DB1_ADC2_IQ
+  subtype INVERT_DB1_ADC2_IQSize_t is natural range kINVERT_DB1_ADC2_IQSize-1 downto 0;  --INVERT_DB1_IQ_REG:INVERT_DB1_ADC2_IQ
+  subtype INVERT_DB1_ADC2_IQ_t is natural range kINVERT_DB1_ADC2_IQMsb downto kINVERT_DB1_ADC2_IQ;  --INVERT_DB1_IQ_REG:INVERT_DB1_ADC2_IQ
   constant kINVERT_DB1_ADC3_IQSize       : integer := 1;  --INVERT_DB1_IQ_REG:INVERT_DB1_ADC3_IQ
   constant kINVERT_DB1_ADC3_IQMsb        : integer := 3;  --INVERT_DB1_IQ_REG:INVERT_DB1_ADC3_IQ
   constant kINVERT_DB1_ADC3_IQ           : integer := 3;  --INVERT_DB1_IQ_REG:INVERT_DB1_ADC3_IQ
+  subtype INVERT_DB1_ADC3_IQSize_t is natural range kINVERT_DB1_ADC3_IQSize-1 downto 0;  --INVERT_DB1_IQ_REG:INVERT_DB1_ADC3_IQ
+  subtype INVERT_DB1_ADC3_IQ_t is natural range kINVERT_DB1_ADC3_IQMsb downto kINVERT_DB1_ADC3_IQ;  --INVERT_DB1_IQ_REG:INVERT_DB1_ADC3_IQ
   constant kINVERT_DB1_DAC0_IQSize       : integer := 1;  --INVERT_DB1_IQ_REG:INVERT_DB1_DAC0_IQ
   constant kINVERT_DB1_DAC0_IQMsb        : integer := 8;  --INVERT_DB1_IQ_REG:INVERT_DB1_DAC0_IQ
   constant kINVERT_DB1_DAC0_IQ           : integer := 8;  --INVERT_DB1_IQ_REG:INVERT_DB1_DAC0_IQ
+  subtype INVERT_DB1_DAC0_IQSize_t is natural range kINVERT_DB1_DAC0_IQSize-1 downto 0;  --INVERT_DB1_IQ_REG:INVERT_DB1_DAC0_IQ
+  subtype INVERT_DB1_DAC0_IQ_t is natural range kINVERT_DB1_DAC0_IQMsb downto kINVERT_DB1_DAC0_IQ;  --INVERT_DB1_IQ_REG:INVERT_DB1_DAC0_IQ
   constant kINVERT_DB1_DAC1_IQSize       : integer := 1;  --INVERT_DB1_IQ_REG:INVERT_DB1_DAC1_IQ
   constant kINVERT_DB1_DAC1_IQMsb        : integer := 9;  --INVERT_DB1_IQ_REG:INVERT_DB1_DAC1_IQ
   constant kINVERT_DB1_DAC1_IQ           : integer := 9;  --INVERT_DB1_IQ_REG:INVERT_DB1_DAC1_IQ
+  subtype INVERT_DB1_DAC1_IQSize_t is natural range kINVERT_DB1_DAC1_IQSize-1 downto 0;  --INVERT_DB1_IQ_REG:INVERT_DB1_DAC1_IQ
+  subtype INVERT_DB1_DAC1_IQ_t is natural range kINVERT_DB1_DAC1_IQMsb downto kINVERT_DB1_DAC1_IQ;  --INVERT_DB1_IQ_REG:INVERT_DB1_DAC1_IQ
   constant kINVERT_DB1_DAC2_IQSize       : integer :=  1;  --INVERT_DB1_IQ_REG:INVERT_DB1_DAC2_IQ
   constant kINVERT_DB1_DAC2_IQMsb        : integer := 10;  --INVERT_DB1_IQ_REG:INVERT_DB1_DAC2_IQ
   constant kINVERT_DB1_DAC2_IQ           : integer := 10;  --INVERT_DB1_IQ_REG:INVERT_DB1_DAC2_IQ
+  subtype INVERT_DB1_DAC2_IQSize_t is natural range kINVERT_DB1_DAC2_IQSize-1 downto 0;  --INVERT_DB1_IQ_REG:INVERT_DB1_DAC2_IQ
+  subtype INVERT_DB1_DAC2_IQ_t is natural range kINVERT_DB1_DAC2_IQMsb downto kINVERT_DB1_DAC2_IQ;  --INVERT_DB1_IQ_REG:INVERT_DB1_DAC2_IQ
   constant kINVERT_DB1_DAC3_IQSize       : integer :=  1;  --INVERT_DB1_IQ_REG:INVERT_DB1_DAC3_IQ
   constant kINVERT_DB1_DAC3_IQMsb        : integer := 11;  --INVERT_DB1_IQ_REG:INVERT_DB1_DAC3_IQ
   constant kINVERT_DB1_DAC3_IQ           : integer := 11;  --INVERT_DB1_IQ_REG:INVERT_DB1_DAC3_IQ
+  subtype INVERT_DB1_DAC3_IQSize_t is natural range kINVERT_DB1_DAC3_IQSize-1 downto 0;  --INVERT_DB1_IQ_REG:INVERT_DB1_DAC3_IQ
+  subtype INVERT_DB1_DAC3_IQ_t is natural range kINVERT_DB1_DAC3_IQMsb downto kINVERT_DB1_DAC3_IQ;  --INVERT_DB1_IQ_REG:INVERT_DB1_DAC3_IQ
 
   -- MMCM_RESET_REG Register (from x410_rfdc_regs.v)
   constant kMMCM_RESET_REG : integer := 16#11000#; -- Register Offset
   constant kMMCM_RESET_REGSize: integer := 32;  -- register width in bits
+  subtype MMCM_RESET_REGSize_t is natural range kMMCM_RESET_REGSize-1 downto 0;
+  subtype MMCM_RESET_REG_t is std_logic_vector(MMCM_RESET_REGSize_t);
   constant kMMCM_RESET_REGMask : std_logic_vector(31 downto 0) := X"00000001";
   constant kRESET_MMCMSize       : integer := 1;  --MMCM_RESET_REG:RESET_MMCM
   constant kRESET_MMCMMsb        : integer := 0;  --MMCM_RESET_REG:RESET_MMCM
   constant kRESET_MMCM           : integer := 0;  --MMCM_RESET_REG:RESET_MMCM
+  subtype RESET_MMCMSize_t is natural range kRESET_MMCMSize-1 downto 0;  --MMCM_RESET_REG:RESET_MMCM
+  subtype RESET_MMCM_t is natural range kRESET_MMCMMsb downto kRESET_MMCM;  --MMCM_RESET_REG:RESET_MMCM
 
   -- RF_RESET_CONTROL_REG Register (from x410_rfdc_regs.v)
   constant kRF_RESET_CONTROL_REG : integer := 16#12000#; -- Register Offset
   constant kRF_RESET_CONTROL_REGSize: integer := 32;  -- register width in bits
+  subtype RF_RESET_CONTROL_REGSize_t is natural range kRF_RESET_CONTROL_REGSize-1 downto 0;
+  subtype RF_RESET_CONTROL_REG_t is std_logic_vector(RF_RESET_CONTROL_REGSize_t);
 
   -- RF_RESET_STATUS_REG Register (from x410_rfdc_regs.v)
   constant kRF_RESET_STATUS_REG : integer := 16#12008#; -- Register Offset
   constant kRF_RESET_STATUS_REGSize: integer := 32;  -- register width in bits
+  subtype RF_RESET_STATUS_REGSize_t is natural range kRF_RESET_STATUS_REGSize-1 downto 0;
+  subtype RF_RESET_STATUS_REG_t is std_logic_vector(RF_RESET_STATUS_REGSize_t);
 
   -- RF_AXI_STATUS_REG Register (from x410_rfdc_regs.v)
   constant kRF_AXI_STATUS_REG : integer := 16#13000#; -- Register Offset
   constant kRF_AXI_STATUS_REGSize: integer := 32;  -- register width in bits
+  subtype RF_AXI_STATUS_REGSize_t is natural range kRF_AXI_STATUS_REGSize-1 downto 0;
+  subtype RF_AXI_STATUS_REG_t is std_logic_vector(RF_AXI_STATUS_REGSize_t);
 
   -- FABRIC_DSP_REG Register (from x410_rfdc_regs.v)
   constant kFABRIC_DSP_REG : integer := 16#13008#; -- Register Offset
   constant kFABRIC_DSP_REGSize: integer := 32;  -- register width in bits
+  subtype FABRIC_DSP_REGSize_t is natural range kFABRIC_DSP_REGSize-1 downto 0;
+  subtype FABRIC_DSP_REG_t is std_logic_vector(FABRIC_DSP_REGSize_t);
 
   -- CALIBRATION_DATA Register (from x410_rfdc_regs.v)
   constant kCALIBRATION_DATA : integer := 16#14000#; -- Register Offset
   constant kCALIBRATION_DATASize: integer := 32;  -- register width in bits
+  subtype CALIBRATION_DATASize_t is natural range kCALIBRATION_DATASize-1 downto 0;
+  subtype CALIBRATION_DATA_t is std_logic_vector(CALIBRATION_DATASize_t);
   constant kCALIBRATION_DATAMask : std_logic_vector(31 downto 0) := X"ffffffff";
   constant kI_DATASize       : integer := 16;  --CALIBRATION_DATA:I_DATA
   constant kI_DATAMsb        : integer := 15;  --CALIBRATION_DATA:I_DATA
   constant kI_DATA           : integer :=  0;  --CALIBRATION_DATA:I_DATA
+  subtype I_DATASize_t is natural range kI_DATASize-1 downto 0;  --CALIBRATION_DATA:I_DATA
+  subtype I_DATA_t is natural range kI_DATAMsb downto kI_DATA;  --CALIBRATION_DATA:I_DATA
   constant kQ_DATASize       : integer := 16;  --CALIBRATION_DATA:Q_DATA
   constant kQ_DATAMsb        : integer := 31;  --CALIBRATION_DATA:Q_DATA
   constant kQ_DATA           : integer := 16;  --CALIBRATION_DATA:Q_DATA
+  subtype Q_DATASize_t is natural range kQ_DATASize-1 downto 0;  --CALIBRATION_DATA:Q_DATA
+  subtype Q_DATA_t is natural range kQ_DATAMsb downto kQ_DATA;  --CALIBRATION_DATA:Q_DATA
 
   -- CALIBRATION_ENABLE Register (from x410_rfdc_regs.v)
   constant kCALIBRATION_ENABLE : integer := 16#14008#; -- Register Offset
   constant kCALIBRATION_ENABLESize: integer := 32;  -- register width in bits
+  subtype CALIBRATION_ENABLESize_t is natural range kCALIBRATION_ENABLESize-1 downto 0;
+  subtype CALIBRATION_ENABLE_t is std_logic_vector(CALIBRATION_ENABLESize_t);
   constant kCALIBRATION_ENABLEMask : std_logic_vector(31 downto 0) := X"00000033";
   constant kENABLE_CALIBRATION_DATA_0Size       : integer := 1;  --CALIBRATION_ENABLE:ENABLE_CALIBRATION_DATA_0
   constant kENABLE_CALIBRATION_DATA_0Msb        : integer := 0;  --CALIBRATION_ENABLE:ENABLE_CALIBRATION_DATA_0
   constant kENABLE_CALIBRATION_DATA_0           : integer := 0;  --CALIBRATION_ENABLE:ENABLE_CALIBRATION_DATA_0
+  subtype ENABLE_CALIBRATION_DATA_0Size_t is natural range kENABLE_CALIBRATION_DATA_0Size-1 downto 0;  --CALIBRATION_ENABLE:ENABLE_CALIBRATION_DATA_0
+  subtype ENABLE_CALIBRATION_DATA_0_t is natural range kENABLE_CALIBRATION_DATA_0Msb downto kENABLE_CALIBRATION_DATA_0;  --CALIBRATION_ENABLE:ENABLE_CALIBRATION_DATA_0
   constant kENABLE_CALIBRATION_DATA_1Size       : integer := 1;  --CALIBRATION_ENABLE:ENABLE_CALIBRATION_DATA_1
   constant kENABLE_CALIBRATION_DATA_1Msb        : integer := 1;  --CALIBRATION_ENABLE:ENABLE_CALIBRATION_DATA_1
   constant kENABLE_CALIBRATION_DATA_1           : integer := 1;  --CALIBRATION_ENABLE:ENABLE_CALIBRATION_DATA_1
+  subtype ENABLE_CALIBRATION_DATA_1Size_t is natural range kENABLE_CALIBRATION_DATA_1Size-1 downto 0;  --CALIBRATION_ENABLE:ENABLE_CALIBRATION_DATA_1
+  subtype ENABLE_CALIBRATION_DATA_1_t is natural range kENABLE_CALIBRATION_DATA_1Msb downto kENABLE_CALIBRATION_DATA_1;  --CALIBRATION_ENABLE:ENABLE_CALIBRATION_DATA_1
   constant kENABLE_CALIBRATION_DATA_2Size       : integer := 1;  --CALIBRATION_ENABLE:ENABLE_CALIBRATION_DATA_2
   constant kENABLE_CALIBRATION_DATA_2Msb        : integer := 4;  --CALIBRATION_ENABLE:ENABLE_CALIBRATION_DATA_2
   constant kENABLE_CALIBRATION_DATA_2           : integer := 4;  --CALIBRATION_ENABLE:ENABLE_CALIBRATION_DATA_2
+  subtype ENABLE_CALIBRATION_DATA_2Size_t is natural range kENABLE_CALIBRATION_DATA_2Size-1 downto 0;  --CALIBRATION_ENABLE:ENABLE_CALIBRATION_DATA_2
+  subtype ENABLE_CALIBRATION_DATA_2_t is natural range kENABLE_CALIBRATION_DATA_2Msb downto kENABLE_CALIBRATION_DATA_2;  --CALIBRATION_ENABLE:ENABLE_CALIBRATION_DATA_2
   constant kENABLE_CALIBRATION_DATA_3Size       : integer := 1;  --CALIBRATION_ENABLE:ENABLE_CALIBRATION_DATA_3
   constant kENABLE_CALIBRATION_DATA_3Msb        : integer := 5;  --CALIBRATION_ENABLE:ENABLE_CALIBRATION_DATA_3
   constant kENABLE_CALIBRATION_DATA_3           : integer := 5;  --CALIBRATION_ENABLE:ENABLE_CALIBRATION_DATA_3
+  subtype ENABLE_CALIBRATION_DATA_3Size_t is natural range kENABLE_CALIBRATION_DATA_3Size-1 downto 0;  --CALIBRATION_ENABLE:ENABLE_CALIBRATION_DATA_3
+  subtype ENABLE_CALIBRATION_DATA_3_t is natural range kENABLE_CALIBRATION_DATA_3Msb downto kENABLE_CALIBRATION_DATA_3;  --CALIBRATION_ENABLE:ENABLE_CALIBRATION_DATA_3
 
   -- THRESHOLD_STATUS Register (from x410_rfdc_regs.v)
   constant kTHRESHOLD_STATUS : integer := 16#15000#; -- Register Offset
   constant kTHRESHOLD_STATUSSize: integer := 32;  -- register width in bits
+  subtype THRESHOLD_STATUSSize_t is natural range kTHRESHOLD_STATUSSize-1 downto 0;
+  subtype THRESHOLD_STATUS_t is std_logic_vector(THRESHOLD_STATUSSize_t);
   constant kTHRESHOLD_STATUSMask : std_logic_vector(31 downto 0) := X"00000f0f";
   constant kADC0_01_THRESHOLD1Size       : integer := 1;  --THRESHOLD_STATUS:ADC0_01_THRESHOLD1
   constant kADC0_01_THRESHOLD1Msb        : integer := 0;  --THRESHOLD_STATUS:ADC0_01_THRESHOLD1
   constant kADC0_01_THRESHOLD1           : integer := 0;  --THRESHOLD_STATUS:ADC0_01_THRESHOLD1
+  subtype ADC0_01_THRESHOLD1Size_t is natural range kADC0_01_THRESHOLD1Size-1 downto 0;  --THRESHOLD_STATUS:ADC0_01_THRESHOLD1
+  subtype ADC0_01_THRESHOLD1_t is natural range kADC0_01_THRESHOLD1Msb downto kADC0_01_THRESHOLD1;  --THRESHOLD_STATUS:ADC0_01_THRESHOLD1
   constant kADC0_01_THRESHOLD2Size       : integer := 1;  --THRESHOLD_STATUS:ADC0_01_THRESHOLD2
   constant kADC0_01_THRESHOLD2Msb        : integer := 1;  --THRESHOLD_STATUS:ADC0_01_THRESHOLD2
   constant kADC0_01_THRESHOLD2           : integer := 1;  --THRESHOLD_STATUS:ADC0_01_THRESHOLD2
+  subtype ADC0_01_THRESHOLD2Size_t is natural range kADC0_01_THRESHOLD2Size-1 downto 0;  --THRESHOLD_STATUS:ADC0_01_THRESHOLD2
+  subtype ADC0_01_THRESHOLD2_t is natural range kADC0_01_THRESHOLD2Msb downto kADC0_01_THRESHOLD2;  --THRESHOLD_STATUS:ADC0_01_THRESHOLD2
   constant kADC0_23_THRESHOLD1Size       : integer := 1;  --THRESHOLD_STATUS:ADC0_23_THRESHOLD1
   constant kADC0_23_THRESHOLD1Msb        : integer := 2;  --THRESHOLD_STATUS:ADC0_23_THRESHOLD1
   constant kADC0_23_THRESHOLD1           : integer := 2;  --THRESHOLD_STATUS:ADC0_23_THRESHOLD1
+  subtype ADC0_23_THRESHOLD1Size_t is natural range kADC0_23_THRESHOLD1Size-1 downto 0;  --THRESHOLD_STATUS:ADC0_23_THRESHOLD1
+  subtype ADC0_23_THRESHOLD1_t is natural range kADC0_23_THRESHOLD1Msb downto kADC0_23_THRESHOLD1;  --THRESHOLD_STATUS:ADC0_23_THRESHOLD1
   constant kADC0_23_THRESHOLD2Size       : integer := 1;  --THRESHOLD_STATUS:ADC0_23_THRESHOLD2
   constant kADC0_23_THRESHOLD2Msb        : integer := 3;  --THRESHOLD_STATUS:ADC0_23_THRESHOLD2
   constant kADC0_23_THRESHOLD2           : integer := 3;  --THRESHOLD_STATUS:ADC0_23_THRESHOLD2
+  subtype ADC0_23_THRESHOLD2Size_t is natural range kADC0_23_THRESHOLD2Size-1 downto 0;  --THRESHOLD_STATUS:ADC0_23_THRESHOLD2
+  subtype ADC0_23_THRESHOLD2_t is natural range kADC0_23_THRESHOLD2Msb downto kADC0_23_THRESHOLD2;  --THRESHOLD_STATUS:ADC0_23_THRESHOLD2
   constant kADC2_01_THRESHOLD1Size       : integer := 1;  --THRESHOLD_STATUS:ADC2_01_THRESHOLD1
   constant kADC2_01_THRESHOLD1Msb        : integer := 8;  --THRESHOLD_STATUS:ADC2_01_THRESHOLD1
   constant kADC2_01_THRESHOLD1           : integer := 8;  --THRESHOLD_STATUS:ADC2_01_THRESHOLD1
+  subtype ADC2_01_THRESHOLD1Size_t is natural range kADC2_01_THRESHOLD1Size-1 downto 0;  --THRESHOLD_STATUS:ADC2_01_THRESHOLD1
+  subtype ADC2_01_THRESHOLD1_t is natural range kADC2_01_THRESHOLD1Msb downto kADC2_01_THRESHOLD1;  --THRESHOLD_STATUS:ADC2_01_THRESHOLD1
   constant kADC2_01_THRESHOLD2Size       : integer := 1;  --THRESHOLD_STATUS:ADC2_01_THRESHOLD2
   constant kADC2_01_THRESHOLD2Msb        : integer := 9;  --THRESHOLD_STATUS:ADC2_01_THRESHOLD2
   constant kADC2_01_THRESHOLD2           : integer := 9;  --THRESHOLD_STATUS:ADC2_01_THRESHOLD2
+  subtype ADC2_01_THRESHOLD2Size_t is natural range kADC2_01_THRESHOLD2Size-1 downto 0;  --THRESHOLD_STATUS:ADC2_01_THRESHOLD2
+  subtype ADC2_01_THRESHOLD2_t is natural range kADC2_01_THRESHOLD2Msb downto kADC2_01_THRESHOLD2;  --THRESHOLD_STATUS:ADC2_01_THRESHOLD2
   constant kADC2_23_THRESHOLD1Size       : integer :=  1;  --THRESHOLD_STATUS:ADC2_23_THRESHOLD1
   constant kADC2_23_THRESHOLD1Msb        : integer := 10;  --THRESHOLD_STATUS:ADC2_23_THRESHOLD1
   constant kADC2_23_THRESHOLD1           : integer := 10;  --THRESHOLD_STATUS:ADC2_23_THRESHOLD1
+  subtype ADC2_23_THRESHOLD1Size_t is natural range kADC2_23_THRESHOLD1Size-1 downto 0;  --THRESHOLD_STATUS:ADC2_23_THRESHOLD1
+  subtype ADC2_23_THRESHOLD1_t is natural range kADC2_23_THRESHOLD1Msb downto kADC2_23_THRESHOLD1;  --THRESHOLD_STATUS:ADC2_23_THRESHOLD1
   constant kADC2_23_THRESHOLD2Size       : integer :=  1;  --THRESHOLD_STATUS:ADC2_23_THRESHOLD2
   constant kADC2_23_THRESHOLD2Msb        : integer := 11;  --THRESHOLD_STATUS:ADC2_23_THRESHOLD2
   constant kADC2_23_THRESHOLD2           : integer := 11;  --THRESHOLD_STATUS:ADC2_23_THRESHOLD2
+  subtype ADC2_23_THRESHOLD2Size_t is natural range kADC2_23_THRESHOLD2Size-1 downto 0;  --THRESHOLD_STATUS:ADC2_23_THRESHOLD2
+  subtype ADC2_23_THRESHOLD2_t is natural range kADC2_23_THRESHOLD2Msb downto kADC2_23_THRESHOLD2;  --THRESHOLD_STATUS:ADC2_23_THRESHOLD2
 
   -- RF_PLL_CONTROL_REG Register (from x410_rfdc_regs.v)
   constant kRF_PLL_CONTROL_REG : integer := 16#16000#; -- Register Offset
   constant kRF_PLL_CONTROL_REGSize: integer := 32;  -- register width in bits
+  subtype RF_PLL_CONTROL_REGSize_t is natural range kRF_PLL_CONTROL_REGSize-1 downto 0;
+  subtype RF_PLL_CONTROL_REG_t is std_logic_vector(RF_PLL_CONTROL_REGSize_t);
   constant kRF_PLL_CONTROL_REGMask : std_logic_vector(31 downto 0) := X"00011111";
   constant kENABLE_DATA_CLKSize       : integer := 1;  --RF_PLL_CONTROL_REG:ENABLE_DATA_CLK
   constant kENABLE_DATA_CLKMsb        : integer := 0;  --RF_PLL_CONTROL_REG:ENABLE_DATA_CLK
   constant kENABLE_DATA_CLK           : integer := 0;  --RF_PLL_CONTROL_REG:ENABLE_DATA_CLK
+  subtype ENABLE_DATA_CLKSize_t is natural range kENABLE_DATA_CLKSize-1 downto 0;  --RF_PLL_CONTROL_REG:ENABLE_DATA_CLK
+  subtype ENABLE_DATA_CLK_t is natural range kENABLE_DATA_CLKMsb downto kENABLE_DATA_CLK;  --RF_PLL_CONTROL_REG:ENABLE_DATA_CLK
   constant kENABLE_DATA_CLK_2XSize       : integer := 1;  --RF_PLL_CONTROL_REG:ENABLE_DATA_CLK_2X
   constant kENABLE_DATA_CLK_2XMsb        : integer := 4;  --RF_PLL_CONTROL_REG:ENABLE_DATA_CLK_2X
   constant kENABLE_DATA_CLK_2X           : integer := 4;  --RF_PLL_CONTROL_REG:ENABLE_DATA_CLK_2X
+  subtype ENABLE_DATA_CLK_2XSize_t is natural range kENABLE_DATA_CLK_2XSize-1 downto 0;  --RF_PLL_CONTROL_REG:ENABLE_DATA_CLK_2X
+  subtype ENABLE_DATA_CLK_2X_t is natural range kENABLE_DATA_CLK_2XMsb downto kENABLE_DATA_CLK_2X;  --RF_PLL_CONTROL_REG:ENABLE_DATA_CLK_2X
   constant kENABLE_RF_CLKSize       : integer := 1;  --RF_PLL_CONTROL_REG:ENABLE_RF_CLK
   constant kENABLE_RF_CLKMsb        : integer := 8;  --RF_PLL_CONTROL_REG:ENABLE_RF_CLK
   constant kENABLE_RF_CLK           : integer := 8;  --RF_PLL_CONTROL_REG:ENABLE_RF_CLK
+  subtype ENABLE_RF_CLKSize_t is natural range kENABLE_RF_CLKSize-1 downto 0;  --RF_PLL_CONTROL_REG:ENABLE_RF_CLK
+  subtype ENABLE_RF_CLK_t is natural range kENABLE_RF_CLKMsb downto kENABLE_RF_CLK;  --RF_PLL_CONTROL_REG:ENABLE_RF_CLK
   constant kENABLE_RF_CLK_2XSize       : integer :=  1;  --RF_PLL_CONTROL_REG:ENABLE_RF_CLK_2X
   constant kENABLE_RF_CLK_2XMsb        : integer := 12;  --RF_PLL_CONTROL_REG:ENABLE_RF_CLK_2X
   constant kENABLE_RF_CLK_2X           : integer := 12;  --RF_PLL_CONTROL_REG:ENABLE_RF_CLK_2X
+  subtype ENABLE_RF_CLK_2XSize_t is natural range kENABLE_RF_CLK_2XSize-1 downto 0;  --RF_PLL_CONTROL_REG:ENABLE_RF_CLK_2X
+  subtype ENABLE_RF_CLK_2X_t is natural range kENABLE_RF_CLK_2XMsb downto kENABLE_RF_CLK_2X;  --RF_PLL_CONTROL_REG:ENABLE_RF_CLK_2X
   constant kCLEAR_DATA_CLK_UNLOCKEDSize       : integer :=  1;  --RF_PLL_CONTROL_REG:CLEAR_DATA_CLK_UNLOCKED
   constant kCLEAR_DATA_CLK_UNLOCKEDMsb        : integer := 16;  --RF_PLL_CONTROL_REG:CLEAR_DATA_CLK_UNLOCKED
   constant kCLEAR_DATA_CLK_UNLOCKED           : integer := 16;  --RF_PLL_CONTROL_REG:CLEAR_DATA_CLK_UNLOCKED
+  subtype CLEAR_DATA_CLK_UNLOCKEDSize_t is natural range kCLEAR_DATA_CLK_UNLOCKEDSize-1 downto 0;  --RF_PLL_CONTROL_REG:CLEAR_DATA_CLK_UNLOCKED
+  subtype CLEAR_DATA_CLK_UNLOCKED_t is natural range kCLEAR_DATA_CLK_UNLOCKEDMsb downto kCLEAR_DATA_CLK_UNLOCKED;  --RF_PLL_CONTROL_REG:CLEAR_DATA_CLK_UNLOCKED
 
   -- RF_PLL_STATUS_REG Register (from x410_rfdc_regs.v)
   constant kRF_PLL_STATUS_REG : integer := 16#16008#; -- Register Offset
   constant kRF_PLL_STATUS_REGSize: integer := 32;  -- register width in bits
+  subtype RF_PLL_STATUS_REGSize_t is natural range kRF_PLL_STATUS_REGSize-1 downto 0;
+  subtype RF_PLL_STATUS_REG_t is std_logic_vector(RF_PLL_STATUS_REGSize_t);
   constant kRF_PLL_STATUS_REGMask : std_logic_vector(31 downto 0) := X"00110000";
   constant kDATA_CLK_PLL_UNLOCKED_STICKYSize       : integer :=  1;  --RF_PLL_STATUS_REG:DATA_CLK_PLL_UNLOCKED_STICKY
   constant kDATA_CLK_PLL_UNLOCKED_STICKYMsb        : integer := 16;  --RF_PLL_STATUS_REG:DATA_CLK_PLL_UNLOCKED_STICKY
   constant kDATA_CLK_PLL_UNLOCKED_STICKY           : integer := 16;  --RF_PLL_STATUS_REG:DATA_CLK_PLL_UNLOCKED_STICKY
+  subtype DATA_CLK_PLL_UNLOCKED_STICKYSize_t is natural range kDATA_CLK_PLL_UNLOCKED_STICKYSize-1 downto 0;  --RF_PLL_STATUS_REG:DATA_CLK_PLL_UNLOCKED_STICKY
+  subtype DATA_CLK_PLL_UNLOCKED_STICKY_t is natural range kDATA_CLK_PLL_UNLOCKED_STICKYMsb downto kDATA_CLK_PLL_UNLOCKED_STICKY;  --RF_PLL_STATUS_REG:DATA_CLK_PLL_UNLOCKED_STICKY
   constant kDATA_CLK_PLL_LOCKEDSize       : integer :=  1;  --RF_PLL_STATUS_REG:DATA_CLK_PLL_LOCKED
   constant kDATA_CLK_PLL_LOCKEDMsb        : integer := 20;  --RF_PLL_STATUS_REG:DATA_CLK_PLL_LOCKED
   constant kDATA_CLK_PLL_LOCKED           : integer := 20;  --RF_PLL_STATUS_REG:DATA_CLK_PLL_LOCKED
+  subtype DATA_CLK_PLL_LOCKEDSize_t is natural range kDATA_CLK_PLL_LOCKEDSize-1 downto 0;  --RF_PLL_STATUS_REG:DATA_CLK_PLL_LOCKED
+  subtype DATA_CLK_PLL_LOCKED_t is natural range kDATA_CLK_PLL_LOCKEDMsb downto kDATA_CLK_PLL_LOCKED;  --RF_PLL_STATUS_REG:DATA_CLK_PLL_LOCKED
 
   -- RFDC_INFO_MEM Register (from x410_rfdc_regs.v)
   function kRFDC_INFO_MEM (i:integer) return integer; -- Register Offset function
   constant kRFDC_INFO_MEMCount : integer := 16; -- Number of elements in array
   constant kRFDC_INFO_MEMSize: integer := 32; -- Register bit width (not array size)
+  subtype RFDC_INFO_MEMSize_t is natural range kRFDC_INFO_MEMSize-1 downto 0;
+  subtype RFDC_INFO_MEM_t is std_logic_vector(RFDC_INFO_MEMSize_t);
 
   -- RFDC_INFO_REG Register (from x410_rfdc_regs.v)
   constant kRFDC_INFO_REG : integer := 16#18000#; -- Register Offset
   constant kRFDC_INFO_REGSize: integer := 32;  -- register width in bits
+  subtype RFDC_INFO_REGSize_t is natural range kRFDC_INFO_REGSize-1 downto 0;
+  subtype RFDC_INFO_REG_t is std_logic_vector(RFDC_INFO_REGSize_t);
 
 end package;
 
