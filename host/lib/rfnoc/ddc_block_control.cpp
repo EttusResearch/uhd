@@ -683,7 +683,15 @@ private:
         _poke_rate_n_m(uint32_t(decim), 1, chan);
 
         // Configure the time increment for each output word containing _spc samples.
-        _poke_time_incr(uint32_t(get_tick_rate() / get_output_rate(chan) * _spc), chan);
+        // Use the new output rate (input_rate / decim) rather than get_output_rate(),
+        // which may not yet be updated by the calling property resolver. If tick_rate
+        // has not propagated yet (e.g. before graph commit), fall back to decim * _spc.
+        const uint32_t time_incr =
+            (get_tick_rate() > 0.0 && get_input_rate(chan) > 0.0)
+                ? static_cast<uint32_t>(
+                    std::llround(get_tick_rate() / (get_input_rate(chan) / decim) * _spc))
+                : static_cast<uint32_t>(decim * _spc);
+        _poke_time_incr(time_incr, chan);
 
         if (cic_decim > 1 and hb_enable == 0) {
             RFNOC_LOG_WARNING(

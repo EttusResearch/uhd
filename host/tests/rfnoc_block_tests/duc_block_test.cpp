@@ -49,6 +49,11 @@ void test_duc_block(const duc_block_control::reg_addrs_t& ver)
         (ver.major_compat << 16) | ver.minor_compat;
     duc_reg_iface->read_memory[ver.num_hb]         = num_hb;
     duc_reg_iface->read_memory[ver.cic_max_interp] = max_cic;
+    constexpr uint32_t test_spc                    = 2;
+    const uint32_t expected_spc                    = ver.spc ? test_spc : 1;
+    if (ver.spc) {
+        duc_reg_iface->read_memory[*ver.spc] = test_spc;
+    }
     auto test_duc = block_container.get_block<duc_block_control>();
     BOOST_REQUIRE(test_duc);
 
@@ -58,6 +63,8 @@ void test_duc_block(const duc_block_control::reg_addrs_t& ver)
 
     BOOST_REQUIRE(duc_reg_iface->write_memory.count(ver.interp_addr));
     BOOST_CHECK_EQUAL(duc_reg_iface->write_memory.at(ver.interp_addr), 2 << 8 | 5);
+    BOOST_REQUIRE(duc_reg_iface->write_memory.count(ver.time_incr_addr));
+    BOOST_CHECK_EQUAL(duc_reg_iface->write_memory.at(ver.time_incr_addr), expected_spc);
     BOOST_REQUIRE(duc_reg_iface->write_memory.count(ver.scale_iq_addr));
     // CIC gain is 5^(4-1)=125, normalized by 128 in the FPGA.
     constexpr uint32_t EXPECTED_SCALE_IQ = 33554;
@@ -91,6 +98,8 @@ void test_duc_block(const duc_block_control::reg_addrs_t& ver)
         "scaling", 1.0, {res_source_info::INPUT_EDGE, 0});
     mock_sink_term.set_edge_property<double>(
         "samp_rate", DEFAULT_RATE, {res_source_info::INPUT_EDGE, 0});
+    mock_sink_term.set_edge_property<double>(
+        "tick_rate", DEFAULT_RATE, {res_source_info::INPUT_EDGE, 0});
 
 #define CHECK_OUTPUT_RATE(req_rate)                                         \
     BOOST_REQUIRE_CLOSE(mock_sink_term.get_edge_property<double>(           \
@@ -110,6 +119,7 @@ void test_duc_block(const duc_block_control::reg_addrs_t& ver)
     // change it w.r.t. to the previous setting
     test_duc->set_property<int>("interp", TEST_INTERP, 0);
     BOOST_CHECK_EQUAL(test_duc->get_property<int>("interp", 0), TEST_INTERP);
+    BOOST_CHECK_EQUAL(duc_reg_iface->write_memory.at(ver.time_incr_addr), expected_spc);
     BOOST_CHECK(mock_source_term.get_edge_property<double>(
                     "samp_rate", {res_source_info::OUTPUT_EDGE, 0})
                     * TEST_INTERP

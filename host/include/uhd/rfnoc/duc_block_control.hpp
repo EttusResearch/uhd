@@ -562,6 +562,7 @@ public:
         uint16_t minor_compat;
         uint32_t num_hb;
         uint32_t cic_max_interp;
+        std::optional<uint32_t> spc;
         std::optional<uint32_t> n_addr;
         std::optional<uint32_t> m_addr;
         std::optional<uint32_t> config_addr;

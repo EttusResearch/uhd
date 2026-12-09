@@ -40,6 +40,7 @@ constexpr uint32_t MS_PORT_DDS      = MS_PORT_BASE + 0x200;
 // MS shared registers (same for all channels)
 constexpr uint32_t MS_NUM_HB_ADDR         = 0x04;
 constexpr uint32_t MS_CIC_MAX_INTERP_ADDR = 0x08;
+constexpr uint32_t MS_SPC_ADDR            = 0x0C;
 // MS Sample rate conversion registers (per-channel)
 constexpr uint32_t MS_INTERP_ADDR   = 0x00;
 constexpr uint32_t MS_SCALE_IQ_ADDR = 0x08;
@@ -61,6 +62,7 @@ const duc_block_control::reg_addrs_t duc_block_control::REG_ADDRS_V0 = {
     .minor_compat   = 1,
     .num_hb         = 8,
     .cic_max_interp = 16,
+    .spc            = std::nullopt,
     .n_addr         = 128 * 8,
     .m_addr         = 129 * 8,
     .config_addr    = 130 * 8,
@@ -76,6 +78,7 @@ const duc_block_control::reg_addrs_t duc_block_control::REG_ADDRS_V1 = {
     .minor_compat   = 0,
     .num_hb         = MS_DUC_BASE + MS_NUM_HB_ADDR,
     .cic_max_interp = MS_DUC_BASE + MS_CIC_MAX_INTERP_ADDR,
+    .spc            = MS_DUC_BASE + MS_SPC_ADDR,
     .n_addr         = std::nullopt,
     .m_addr         = std::nullopt,
     .config_addr    = std::nullopt, // not present in V1
@@ -94,6 +97,7 @@ public:
         _reg_addrs(_fpga_compat.get_major() == 1 ? REG_ADDRS_V1 : REG_ADDRS_V0),
         _num_halfbands(regs().peek32(_reg_addrs.num_hb)),
         _cic_max_interp(regs().peek32(_reg_addrs.cic_max_interp)),
+        _spc(_reg_addrs.spc ? regs().peek32(*_reg_addrs.spc) : 1),
         _residual_scaling(get_num_input_ports(), DEFAULT_SCALING)
     {
         UHD_ASSERT_THROW(get_num_input_ports() == get_num_output_ports());
@@ -631,10 +635,15 @@ private:
             _duc_reg_iface.poke32(*_reg_addrs.n_addr, 1, chan);
         }
 
-        // Configure the time increment for each output sample
-        _duc_reg_iface.poke32(_reg_addrs.time_incr_addr,
-            uint32_t(get_tick_rate() / get_output_rate(chan)),
-            chan);
+        // Configure the time increment for each output word containing _spc samples.
+        // If tick_rate has not propagated yet (e.g. before graph commit), fall back
+        // to _spc (equivalent to tick_rate == output_rate).
+        const uint32_t time_incr =
+            (get_tick_rate() > 0.0 && get_output_rate(chan) > 0.0)
+                ? static_cast<uint32_t>(
+                    std::llround(get_tick_rate() / get_output_rate(chan) * _spc))
+                : static_cast<uint32_t>(_spc);
+        _duc_reg_iface.poke32(_reg_addrs.time_incr_addr, time_incr, chan);
 
         if (cic_interp > 1 and hb_enable == 0) {
             RFNOC_LOG_WARNING(
@@ -711,6 +720,8 @@ private:
     const size_t _num_halfbands;
     //! Max CIC interpolation
     const size_t _cic_max_interp;
+    //! Samples per clock cycle (1 for legacy, read from REG_SPC for multisample)
+    const uint32_t _spc;
 
     //! List of valid interpolation values
     uhd::meta_range_t _valid_interps;

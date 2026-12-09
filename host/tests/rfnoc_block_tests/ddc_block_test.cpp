@@ -51,8 +51,10 @@ void run_ddc_block_test(const ddc_block_control::reg_addrs_t& reg_addrs)
         uint32_t(reg_addrs.major_compat) << 16 | reg_addrs.minor_compat;
     ddc_reg_iface->read_memory[reg_addrs.rb_num_hb]        = num_hb;
     ddc_reg_iface->read_memory[reg_addrs.rb_cic_max_decim] = max_cic;
+    constexpr uint32_t test_spc                            = 2;
+    const uint32_t expected_spc = reg_addrs.rb_spc ? test_spc : 1;
     if (reg_addrs.rb_spc) {
-        ddc_reg_iface->read_memory[*reg_addrs.rb_spc] = 1;
+        ddc_reg_iface->read_memory[*reg_addrs.rb_spc] = test_spc;
     }
     auto test_ddc = block_container.get_block<ddc_block_control>();
     BOOST_REQUIRE(test_ddc);
@@ -65,6 +67,9 @@ void run_ddc_block_test(const ddc_block_control::reg_addrs_t& reg_addrs)
     BOOST_REQUIRE(ddc_reg_iface->write_memory.count(reg_addrs.sr_decim_addr));
     BOOST_CHECK_EQUAL(
         ddc_reg_iface->write_memory.at(reg_addrs.sr_decim_addr), 2 << 8 | 5);
+    BOOST_REQUIRE(ddc_reg_iface->write_memory.count(reg_addrs.sr_time_incr_addr));
+    BOOST_CHECK_EQUAL(ddc_reg_iface->write_memory.at(reg_addrs.sr_time_incr_addr),
+        TEST_DECIM * expected_spc);
     BOOST_REQUIRE(ddc_reg_iface->write_memory.count(reg_addrs.sr_scale_iq_addr));
     const uint32_t expected_scale = reg_addrs.rb_spc ? 53687 : 26844;
     BOOST_CHECK_EQUAL(
@@ -89,6 +94,8 @@ void run_ddc_block_test(const ddc_block_control::reg_addrs_t& reg_addrs)
         "scaling", 1.0, {res_source_info::OUTPUT_EDGE, 0});
     mock_source_term.set_edge_property<double>(
         "samp_rate", DEFAULT_RATE, {res_source_info::OUTPUT_EDGE, 0});
+    mock_source_term.set_edge_property<double>(
+        "tick_rate", DEFAULT_RATE, {res_source_info::OUTPUT_EDGE, 0});
     constexpr size_t NEW_MTU = 4000;
     mock_source_term.set_edge_property<size_t>(
         "mtu", NEW_MTU, {res_source_info::OUTPUT_EDGE, 0});
@@ -111,6 +118,16 @@ void run_ddc_block_test(const ddc_block_control::reg_addrs_t& reg_addrs)
     // change it w.r.t. to the previous setting
     test_ddc->set_property<int>("decim", TEST_DECIM, 0);
     BOOST_CHECK_EQUAL(test_ddc->get_property<int>("decim", 0), TEST_DECIM);
+    BOOST_CHECK_EQUAL(ddc_reg_iface->write_memory.at(reg_addrs.sr_time_incr_addr),
+        TEST_DECIM * expected_spc);
+    // Changing decimation after tick_rate propagation must immediately write
+    // the new time_incr rather than using the stale output rate.
+    test_ddc->set_output_rate(DEFAULT_RATE / 4, 0);
+    BOOST_CHECK_EQUAL(
+        ddc_reg_iface->write_memory.at(reg_addrs.sr_time_incr_addr), 4 * expected_spc);
+    test_ddc->set_property<int>("decim", TEST_DECIM, 0);
+    BOOST_CHECK_EQUAL(ddc_reg_iface->write_memory.at(reg_addrs.sr_time_incr_addr),
+        TEST_DECIM * expected_spc);
     BOOST_CHECK(mock_source_term.get_edge_property<double>(
                     "samp_rate", {res_source_info::OUTPUT_EDGE, 0})
                 == mock_sink_term.get_edge_property<double>(
