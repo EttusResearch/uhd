@@ -280,6 +280,32 @@ module x300_core #(
    localparam NUM_CHANNELS = NUM_CHANNELS_PER_RADIO * NUM_RADIOS;
    localparam NUM_CHANNELS_PER_DBOARD = NUM_CHANNELS_PER_RADIO;
 
+   // Daughter board I/O
+   wire [31:0] leds[0:NUM_DBOARDS-1];
+   wire [31:0] fp_gpio_r_in[0:NUM_DBOARDS-1], fp_gpio_r_out[0:NUM_DBOARDS-1], fp_gpio_r_ddr[0:NUM_DBOARDS-1];
+   wire [31:0] db_gpio_in[0:NUM_DBOARDS-1], db_gpio_out[0:NUM_DBOARDS-1], db_gpio_ddr[0:NUM_DBOARDS-1];
+   wire [31:0] misc_outs[0:NUM_DBOARDS-1];
+   reg  [31:0] misc_ins[0:NUM_DBOARDS-1];
+   wire [24:0] sr_fp_gpio_src, fp_gpio_src;
+   wire [7:0]  sen[0:NUM_DBOARDS-1];
+   wire        sclk[0:NUM_DBOARDS-1], mosi[0:NUM_DBOARDS-1], miso[0:NUM_DBOARDS-1];
+   wire        rx_running[0:NUM_CHANNELS-1], tx_running[0:NUM_CHANNELS-1];
+   wire [63:0] rx_data_in_r[0:NUM_DBOARDS-1], rx_data_r[0:NUM_DBOARDS-1];
+   wire [63:0] tx_data_r[0:NUM_DBOARDS-1], tx_data_out_r[0:NUM_DBOARDS-1];
+   wire [1:0]  rx_stb_r[0:NUM_DBOARDS-1], tx_stb_r[0:NUM_DBOARDS-1];
+
+   // Data
+   wire [31:0] rx_data_in[0:NUM_CHANNELS-1], rx_data[0:NUM_CHANNELS-1];
+   wire [31:0] tx_data[0:NUM_CHANNELS-1], tx_data_out[0:NUM_CHANNELS-1];
+   wire        rx_stb[0:NUM_CHANNELS-1], tx_stb[0:NUM_CHANNELS-1];
+   wire        db_fe_set_stb[0:NUM_DBOARDS-1];
+   wire [7:0]  db_fe_set_addr[0:NUM_DBOARDS-1];
+   wire [31:0] db_fe_set_data[0:NUM_DBOARDS-1];
+   wire        db_fe_rb_stb[0:NUM_DBOARDS-1];
+   wire [7:0]  db_fe_rb_addr[0:NUM_DBOARDS-1];
+   wire [63:0] db_fe_rb_data[0:NUM_DBOARDS-1];
+   wire        unused_clock_control;
+
    bus_int #(
       .NUM_RADIOS(NUM_RADIOS),
       .NUM_CHANNELS_PER_RADIO(NUM_CHANNELS_PER_RADIO),
@@ -330,7 +356,7 @@ module x300_core #(
       .user_fp_gpio_ddr(user_fp_gpio_ddr),
       //clocky locky misc
       .clock_status({misc_clock_status, pps_detect, LMK_Holdover, LMK_Lock, LMK_Status}),
-      .clock_control({1'b0, clock_misc_opt[1:0], pps_out_enb, pps_select[1:0], clock_ref_sel[1:0]}),
+      .clock_control({unused_clock_control, clock_misc_opt[1:0], pps_out_enb, pps_select[1:0], clock_ref_sel[1:0]}),
       .ref_freq(ref_freq), .ref_freq_changed(ref_freq_changed),
       // Eth0
       .sfp0_tx_tdata(sfp0_tx_tdata), .sfp0_tx_tuser(sfp0_tx_tuser), .sfp0_tx_tlast(sfp0_tx_tlast),
@@ -538,33 +564,6 @@ module x300_core #(
    // Radios
    //
    /////////////////////////////////////////////////////////////////////////////////////////////
-
-   // Daughter board I/O
-   wire [31:0] leds[0:NUM_DBOARDS-1];
-   wire [31:0] fp_gpio_r_in[0:NUM_DBOARDS-1], fp_gpio_r_out[0:NUM_DBOARDS-1], fp_gpio_r_ddr[0:NUM_DBOARDS-1];
-   wire [31:0] db_gpio_in[0:NUM_DBOARDS-1], db_gpio_out[0:NUM_DBOARDS-1], db_gpio_ddr[0:NUM_DBOARDS-1];
-   wire [31:0] misc_outs[0:NUM_DBOARDS-1];
-   reg  [31:0] misc_ins[0:NUM_DBOARDS-1];
-   wire [24:0] sr_fp_gpio_src, fp_gpio_src;
-   wire [7:0]  sen[0:NUM_DBOARDS-1];
-   wire        sclk[0:NUM_DBOARDS-1], mosi[0:NUM_DBOARDS-1], miso[0:NUM_DBOARDS-1];
-   wire        rx_running[0:NUM_CHANNELS-1], tx_running[0:NUM_CHANNELS-1];
-   wire [63:0] rx_data_in_r[0:NUM_DBOARDS-1], rx_data_r[0:NUM_DBOARDS-1];
-   wire [63:0] tx_data_r[0:NUM_DBOARDS-1], tx_data_out_r[0:NUM_DBOARDS-1];
-   wire [1:0]  rx_stb_r[0:NUM_DBOARDS-1], tx_stb_r[0:NUM_DBOARDS-1];
-
-
-   // Data
-    wire [31:0] rx_data_in[0:NUM_CHANNELS-1], rx_data[0:NUM_CHANNELS-1];
-    wire [31:0] tx_data[0:NUM_CHANNELS-1], tx_data_out[0:NUM_CHANNELS-1];
-    wire        rx_stb[0:NUM_CHANNELS-1], tx_stb[0:NUM_CHANNELS-1];
-    wire        db_fe_set_stb[0:NUM_DBOARDS-1];
-    wire [7:0]  db_fe_set_addr[0:NUM_DBOARDS-1];
-    wire [31:0] db_fe_set_data[0:NUM_DBOARDS-1];
-    wire        db_fe_rb_stb[0:NUM_DBOARDS-1];
-    wire [7:0]  db_fe_rb_addr[0:NUM_DBOARDS-1];
-    wire [63:0] db_fe_rb_data[0:NUM_DBOARDS-1];
-
 
    //------------------------------------
    // Daughterboard Control
