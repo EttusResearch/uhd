@@ -629,24 +629,8 @@ index 3260cb41f..ead8f0445 100644
 +# documentation.
  # This tag requires that the tag GENERATE_HTML is set to YES.
  
- HTML_EXTRA_STYLESHEET  = "@UHD_SOURCE_DIR@/docs/uhd-html.css"
-@@ -1231,9 +1364,22 @@ HTML_EXTRA_STYLESHEET  =
- 
- HTML_EXTRA_FILES       = @DOXYGEN_EXTRA_FILES@
- 
-+# The HTML_COLORSTYLE tag can be used to specify if the generated HTML output
-+# should be rendered with a dark or light theme.
-+# Possible values are: LIGHT always generate light mode output, DARK always
-+# generate dark mode output, AUTO_LIGHT automatically set the mode according to
-+# the user preference, use light mode if no preference is set (the default),
-+# AUTO_DARK automatically set the mode according to the user preference, use
-+# dark mode if no preference is set and TOGGLE allow to user to switch between
-+# light and dark mode via a button.
-+# The default value is: AUTO_LIGHT.
-+# This tag requires that the tag GENERATE_HTML is set to YES.
-+
-+HTML_COLORSTYLE        = AUTO_LIGHT
-+
+ HTML_EXTRA_STYLESHEET  = "@UHD_SOURCE_DIR@/docs/doxygen-awesome.css" \
+@@ -1251,6 +1384,6 @@ HTML_COLORSTYLE        = LIGHT
  # The HTML_COLORSTYLE_HUE tag controls the color of the HTML output. Doxygen
  # will adjust the colors in the style sheet and background images according to
 -# this color. Hue is specified as an angle on a colorwheel, see
@@ -655,7 +639,7 @@ index 3260cb41f..ead8f0445 100644
  # 0 represents red, 60 is yellow, 120 is green, 180 is cyan, 240 is blue, 300
  # purple, and 360 is red again.
 @@ -1243,7 +1389,7 @@ HTML_EXTRA_FILES       =
- HTML_COLORSTYLE_HUE    = 92
+ HTML_COLORSTYLE_HUE    = 151
  
  # The HTML_COLORSTYLE_SAT tag controls the purity (or saturation) of the colors
 -# in the HTML output. For a value of 0 the output will use grayscales only. A
@@ -665,7 +649,7 @@ index 3260cb41f..ead8f0445 100644
  # This tag requires that the tag GENERATE_HTML is set to YES.
 @@ -1261,15 +1407,6 @@ HTML_COLORSTYLE_SAT    = 31
  
- HTML_COLORSTYLE_GAMMA  = 65
+ HTML_COLORSTYLE_GAMMA  = 100
  
 -# If the HTML_TIMESTAMP tag is set to YES then the footer of each generated HTML
 -# page will contain the date and time when the page was generated. Setting this
@@ -835,7 +819,7 @@ index 3260cb41f..ead8f0445 100644
  # This tag requires that the tag GENERATE_QHP is set to YES.
  
  QHG_LOCATION           =
-@@ -1513,16 +1675,28 @@ DISABLE_INDEX          = YES
+@@ -1513,16 +1675,16 @@ DISABLE_INDEX          = YES
  # to work a browser that supports JavaScript, DHTML, CSS and frames is required
  # (i.e. any modern browser). Windows users are probably better off using the
  # HTML help feature. Via custom style sheets (see HTML_EXTRA_STYLESHEET) one can
@@ -854,18 +838,6 @@ index 3260cb41f..ead8f0445 100644
  
  GENERATE_TREEVIEW      = YES
  
-+# When both GENERATE_TREEVIEW and DISABLE_INDEX are set to YES, then the
-+# FULL_SIDEBAR option determines if the side bar is limited to only the treeview
-+# area (value NO) or if it should extend to the full height of the window (value
-+# YES). Setting this to YES gives a layout similar to
-+# https://docs.readthedocs.io with more room for contents, but less room for the
-+# project logo, title, and description. If either GENERATE_TREEVIEW or
-+# DISABLE_INDEX is set to NO, this option has no effect.
-+# The default value is: NO.
-+# This tag requires that the tag GENERATE_HTML is set to YES.
-+
-+FULL_SIDEBAR           = NO
-+
  # The ENUM_VALUES_PER_LINE tag can be used to set the number of enum values that
  # doxygen will group on one line in the generated HTML documentation.
  #

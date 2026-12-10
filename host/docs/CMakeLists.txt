@@ -110,6 +110,12 @@ if (NOT Doxygen_FOUND)
   message(STATUS "Doxygen not found - skipping API/Doxygen and Manual components.")
   return()
 endif()
+if(DOXYGEN_VERSION VERSION_GREATER_EQUAL "1.10.0")
+  set(DOXYGEN_HTML_COPY_CLIPBOARD "HTML_COPY_CLIPBOARD = NO")
+endif()
+if(DOXYGEN_VERSION VERSION_GREATER_EQUAL "1.14.0")
+  set(DOXYGEN_PAGE_OUTLINE_PANEL "PAGE_OUTLINE_PANEL = NO")
+endif()
 set(ENABLE_MANUAL_OR_DOXYGEN false)
 
 ########################################################################
@@ -176,6 +182,10 @@ if(ENABLE_MANUAL_OR_DOXYGEN)
     endif(ENABLE_DOXYGEN_SHORTNAMES)
 
     file(GLOB DOXYGEN_EXTRA_FILES "${CMAKE_CURRENT_SOURCE_DIR}/res/app_notes/*.pdf")
+    list(APPEND DOXYGEN_EXTRA_FILES
+         "${CMAKE_CURRENT_SOURCE_DIR}/doxygen-awesome-fragment-copy-button.js"
+         "${CMAKE_CURRENT_SOURCE_DIR}/doxygen-awesome-interactive-toc.js"
+         "${CMAKE_CURRENT_SOURCE_DIR}/doxygen-awesome-paragraph-link.js")
     string(REPLACE ";" " " DOXYGEN_EXTRA_FILES "${DOXYGEN_EXTRA_FILES}")
 
     configure_file(
@@ -193,7 +203,13 @@ if(ENABLE_MANUAL_OR_DOXYGEN)
         OUTPUT ${CMAKE_CURRENT_BINARY_DIR_DOXYGEN}
         DEPENDS ${DOXYGEN_DEPENDENCIES}
                 "${CMAKE_CURRENT_BINARY_DIR}/Doxyfile"
-                "${CMAKE_CURRENT_SOURCE_DIR}/uhd-html.css"
+                "${CMAKE_CURRENT_SOURCE_DIR}/doxygen-awesome.css"
+                "${CMAKE_CURRENT_SOURCE_DIR}/doxygen-awesome-sidebar-only.css"
+                "${CMAKE_CURRENT_SOURCE_DIR}/uhd-html-awesome.css"
+                "${CMAKE_CURRENT_SOURCE_DIR}/doxygen-awesome-fragment-copy-button.js"
+                "${CMAKE_CURRENT_SOURCE_DIR}/doxygen-awesome-interactive-toc.js"
+                "${CMAKE_CURRENT_SOURCE_DIR}/doxygen-awesome-paragraph-link.js"
+                "${CMAKE_CURRENT_SOURCE_DIR}/uhd-html-header.html"
         COMMAND ${DOXYGEN_EXECUTABLE} ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile
         COMMAND ${CMAKE_COMMAND} -E touch ${CMAKE_CURRENT_BINARY_DIR_DOXYGEN}
         COMMENT "Generating documentation with doxygen"
