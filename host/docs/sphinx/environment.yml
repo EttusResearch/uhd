@@ -7,4 +7,5 @@ dependencies:
   - pip
   - cmake
   - compilers
+  - doxygen=1.9.8
   - sphinx=5.3

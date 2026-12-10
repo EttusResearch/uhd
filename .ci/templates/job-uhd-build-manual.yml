@@ -19,7 +19,7 @@ jobs:
     # Define the ManualBuilders variable as subset of dockerImageMatrixLin that is
     # defined in ../uhd-build-docker-container.yml, to include select Ubuntu version.
     # The ReadTheDocs builder version is defined in ../../.readthedocs.yaml.
-    ManualBuilders: "{'Ubuntu-2204-builder':{'buildOSName':'ubuntu2204','dockerImageName':'uhd-builder-ubuntu2204','ubuntuReleaseName':'jammy'}}"
+    ManualBuilders: "{'Ubuntu-2604-builder':{'buildOSName':'ubuntu2604','dockerImageName':'uhd-builder-ubuntu2604','ubuntuReleaseName':'resolute'}}"
   pool:
     name: Drivers-NIBuildFarm-RFMIBUILD
     demands:
@@ -79,7 +79,7 @@ jobs:
       python3 -m sphinx -T -b html -d _build/doctrees -D language=en . $READTHEDOCS_OUTPUT/html 2>&1 | tee  $READTHEDOCS_OUTPUT/sphinx.log
       # Validate build output via common Python script
       additional_args=()
-      if [ "$(buildOSName)" = "ubuntu2204" ]; then
+      if [ "$(buildOSName)" = "ubuntu2604" ]; then
           # Treat warnings as errors only for the Ubuntu version we use for ReadTheDocs builds,
           # to simulate the ReadTheDocs build environment as closely as possible
           # (BuildOS for ReadTheDocs is defined in ../../.readthedocs.yaml).
