@@ -915,7 +915,7 @@ module b310
   assign LED_CLK_STS_GRN     = LMK32_STATUS; // LMK32 lock status
 
 
-  `include "../regmap/core_regs_regmap_utils.vh"
+  `include "regmap/core_regs_regmap_utils.vh"
   // MISC SPI fanout
   //-----------------------------------------
   assign LMK053_MOSI = clocking_spi_mosi;
