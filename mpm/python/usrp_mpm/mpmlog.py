@@ -33,13 +33,11 @@ for example when MPM runs as a systemd service and stdout/stderr are captured.
 In that case, two entries are expected; ``[usrp-audit]`` identifies the
 security-event copy.
 
-Settings are read from ``/etc/uhd/mpm.conf`` at MPM startup. The default
-security-event settings are enabled, with journald as the target. Set
-``security_event_logging_enabled=false`` to disable the security-event path, or
-set ``security_event_logging_target=stderr`` to select stderr explicitly.
-Diagnostic settings such as ``log_level`` remain independent. A successful
-logging call does not guarantee durable persistence; that depends on the
-configured destination and system logging setup.
+Settings are read from ``/etc/uhd/mpm.conf`` at MPM startup. Security-event
+logging is enabled by default. Set ``security_event_logging_enabled=false`` to
+disable the security-event path. Diagnostic settings such as ``log_level``
+remain independent. A successful logging call does not guarantee durable
+persistence; that depends on the destination and system logging setup.
 
 Examples::
 
@@ -144,8 +142,6 @@ def get_main_logger(
     use_logbuf=True,
     console_color=True,
     log_default_delta=0,
-    use_security_console=None,
-    use_security_journal=None,
 ):
     """
     Returns the top-level logger object. This is the only API call from this
@@ -180,43 +176,32 @@ def get_main_logger(
     from usrp_mpm import prefs
 
     mpm_prefs = prefs.get_prefs()
-    target = mpm_prefs.get_security_event_logging_target()
-    if use_security_console is None:
-        use_security_console = target == "stderr"
-    if use_security_journal is None:
-        use_security_journal = target == "journal"
-    if use_security_journal:
-        try:
-            from systemd.journal import JournalHandler
+    try:
+        from systemd.journal import JournalHandler
 
-            handler = JournalHandler(SYSLOG_IDENTIFIER="usrp_hwd", UHD_SECURITY_EVENT="1")
-        except Exception as error:  # pylint: disable=broad-except
-            LOGGER.warning(
-                "Security-event journald handler unavailable (%s); attempting syslog fallback",
-                type(error).__name__,
-            )
-            try:
-                handler = _make_syslog_security_handler()
-            except Exception as syslog_error:  # pylint: disable=broad-except
-                LOGGER.warning(
-                    "Security-event syslog handler unavailable (%s); falling back to stderr",
-                    type(syslog_error).__name__,
-                )
-                use_security_console = True
-            else:
-                LOGGER.security_event_handlers.append(handler)
-        else:
-            handler.setFormatter(logging.Formatter("[%(name)s] [usrp-audit] %(message)s"))
-            handler.setLevel(TRACE)
-            LOGGER.security_event_handlers.append(handler)
-    if use_security_console:
-        # Include the source logger name for identifying the security-event producer.
-        handler = logging.StreamHandler()
-        handler.setFormatter(
-            logging.Formatter("[%(name)s] [usrp-audit] UHD_SECURITY_EVENT=1 %(message)s")
+        handler = JournalHandler(SYSLOG_IDENTIFIER="usrp_hwd", UHD_SECURITY_EVENT="1")
+    except Exception as error:  # pylint: disable=broad-except
+        LOGGER.warning(
+            "Security-event journald handler unavailable (%s); attempting syslog fallback",
+            type(error).__name__,
         )
+        try:
+            handler = _make_syslog_security_handler()
+        except Exception as syslog_error:  # pylint: disable=broad-except
+            LOGGER.warning(
+                "Security-event syslog handler unavailable (%s); falling back to stderr",
+                type(syslog_error).__name__,
+            )
+            # Include the source logger name for identifying the security-event producer.
+            handler = logging.StreamHandler()
+            handler.setFormatter(
+                logging.Formatter("[%(name)s] [usrp-audit] UHD_SECURITY_EVENT=1 %(message)s")
+            )
+            handler.setLevel(TRACE)
+    else:
+        handler.setFormatter(logging.Formatter("[%(name)s] [usrp-audit] %(message)s"))
         handler.setLevel(TRACE)
-        LOGGER.security_event_handlers.append(handler)
+    LOGGER.security_event_handlers.append(handler)
 
     # Set default level:
     default_log_level = int(min(mpm_prefs.get_log_level() - log_default_delta * 10, CRITICAL))

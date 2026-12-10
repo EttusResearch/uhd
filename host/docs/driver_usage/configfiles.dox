@@ -93,9 +93,8 @@ log_level=info
 ; Number of log records to buffer for the next get_log_buf() API call
 log_buf_size=100
 ; Enable security-event logging independently from the diagnostic log level
+; Events go to journald, falling back to syslog and then stderr if setup fails
 security_event_logging_enabled=true
-; Security-event destination: journal by default, then syslog, then stderr if unavailable
-security_event_logging_target=journal
 
 ; Device-specific behaviour is set here. This allows having the same file for
 ; different device types, e.g., when a fleet of different devices are

@@ -19,7 +19,6 @@ MPM_DEFAULT_CONFFILE_PATH = "/etc/uhd/mpm.conf"
 MPM_DEFAULT_LOG_LEVEL = "info"
 MPM_DEFAULT_LOG_BUF_SIZE = 100  # Number of log records to buf
 MPM_DEFAULT_SECURITY_EVENT_LOGGING_ENABLED = True
-MPM_DEFAULT_SECURITY_EVENT_LOGGING_TARGET = "journal"
 
 
 # ConfigParser has too many parents for PyLint's liking, but we don't control
@@ -45,7 +44,6 @@ class _MPMPrefs(configparser.ConfigParser):
             "log_level": MPM_DEFAULT_LOG_LEVEL,
             "log_buf_size": MPM_DEFAULT_LOG_BUF_SIZE,
             "security_event_logging_enabled": MPM_DEFAULT_SECURITY_EVENT_LOGGING_ENABLED,
-            "security_event_logging_target": MPM_DEFAULT_SECURITY_EVENT_LOGGING_TARGET,
         },
         "overrides": {
             "override_db_pids": "",
@@ -60,14 +58,6 @@ class _MPMPrefs(configparser.ConfigParser):
             self.read(MPM_DEFAULT_CONFFILE_PATH)
         except configparser.Error as ex:
             self._errors.append("Config file parsing error: {}".format(str(ex)))
-
-    def get_security_event_logging_target(self):
-        """Return the configured security-event destination, falling back safely."""
-        target = self.get("mpm", "security_event_logging_target").strip().lower()
-        if target not in ("stderr", "journal"):
-            self._errors.append("Invalid security-event logging target: {}".format(target))
-            return MPM_DEFAULT_SECURITY_EVENT_LOGGING_TARGET
-        return target
 
     def get_log_level(self):
         """

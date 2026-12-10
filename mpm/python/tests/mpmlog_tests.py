@@ -46,7 +46,6 @@ class TestMpmSecurityLogging(unittest.TestCase):
                     "log_buf_size": "10",
                     "log_level": "info",
                     "security_event_logging_enabled": "true",
-                    "security_event_logging_target": "journal",
                 }
             }
         )
@@ -199,31 +198,27 @@ class TestMpmSecurityLogging(unittest.TestCase):
             self.assertEqual(record.lineno, expected_line)
             self.assertEqual(record.funcName, "test_explicit_stacklevel_matches_both_routes")
 
-    def test_journal_target_preference_from_config(self):
+    def test_security_logging_enabled_preference_from_config(self):
         from usrp_mpm.prefs import _MPMPrefs
 
-        config_data = (
-            "[mpm]\nsecurity_event_logging_enabled=true\n" "security_event_logging_target=journal\n"
-        )
+        config_data = "[mpm]\nsecurity_event_logging_enabled=false\n"
         with patch("builtins.open", mock_open(read_data=config_data)):
             prefs = _MPMPrefs()
 
-        self.assertEqual(prefs.get_security_event_logging_target(), "journal")
-        self.assertTrue(prefs.getboolean("mpm", "security_event_logging_enabled"))
+        self.assertFalse(prefs.getboolean("mpm", "security_event_logging_enabled"))
 
-    def test_journal_is_the_default_security_event_target(self):
+    def test_security_logging_enabled_by_default(self):
         from usrp_mpm.prefs import _MPMPrefs
 
         with patch.object(_MPMPrefs, "read", return_value=[]):
             prefs = _MPMPrefs()
-        self.assertEqual(prefs.get_security_event_logging_target(), "journal")
+        self.assertTrue(prefs.getboolean("mpm", "security_event_logging_enabled"))
 
     def test_journal_handler_initialization_failure_falls_back_to_stderr(self):
         journal_module = types.ModuleType("systemd.journal")
         journal_module.JournalHandler = MagicMock(side_effect=OSError("unavailable"))
         systemd_module = types.ModuleType("systemd")
         systemd_module.__path__ = []
-        self.prefs.get_security_event_logging_target = lambda: "journal"
         self.prefs.get_log_level = lambda: logging.INFO
         self.prefs.get_log_errors = lambda: []
 
@@ -288,7 +283,6 @@ class TestMpmSecurityLogging(unittest.TestCase):
         systemd_module = types.ModuleType("systemd")
         systemd_module.__path__ = []
         syslog_handler = CaptureHandler("syslog")
-        self.prefs.get_security_event_logging_target = lambda: "journal"
         self.prefs.get_log_level = lambda: logging.INFO
         self.prefs.get_log_errors = lambda: []
 
@@ -319,7 +313,6 @@ class TestMpmSecurityLogging(unittest.TestCase):
         journal_module.JournalHandler = MagicMock(return_value=journal_handler)
         systemd_module = types.ModuleType("systemd")
         systemd_module.__path__ = []
-        self.prefs.get_security_event_logging_target = lambda: "journal"
         self.prefs.get_log_level = lambda: logging.INFO
         self.prefs.get_log_errors = lambda: []
 
