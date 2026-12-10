@@ -295,7 +295,7 @@ module x4xx (
   `ifdef RFNOC_IMAGE_CORE_HDR
     `include `"`RFNOC_IMAGE_CORE_HDR`"
   `else
-    ERROR_RFNOC_IMAGE_CORE_HDR_not_defined();
+    $error("RFNOC_IMAGE_CORE_HDR must be defined!");
     `define CHDR_WIDTH     64
     `define RFNOC_PROTOVER { 8'd1, 8'd0 }
   `endif
@@ -305,7 +305,7 @@ module x4xx (
     localparam RF_BANDWIDTH = `RF_BW;  // RF Bandwidth (MHz)
   `else
     localparam RF_BANDWIDTH = 100;
-    ERROR_RF_bandwidth_must_be_defined();
+    $error("RF_BW (RF bandwidth) must be defined!");
   `endif
 
   // Determine the samples per cycles and which RF core to use
@@ -339,9 +339,10 @@ module x4xx (
     localparam RADIO_SPC = 8;
     localparam RFDC_SPC  = 8;
   `else
-    ERROR_RF_CORE_must_be_defined();
+    $error("RF_CORE must be defined!");
     localparam RF_CORE   = "100M";
     localparam RADIO_SPC = 1;
+    localparam RFDC_SPC  = 8;
   `endif
 
   localparam NUM_DBOARDS = 2;
@@ -876,6 +877,10 @@ module x4xx (
     localparam NUM_CH_PER_DB = 4;
   `elsif X420
     localparam NUM_CH_PER_DB = 1;
+  `else
+    // X410 is the implicit default elsewhere in this file (e.g. RFDC port mapping below).
+    $error("Device variant (X410, X420, or X440) must be defined!");
+    localparam NUM_CH_PER_DB = 2;
   `endif
 
   localparam NUM_CHANNELS = NUM_DBOARDS*NUM_CH_PER_DB;
