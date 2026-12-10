@@ -7,6 +7,11 @@
 
 from hwtools.api import vapi
 
+# Device config passed as compile macros (see do_files() below).
+# Change these to lint against a different RF bandwidth / RF core variant.
+RF_BW = 400
+RF_CORE = "RF_CORE_400M"
+
 
 def do_options():
     vapi.set_project_name(name="X410_FPGA", pretty_name="USRP X410 FPGA")
@@ -56,6 +61,10 @@ def do_files():
     vapi.remove_from_fileset("/xsim_proj/")
     vapi.remove_from_fileset(".*lib/rfnoc/.*_tb")
     vapi.remove_from_fileset("pll-v")
+
+    vapi.add_sv_compile_macro("X410", 1)
+    vapi.add_sv_compile_macro("RF_BW", RF_BW)
+    vapi.add_sv_compile_macro(RF_CORE, 1)
 
 
 def do_preparse():

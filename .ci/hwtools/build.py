@@ -10,11 +10,14 @@
 import os
 from hwtools.api import WorkingFolder, cmd
 
-# enumerate the subdirectories
-sub_directories = [d for d in os.listdir() if os.path.isdir(d)]
+# X400-based targets that generate and check register maps via xmlparse
+# (HBX is present when the HBX branch is merged in CI).
+X400_VARIANTS = ("X410", "X420", "X440", "HBX")
 
 # assume the variant is called as the directory
-for variant in sub_directories:
+for variant in X400_VARIANTS:
+    if not os.path.isdir(variant):
+        continue
     with WorkingFolder(variant, delete_and_recreate=False, create_ok=False):
         # check if vsmakesettings.py exists
         if not os.path.isfile("vsmakesettings.py"):

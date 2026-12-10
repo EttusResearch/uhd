@@ -10,6 +10,12 @@ import sys
 
 from hwtools.api import vapi, pathapi, pp
 
+# Device config passed as compile macros (see do_files() below).
+# Mirrors x420_bsp.yml: RF_CORE is derived, not set directly. Setting RF_BW to 200 or 400
+# (anything but 1000) selects the resampler-equipped rf_core_400m_x420 core.
+RF_BW = 1000
+RF_CORE = "RF_CORE_1000M" if RF_BW == 1000 else "RF_CORE_400M"
+
 def do_options():
     vapi.set_project_name(name="X420_FPGA", pretty_name="USRP X420 FPGA")
     vapi.set_top_synth_entity("x4xx")
@@ -73,6 +79,10 @@ def do_files():
                     f"Please copy the HBX files to your workspace by executing the following command: {os.linesep}"
                     f"git restore --source HBX_SOURCE_BRANCH -- {cpld_source_path}")
         sys.exit(1)
+
+    vapi.add_sv_compile_macro("X420", 1)
+    vapi.add_sv_compile_macro("RF_BW", RF_BW)
+    vapi.add_sv_compile_macro(RF_CORE, 1)
 
 def do_preparse():
     pass
