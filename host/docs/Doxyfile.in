@@ -1221,6 +1221,7 @@ HTML_STYLESHEET        =
 
 HTML_EXTRA_STYLESHEET  = "@UHD_SOURCE_DIR@/docs/doxygen-awesome.css" \
                          "@UHD_SOURCE_DIR@/docs/doxygen-awesome-sidebar-only.css" \
+                         "@UHD_SOURCE_DIR@/docs/doxygen-awesome-sidebar-only-darkmode-toggle.css" \
                          "@UHD_SOURCE_DIR@/docs/uhd-html-awesome.css"
 
 # The HTML_EXTRA_FILES tag can be used to specify one or more extra images or

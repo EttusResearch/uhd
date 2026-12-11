@@ -27,6 +27,10 @@ html {
     --side-nav-fixed-width: 335px;
     --side-nav-arrow-opacity: 0.8;
     --side-nav-arrow-hover-opacity: 1;
+    --nav-selected-foreground: var(--primary-color);
+    --nav-arrow-color: var(--primary-color);
+    --logo-background: transparent;
+    --logo-padding: 0px;
     --title-font-size: 18px;
     --top-height: 300px;
 }
@@ -43,11 +47,15 @@ html {
 
 #projectlogo img {
     display: block;
+    box-sizing: border-box;
     width: 100%;
     max-width: 100%;
     max-height: none;
     height: auto;
     margin: 0;
+    padding: var(--logo-padding);
+    background: var(--logo-background);
+    border-radius: var(--border-radius-small);
 }
 
 #projectbrief {
@@ -64,11 +72,15 @@ html {
 
 #nav-tree .arrow,
 #nav-tree .selected .arrow {
-    color: var(--primary-color);
+    color: var(--nav-arrow-color);
 }
 
 #nav-tree span.arrowhead {
-    border-color: var(--primary-color);
+    border-color: var(--nav-arrow-color);
+}
+
+#nav-tree .selected a {
+    color: var(--nav-selected-foreground) !important;
 }
 
 #nav-tree .item:hover,
@@ -157,5 +169,30 @@ html {
         --link-color: #00a66d;
         --menu-selected-background: rgba(0, 128, 83, 0.25);
         --tablehead-background: #263f33;
+        --side-nav-background: #252628;
+        --side-nav-foreground: #e5eeea;
+        --header-background: #252628;
+        --header-foreground: #e5eeea;
+        --nav-selected-foreground: #70dfad;
+        --nav-arrow-color: #70dfad;
+        --logo-background: #fff;
+        --logo-padding: 8px;
     }
+}
+
+html.dark-mode {
+    --primary-color: #00a66d;
+    --primary-dark-color: #00a66d;
+    --primary-light-color: #006441;
+    --link-color: #00a66d;
+    --menu-selected-background: rgba(0, 128, 83, 0.25);
+    --tablehead-background: #263f33;
+    --side-nav-background: #252628;
+    --side-nav-foreground: #e5eeea;
+    --header-background: #252628;
+    --header-foreground: #e5eeea;
+    --nav-selected-foreground: #70dfad;
+    --nav-arrow-color: #70dfad;
+    --logo-background: #fff;
+    --logo-padding: 8px;
 }

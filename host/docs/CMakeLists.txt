@@ -183,6 +183,7 @@ if(ENABLE_MANUAL_OR_DOXYGEN)
 
     file(GLOB DOXYGEN_EXTRA_FILES "${CMAKE_CURRENT_SOURCE_DIR}/res/app_notes/*.pdf")
     list(APPEND DOXYGEN_EXTRA_FILES
+         "${CMAKE_CURRENT_SOURCE_DIR}/doxygen-awesome-darkmode-toggle.js"
          "${CMAKE_CURRENT_SOURCE_DIR}/doxygen-awesome-fragment-copy-button.js"
          "${CMAKE_CURRENT_SOURCE_DIR}/doxygen-awesome-interactive-toc.js"
          "${CMAKE_CURRENT_SOURCE_DIR}/doxygen-awesome-paragraph-link.js")
@@ -205,7 +206,9 @@ if(ENABLE_MANUAL_OR_DOXYGEN)
                 "${CMAKE_CURRENT_BINARY_DIR}/Doxyfile"
                 "${CMAKE_CURRENT_SOURCE_DIR}/doxygen-awesome.css"
                 "${CMAKE_CURRENT_SOURCE_DIR}/doxygen-awesome-sidebar-only.css"
+                "${CMAKE_CURRENT_SOURCE_DIR}/doxygen-awesome-sidebar-only-darkmode-toggle.css"
                 "${CMAKE_CURRENT_SOURCE_DIR}/uhd-html-awesome.css"
+                "${CMAKE_CURRENT_SOURCE_DIR}/doxygen-awesome-darkmode-toggle.js"
                 "${CMAKE_CURRENT_SOURCE_DIR}/doxygen-awesome-fragment-copy-button.js"
                 "${CMAKE_CURRENT_SOURCE_DIR}/doxygen-awesome-interactive-toc.js"
                 "${CMAKE_CURRENT_SOURCE_DIR}/doxygen-awesome-paragraph-link.js"
