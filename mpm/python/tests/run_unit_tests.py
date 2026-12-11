@@ -15,7 +15,7 @@ import unittest
 from compatnum_tests import TestCompatNum
 from eeprom_tests import TestEeprom
 from mpm_utils_tests import TestMpmUtils
-from mpmlog_tests import TestMpmSecurityLogging
+from mpmlog_tests import TestMpmSecurityLogging, TestRpcSecurityEvents
 from pb_utils_tests import (
     TestBuildResponseFromReturnValue,
     TestPopulateMessageFromDict,
@@ -36,6 +36,7 @@ TESTS = {
         TestNet,
         TestMpmUtils,
         TestMpmSecurityLogging,
+        TestRpcSecurityEvents,
         TestEeprom,
         TestCompatNum,
         TestSnakeToCamelcase,

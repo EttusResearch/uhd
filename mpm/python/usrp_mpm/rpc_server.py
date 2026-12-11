@@ -329,11 +329,20 @@ class MPMServer(mpm_server_pb2_grpc.MpmServerServiceServicer):
         Note: context.abort() raises an exception, so this function may not return.
         """
         if "token" not in args:
+            self.log.trace(
+                "RPC access denied: method=%s, peer=%s, reason=missing token",
+                rpc_command,
+                _format_audit_session_id(self.client_host),
+                security_event=True,
+            )
             context.abort(grpc.StatusCode.UNAUTHENTICATED, "Missing token!")
         token = args.pop("token")
         if not self._check_token_valid(token):
             self.log.trace(
-                f"Thwarted attempt to access function `{rpc_command}' with invalid token."
+                "RPC access denied: method=%s, peer=%s, reason=invalid token",
+                rpc_command,
+                _format_audit_session_id(self.client_host),
+                security_event=True,
             )
             context.abort(grpc.StatusCode.UNAUTHENTICATED, "Invalid token")
         return args
@@ -837,11 +846,12 @@ class MPMServer(mpm_server_pb2_grpc.MpmServerServiceServicer):
         error_msg = "Claim timed out acquiring the shared state lock after 1 second."
         self._acquire_or_throw(self._state.lock, error_msg)
         if self._state.claim_status.value:
-            error_msg = "Someone tried to claim this device again (From: {})".format(
-                self.client_host
-            )
-            self.log.warning(error_msg)
             self._state.lock.release()
+            self.log.warning(
+                "Claim rejected: device already claimed (from: %s)",
+                _format_audit_session_id(self.client_host),
+                security_event=True,
+            )
             raise RuntimeError("Double-claim")
         self.log.debug("Claiming from: %s, Session ID: %s", self.client_host, session_id)
         self._state.claim_token.value = bytes(

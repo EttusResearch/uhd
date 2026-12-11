@@ -6,12 +6,16 @@
 """Tests for MPM security-event logging and destination-aware routing."""
 
 import configparser
+import importlib.util
 import logging
 import sys
+import threading
 import types
 import unittest
-from unittest.mock import MagicMock, mock_open, patch
+from contextlib import ExitStack
+from unittest.mock import MagicMock, Mock, mock_open, patch
 
+import usrp_mpm
 from usrp_mpm import mpmlog
 
 
@@ -339,6 +343,148 @@ class TestMpmSecurityLogging(unittest.TestCase):
             journal_handler.format(journal_handler.records[0]),
             "[MPM.security-test] [usrp-audit] claim accepted",
         )
+
+
+class RpcAborted(Exception):
+    """Simulate the exception raised by a gRPC context abort."""
+
+
+class TestRpcSecurityEvents(unittest.TestCase):
+    """Exercise RPC denial logging without a server or RPC runtime dependencies."""
+
+    @classmethod
+    def setUpClass(cls):
+        # Exercise the real RPC methods, but not gRPC transport or protobuf behavior.
+        # Load the real RPC server module under a private name, while replacing
+        # its network/runtime dependencies. This avoids gevent monkey-patching
+        # the test runner and does not require generated protobuf modules.
+        # Resolve the source from the active package (source tree or build tree).
+        rpc_spec = importlib.util.find_spec("usrp_mpm.rpc_server")
+        spec = importlib.util.spec_from_file_location(
+            "usrp_mpm._rpc_security_test", rpc_spec.origin
+        )
+        rpc_server = importlib.util.module_from_spec(spec)
+
+        # Provide only the import-time interfaces used by rpc_server. Its real
+        # methods still run, but no actual gRPC or gevent initialization occurs.
+        grpc = types.ModuleType("grpc")
+        grpc.GenericRpcHandler = object
+        grpc.StatusCode = types.SimpleNamespace(UNAUTHENTICATED=object())
+        grpc._cython = types.ModuleType("grpc._cython")
+        grpc._cython.cygrpc = types.ModuleType("grpc._cython.cygrpc")
+        grpc._cython.cygrpc.init_grpc_gevent = Mock()
+        gevent = types.ModuleType("gevent")
+        gevent.Greenlet = Mock()
+        gevent.monkey = types.SimpleNamespace(patch_all=Mock())
+        gevent.spawn_later = Mock()
+        pb_utils = types.ModuleType("usrp_mpm.pb_utils")
+        pb2 = types.ModuleType("usrp_mpm.mpm_server_pb2")
+        pb2_grpc = types.ModuleType("usrp_mpm.mpm_server_pb2_grpc")
+        pb2_grpc.MpmServerServiceServicer = object
+        mpmutils = types.ModuleType("usrp_mpm.mpmutils")
+        mpmutils.register_chained_signal_handler = Mock()
+        mpmutils.set_proc_title = Mock()
+        # Token validation needs the same string-to-bytes conversion as MPM.
+        mpmutils.to_binary_str = lambda value: (
+            value.encode("utf-8") if isinstance(value, str) else bytes(value)
+        )
+        sys_utils = types.ModuleType("usrp_mpm.sys_utils")
+        sys_utils.net = Mock()
+        sys_utils.watchdog = Mock()
+        modules = {
+            "grpc": grpc,
+            "grpc._cython": grpc._cython,
+            "grpc._cython.cygrpc": grpc._cython.cygrpc,
+            "gevent": gevent,
+            "usrp_mpm.pb_utils": pb_utils,
+            "usrp_mpm.mpm_server_pb2": pb2,
+            "usrp_mpm.mpm_server_pb2_grpc": pb2_grpc,
+            "usrp_mpm.mpmutils": mpmutils,
+            "usrp_mpm.sys_utils": sys_utils,
+        }
+        # Temporarily replace import cache entries and package attributes so
+        # imports resolve to the stubs even if real modules were loaded earlier.
+        # ExitStack restores both after execution, including on import failure.
+        with ExitStack() as stack:
+            stack.enter_context(patch.dict(sys.modules, modules))
+            for name, module in (
+                ("pb_utils", pb_utils),
+                ("mpm_server_pb2", pb2),
+                ("mpm_server_pb2_grpc", pb2_grpc),
+            ):
+                stack.enter_context(patch.object(usrp_mpm, name, module, create=True))
+            spec.loader.exec_module(rpc_server)
+        # Leaving the with block restores the original imports and package attributes.
+        # The privately loaded module retains its stub references for the tests.
+        cls.rpc_server = rpc_server
+        cls.unauthenticated = grpc.StatusCode.UNAUTHENTICATED
+
+    def setUp(self):
+        self.server = self.rpc_server.MPMServer.__new__(self.rpc_server.MPMServer)
+        self.server.log = Mock()
+        self.server._client_info = types.SimpleNamespace(host="192.0.2.10", port=12345)
+        self.server._state = types.SimpleNamespace(
+            claim_status=types.SimpleNamespace(value=True),
+            claim_token=types.SimpleNamespace(value=b"validtoken123456"),
+            lock=threading.Lock(),
+        )
+        self.context = Mock()
+        self.context.abort.side_effect = RpcAborted
+
+    def test_missing_token_is_logged_and_denied(self):
+        with self.assertRaises(RpcAborted):
+            self.server._unpack_args_check_token("Init", {}, self.context)
+
+        self.context.abort.assert_called_once_with(self.unauthenticated, "Missing token!")
+        self.server.log.trace.assert_called_once_with(
+            "RPC access denied: method=%s, peer=%s, reason=missing token",
+            "Init",
+            "192.0.2.10",
+            security_event=True,
+        )
+
+    def test_invalid_token_is_logged_without_token_and_denied(self):
+        token = "bad-secret-token"
+        with self.assertRaises(RpcAborted):
+            self.server._unpack_args_check_token("Init", {"token": token}, self.context)
+
+        self.context.abort.assert_called_once_with(self.unauthenticated, "Invalid token")
+        security_calls = [
+            call for call in self.server.log.trace.call_args_list if call[1].get("security_event")
+        ]
+        self.assertEqual(len(security_calls), 1)
+        self.assertEqual(
+            security_calls[0][0],
+            ("RPC access denied: method=%s, peer=%s, reason=invalid token", "Init", "192.0.2.10"),
+        )
+        self.assertNotIn(token, repr(security_calls[0]))
+
+    def test_valid_token_proceeds_without_security_event(self):
+        result = self.server._unpack_args_check_token(
+            "Init", {"token": "validtoken123456", "value": 42}, self.context
+        )
+
+        self.assertEqual(result, {"value": 42})
+        self.context.abort.assert_not_called()
+        self.assertFalse(
+            any(call[1].get("security_event") for call in self.server.log.trace.call_args_list)
+        )
+
+    def test_double_claim_logs_after_releasing_lock(self):
+        def verify_lock_released(*args, **kwargs):
+            self.assertFalse(self.server._state.lock.locked())
+
+        self.server.log.warning.side_effect = verify_lock_released
+        with self.assertRaisesRegex(RuntimeError, "Double-claim"):
+            self.server.claim("requesting session")
+
+        self.server.log.warning.assert_called_once_with(
+            "Claim rejected: device already claimed (from: %s)",
+            "192.0.2.10",
+            security_event=True,
+        )
+        self.assertTrue(self.server._state.claim_status.value)
+        self.assertEqual(self.server._state.claim_token.value, b"validtoken123456")
 
 
 if __name__ == "__main__":
