@@ -58,9 +58,15 @@ jobs:
           source $AGENT_TEMPDIRECTORY/ac_venv/bin/activate
           set -e
           set -o xtrace
+          TARGET_BRANCH=$PIPELINE_SOURCE_COMMIT
           if [ "$BUILD_REASON" == "PullRequest" ]; then
             EXTRA_ARGS="--github-label-api-endpoint https://oauth2:$OAUTH_TOKEN@api.github.com/repos/$BUILD_REPOSITORY_ID/issues/$SYSTEM_PULLREQUEST_PULLREQUESTNUMBER/labels"
             EXTRA_ARGS="$EXTRA_ARGS --source-branch $SYSTEM_PULLREQUEST_SOURCECOMMITID"
+            TARGET_BRANCH="origin/${SYSTEM_PULLREQUEST_TARGETBRANCH#refs/heads/}"
+            TARGET_BRANCH=$(git rev-parse --verify "${TARGET_BRANCH}^{commit}")
+            echo "Using GitHub PR #$SYSTEM_PULLREQUEST_PULLREQUESTNUMBER as reference (target branch $SYSTEM_PULLREQUEST_TARGETBRANCH, commit $TARGET_BRANCH; source commit $SYSTEM_PULLREQUEST_SOURCECOMMITID)"
+          else
+            echo "Using pipeline $PIPELINE_PIPELINE_NAME / $PIPELINE_RUN_NAME as reference (branch $PIPELINE_SOURCE_BRANCH, commit $PIPELINE_SOURCE_COMMIT)"
           fi
           if [ -n "$ADD_TESTS" ] && [ "$ADD_TESTS" != "none" ]; then
             EXTRA_ARGS="$EXTRA_ARGS --add-test $ADD_TESTS"
@@ -68,9 +74,8 @@ jobs:
           if [ -n "$REMOVE_TESTS" ] && [ "$REMOVE_TESTS" != "none" ]; then
             EXTRA_ARGS="$EXTRA_ARGS --remove-test $REMOVE_TESTS"
           fi
-          echo "Using pipeline $PIPELINE_PIPELINE_NAME / $PIPELINE_RUN_NAME as reference (branch $PIPELINE_SOURCE_BRANCH, commit $PIPELINE_SOURCE_COMMIT)"
           python3 tools/changeset_testlist.py \
-                  --target-branch $PIPELINE_SOURCE_COMMIT \
+                  --target-branch "$TARGET_BRANCH" \
                   --set-azdo-var UhdTestList \
                   --list-tests --verbose $EXTRA_ARGS
         name: gen_testlist
