@@ -327,11 +327,20 @@ private:
 
     enum { STATUS_RUNNING, STATUS_ERROR } _status;
 
+    // Called through managed_buffer::release() when the last reference to a buffer goes,
+    // i.e. from a destructor, often while another exception is unwinding the stack:
+    // an exception leaving here calls std::terminate. When the device is gone, the
+    // submit fails; keep the error in _status instead, so get_buff() returns no buffer
+    // and the caller reports it as a timeout.
     void enqueue_buffer(libusb_zero_copy_mb* mb)
     {
         std::lock_guard<std::mutex> l(_queue_mutex);
         _released.push_back(mb);
-        this->submit_what_we_can();
+        try {
+            this->submit_what_we_can();
+        } catch (const uhd::usb_error& e) {
+            UHD_LOG_ERROR("USB", "Cannot resubmit a transfer: " << e.what());
+        }
         _buff_ready_cond.notify_one();
     }
 
