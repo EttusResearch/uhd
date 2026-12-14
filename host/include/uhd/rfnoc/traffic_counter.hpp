@@ -8,7 +8,6 @@
 #pragma once
 
 #include <uhd/property_tree.hpp>
-#include <uhdlib/utils/narrow.hpp>
 #include <stdint.h>
 #include <type_traits>
 #include <functional>
@@ -59,7 +58,7 @@ public:
                 tree->create<uint64_t>(root_path / "traffic_counter" / counters[i])
                     .set_publisher([this, i, first_counter_offset]() {
                         return _read_reg_fn(
-                            uhd::narrow_cast<uint32_t>(i) + first_counter_offset);
+                            static_cast<uint32_t>(i) + first_counter_offset);
                     });
             }
         }

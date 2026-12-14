@@ -10,7 +10,6 @@
 #include <uhd/rfnoc/register_iface_holder.hpp>
 #include <uhd/types/device_addr.hpp>
 #include <uhd/types/time_spec.hpp>
-#include <uhdlib/utils/narrow.hpp>
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -335,7 +334,7 @@ private:
     inline uint32_t _get_addr(const uint32_t reg_offset, const size_t instance) const
     {
         return _block_base_addr + reg_offset
-               + uhd::narrow_cast<uint32_t>(_block_size * instance);
+               + static_cast<uint32_t>(_block_size * instance);
     }
 
 }; // class multichan_register_iface
