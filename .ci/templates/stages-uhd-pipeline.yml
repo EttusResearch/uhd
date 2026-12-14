@@ -114,7 +114,7 @@ parameters:
 # respository resource below
 - name: grpc_version
   type: string
-  default: "1.51.1"
+  default: "1.76.0"
 # Requested X410 targets (if build_x410 is true)
 - name: x410_targets_matrix
   type: object
@@ -410,7 +410,7 @@ resources:
     type: github
     endpoint: EttusResearch
     name: grpc/grpc
-    ref: refs/tags/v1.51.1
+    ref: refs/tags/v1.76.0
 
 stages:
 ###############################################################################
