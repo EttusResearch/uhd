@@ -23,6 +23,7 @@
 #define UHD_USRP_MULTI_USRP_LO_CONFIG_API
 #define UHD_USRP_MULTI_USRP_TX_LO_CONFIG_API
 #define UHD_USRP_MULTI_USRP_POWER_LEVEL
+#define UHD_USRP_MULTI_USRP_GET_DEVICE_ARGS_API
 
 #include <uhd/config.hpp>
 #include <uhd/device.hpp>
@@ -139,6 +140,10 @@ public:
     /*! Return a reference to the property tree
      */
     virtual uhd::property_tree::sptr get_tree(void) const = 0;
+
+    /*! Return the device arguments used to create this MultiUSRP instance
+     */
+    virtual uhd::device_addr_t get_device_args(void) const = 0;
 
     //! Convenience method to get a RX streamer. See also uhd::device::get_rx_stream().
     virtual rx_streamer::sptr get_rx_stream(const stream_args_t& args) = 0;

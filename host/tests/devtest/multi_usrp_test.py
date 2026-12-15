@@ -448,6 +448,17 @@ def tree_test(usrp):
     return True
 
 
+def device_args_test(usrp, expected_args):
+    """Test get_device_args returns the constructor arguments."""
+    actual = usrp.get_device_args()
+    expected = uhd.types.DeviceAddr(expected_args)
+    assert isinstance(actual, uhd.types.DeviceAddr), f"Expected DeviceAddr, got {type(actual)}"
+    assert (
+        actual == expected
+    ), f"Expected device_args {expected.to_string()!r}, got {actual.to_string()!r}"
+    return True
+
+
 def power_test(usrp, direction, num_chans):
     """Test the power reference API.
 
@@ -515,12 +526,13 @@ def power_test(usrp, direction, num_chans):
     return True
 
 
-def run_api_test(usrp, device_config):
+def run_api_test(usrp, device_config, device_args=""):
     """Name functions to be tested.
 
     usrp -- device object to run tests on
     device_config -- Dictionary that contains further configuration for various
                      tests.
+    device_args -- Device argument string passed to MultiUSRP constructor.
     """
     num_rx_chans = device_config.get("num_rx_channels", usrp.get_rx_num_channels())
     num_tx_chans = device_config.get("num_tx_channels", usrp.get_tx_num_channels())
@@ -672,6 +684,7 @@ def run_api_test(usrp, device_config):
          lambda: filter_test(usrp, "tx", num_rx_chans)),
         (['clear_command_time'], usrp.clear_command_time),
         (['get_tree'], lambda: tree_test(usrp)),
+        (['get_device_args'], lambda: device_args_test(usrp, device_args)),
         (['has_rx_power_reference',
           'set_rx_power_reference',
           'get_rx_power_reference',
@@ -881,7 +894,7 @@ def main():
     usrp = uhd.usrp.MultiUSRP(args.args)
     usrp_type = usrp.get_usrp_rx_info().get("mboard_id")
     device_config = get_device_config(usrp_type, args.device_config)
-    ret_val = run_api_test(usrp, device_config)
+    ret_val = run_api_test(usrp, device_config, args.args)
     if ret_val != 1:
         raise Exception("Python API Tester Received Errors")
     return ret_val

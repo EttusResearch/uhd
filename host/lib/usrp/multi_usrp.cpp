@@ -275,7 +275,8 @@ static double derive_freq_from_xx_subdev_and_dsp(const double xx_sign,
 class multi_usrp_impl : public multi_usrp
 {
 public:
-    multi_usrp_impl(device::sptr dev) : _dev(dev)
+    multi_usrp_impl(device::sptr dev, const device_addr_t& dev_addr)
+        : _dev(dev), _args(dev_addr)
     {
         _tree = _dev->get_tree();
     }
@@ -288,6 +289,11 @@ public:
     uhd::property_tree::sptr get_tree() const override
     {
         return _tree;
+    }
+
+    uhd::device_addr_t get_device_args(void) const override
+    {
+        return _args;
     }
 
     dict<std::string, std::string> get_usrp_rx_info(size_t chan) override
@@ -2486,6 +2492,7 @@ public:
 
 private:
     device::sptr _dev;
+    const device_addr_t _args;
     property_tree::sptr _tree;
 
     //! Container for spp values set in set_rx_spp()
@@ -2782,5 +2789,5 @@ multi_usrp::sptr multi_usrp::make(const device_addr_t& dev_addr)
     if (rfnoc_dev) {
         return rfnoc::detail::make_rfnoc_device(rfnoc_dev, dev_addr);
     }
-    return std::make_shared<multi_usrp_impl>(dev);
+    return std::make_shared<multi_usrp_impl>(dev, dev_addr);
 }

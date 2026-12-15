@@ -33,6 +33,7 @@ void export_multi_usrp(py::module& m)
 
         // clang-format off
         .def("get_tree"                , [](multi_usrp& self){ return self.get_tree().get(); }, py::return_value_policy::reference_internal)
+        .def("get_device_args"         , &multi_usrp::get_device_args)
 
         // General USRP methods
         .def("get_rx_freq"             , &multi_usrp::get_rx_freq, py::arg("chan") = 0)

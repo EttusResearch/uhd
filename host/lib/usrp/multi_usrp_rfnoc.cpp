@@ -323,6 +323,11 @@ public:
         return _tree;
     }
 
+    uhd::device_addr_t get_device_args(void) const override
+    {
+        return _args;
+    }
+
     rx_streamer::sptr get_rx_stream(const stream_args_t& args_) override
     {
         std::lock_guard<std::recursive_mutex> l(_graph_mutex);
