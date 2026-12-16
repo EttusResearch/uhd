@@ -50,6 +50,8 @@ io_ports:
   axi_ram:
     type: axi4_mm
     drive: master
+    parameters:
+      num_ports: ${ parameters['NUM_PORTS'] }
 
 fpga_includes:
   - include: "$(LIB_DIR)/rfnoc/blocks/rfnoc_block_axi_ram_fifo/Makefile.srcs"

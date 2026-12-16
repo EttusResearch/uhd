@@ -77,7 +77,13 @@ set(pytest_sources
     pychdr_parse_test.py
     uhd_image_downloader_test.py
     device_addr_test.py
+    pyrfnoc_connections_test.py
 )
+if(HAVE_PYTHON_MODULE_YAML)
+    list(APPEND pytest_sources
+         pyrfnoc_bsp_test.py
+    )
+endif()
 
 #turn each test cpp file into an executable with an int main() function
 add_definitions(-DBOOST_TEST_DYN_LINK -DBOOST_TEST_MAIN)

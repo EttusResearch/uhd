@@ -60,6 +60,8 @@ io_ports:
   dram:
     type: axi4_mm
     drive: slave
+    parameters:
+      num_ports: 4
   fp_gpio:
     type: gpio
     drive: slave

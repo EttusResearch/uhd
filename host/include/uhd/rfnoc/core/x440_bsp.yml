@@ -24,6 +24,10 @@ checks:
     message: "DRAM_WIDTH must be one of 64, 128, 512 (is: ${parameters['DRAM_WIDTH']})."
   - condition: ${0 <= int(parameters['NUM_DRAM_CHANS']) <= 8}
     message: "NUM_DRAM_CHANS must be between 0 and 8 (is: ${parameters['NUM_DRAM_CHANS']})."
+  - condition: ${(int(parameters['NUM_DRAM_BANKS']) == 0) == (int(parameters['NUM_DRAM_CHANS']) == 0)}
+    message: "NUM_DRAM_BANKS and NUM_DRAM_CHANS must both be zero or both be non-zero (are: ${parameters['NUM_DRAM_BANKS']}, ${parameters['NUM_DRAM_CHANS']})."
+  - condition: ${not parameters['ENABLE_DRAM'] or (int(parameters['NUM_DRAM_BANKS']) != 0 and int(parameters['NUM_DRAM_CHANS']) != 0)}
+    message: "ENABLE_DRAM requires non-zero NUM_DRAM_BANKS and NUM_DRAM_CHANS (are: ${parameters['NUM_DRAM_BANKS']}, ${parameters['NUM_DRAM_CHANS']})."
   - condition: ${any(c['srcblk'] == "_device_" and c['srcport'] == "chdr_dma_m" for c in config.connections) and any(c['dstblk'] == "_device_" and c['dstport'] == "chdr_dma_s" for c in config.connections)}
     message: |
       The CHDR DMA is not connected,
@@ -174,12 +178,16 @@ io_ports:
   dram0:
     type: axi4_mm
     drive: slave
+    parameters:
+      num_ports: ${ max(1, int(config.device.parameters['NUM_DRAM_CHANS']) // int(config.device.parameters['NUM_DRAM_BANKS'])) if config.device.parameters['ENABLE_DRAM'] and int(config.device.parameters['NUM_DRAM_BANKS']) else 1 }
     rename:
       pattern: (.*)
       repl: dram0_\1
   dram1:
     type: axi4_mm
     drive: slave
+    parameters:
+      num_ports: ${ max(1, int(config.device.parameters['NUM_DRAM_CHANS']) // int(config.device.parameters['NUM_DRAM_BANKS'])) if config.device.parameters['ENABLE_DRAM'] and int(config.device.parameters['NUM_DRAM_BANKS']) else 1 }
     rename:
       pattern: (.*)
       repl: dram1_\1

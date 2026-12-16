@@ -57,3 +57,5 @@ io_ports:
   axi_ram:
     type: axi4_mm
     drive: master
+    parameters:
+      num_ports: ${ parameters['NUM_PORTS'] }

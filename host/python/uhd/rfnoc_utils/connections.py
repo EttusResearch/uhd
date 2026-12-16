@@ -13,6 +13,10 @@ import sys
 
 from .common import NONE_PORT
 
+# IO signature types whose wires are the concatenation of num_ports individual
+# ports, and where a master may use fewer ports than the slave provides.
+PARTIAL_PORT_IO_TYPES = ("axi4_mm",)
+
 
 def con2str(con):
     """Pretty-print a single connection."""
@@ -65,6 +69,40 @@ def _check_duplicate_connections(config):
                 config.log.error(error)
 
 
+def _check_num_ports_compatibility(con, log):
+    """Check IO ports with a num_ports parameter (see PARTIAL_PORT_IO_TYPES).
+
+    The wires of such IO ports are the concatenation of num_ports individual
+    ports, with port 0 in the least-significant bits. A master may therefore
+    connect to a slave with more ports: the unused slave ports are tied off
+    (zero-extension of master outputs, truncation of slave outputs). A master
+    with more ports than the slave is an error.
+
+    Returns True if the connection was checked here (i.e., the generic width
+    check must be skipped), False otherwise.
+    """
+    if con["src_iosig"].get("type") not in PARTIAL_PORT_IO_TYPES:
+        return False
+    src_params = con["src_iosig"].get("parameters", {})
+    dst_params = con["dst_iosig"].get("parameters", {})
+    if "num_ports" not in src_params or "num_ports" not in dst_params:
+        return False
+    if con["src_iosig"].get("drive") == "master":
+        master_ports, slave_ports = int(src_params["num_ports"]), int(dst_params["num_ports"])
+    else:
+        master_ports, slave_ports = int(dst_params["num_ports"]), int(src_params["num_ports"])
+    if master_ports == slave_ports:
+        return False
+    if master_ports > slave_ports:
+        log.error(
+            f"Connection {con2str(con)} connects a master with {master_ports} ports "
+            f"to a slave with only {slave_ports} ports. Set the 'num_ports' parameter "
+            f"of the master's IO port to the number of ports it actually uses, or "
+            f"increase the number of ports of the slave (e.g., NUM_DRAM_CHANS)."
+        )
+    return True
+
+
 def _check_io_port_compatibility(con, log):
     """Check if source and destination IO ports are compatible."""
     if con["src_iosig"].get("type") != con["dst_iosig"].get("type"):
@@ -76,6 +114,8 @@ def _check_io_port_compatibility(con, log):
         )
     src_ports = con["src_iosig"].get("wires", [])
     dst_ports = con["dst_iosig"].get("wires", [])
+    if _check_num_ports_compatibility(con, log):
+        return
     if len(src_ports) != len(dst_ports):
         log.warning(
             f"Connection {con2str(con)} has a port number mismatch. "

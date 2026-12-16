@@ -58,6 +58,8 @@ io_ports:
   dram:
     type: axi4_mm
     drive: slave
+    parameters:
+      num_ports: ${ max(1, int(config.device.parameters['NUM_DRAM_CHANS'])) }
   serial:
     type: device_dna
     drive: listener

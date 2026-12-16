@@ -60,150 +60,154 @@ radio:
     type: to-master
     width: ${parameters['num_ports']}
 
-# AXI4 memory-mapped interface (up to 8 x 512-bit data and 48-bit address)
+# AXI4 memory-mapped interface with num_ports ports (up to 512-bit data and
+# 48-bit address per port). Each signal contains the concatenation of the
+# signals of all ports, with port 0 in the least-significant bits.
 axi4_mm:
   type: master-slave
+  parameters:
+    num_ports: 8
   ports:
   - name: axi_rst
     type: to-master
     width: 1
   - name: m_axi_awid
     type: from-master
-    width: 8
+    width: ${int(parameters['num_ports'])}
   - name: m_axi_awaddr
     type: from-master
-    width: 384
+    width: ${48*int(parameters['num_ports'])}
   - name: m_axi_awlen
     type: from-master
-    width: 64
+    width: ${8*int(parameters['num_ports'])}
   - name: m_axi_awsize
     type: from-master
-    width: 24
+    width: ${3*int(parameters['num_ports'])}
   - name: m_axi_awburst
     type: from-master
-    width: 16
+    width: ${2*int(parameters['num_ports'])}
   - name: m_axi_awlock
     type: from-master
-    width: 8
+    width: ${int(parameters['num_ports'])}
   - name: m_axi_awcache
     type: from-master
-    width: 32
+    width: ${4*int(parameters['num_ports'])}
   - name: m_axi_awprot
     type: from-master
-    width: 24
+    width: ${3*int(parameters['num_ports'])}
   - name: m_axi_awqos
     type: from-master
-    width: 32
+    width: ${4*int(parameters['num_ports'])}
   - name: m_axi_awregion
     type: from-master
-    width: 32
+    width: ${4*int(parameters['num_ports'])}
   - name: m_axi_awuser
     type: from-master
-    width: 8
+    width: ${int(parameters['num_ports'])}
   - name: m_axi_awvalid
     type: from-master
-    width: 8
+    width: ${int(parameters['num_ports'])}
   - name: m_axi_awready
     type: to-master
-    width: 8
-    safe: "8'hFF"
+    width: ${int(parameters['num_ports'])}
+    safe: '{${int(parameters[''num_ports''])}{1''b1}}'
   - name: m_axi_wdata
     type: from-master
-    width: 4192
+    width: ${512*int(parameters['num_ports'])}
   - name: m_axi_wstrb
     type: from-master
-    width: 512
+    width: ${64*int(parameters['num_ports'])}
   - name: m_axi_wlast
     type: from-master
-    width: 8
+    width: ${int(parameters['num_ports'])}
   - name: m_axi_wuser
     type: from-master
-    width: 8
+    width: ${int(parameters['num_ports'])}
   - name: m_axi_wvalid
     type: from-master
-    width: 8
+    width: ${int(parameters['num_ports'])}
   - name: m_axi_wready
     type: to-master
-    width: 8
-    safe: "8'hFF"
+    width: ${int(parameters['num_ports'])}
+    safe: '{${int(parameters[''num_ports''])}{1''b1}}'
   - name: m_axi_bid
     type: to-master
-    width: 8
+    width: ${int(parameters['num_ports'])}
   - name: m_axi_bresp
     type: to-master
-    width: 16
+    width: ${2*int(parameters['num_ports'])}
   - name: m_axi_buser
     type: to-master
-    width: 8
+    width: ${int(parameters['num_ports'])}
   - name: m_axi_bvalid
     type: to-master
-    width: 8
+    width: ${int(parameters['num_ports'])}
   - name: m_axi_bready
     type: from-master
-    width: 8
-    safe: "8'hFF"
+    width: ${int(parameters['num_ports'])}
+    safe: '{${int(parameters[''num_ports''])}{1''b1}}'
   - name: m_axi_arid
     type: from-master
-    width: 8
+    width: ${int(parameters['num_ports'])}
   - name: m_axi_araddr
     type: from-master
-    width: 384
+    width: ${48*int(parameters['num_ports'])}
   - name: m_axi_arlen
     type: from-master
-    width: 64
+    width: ${8*int(parameters['num_ports'])}
   - name: m_axi_arsize
     type: from-master
-    width: 24
+    width: ${3*int(parameters['num_ports'])}
   - name: m_axi_arburst
     type: from-master
-    width: 16
+    width: ${2*int(parameters['num_ports'])}
   - name: m_axi_arlock
     type: from-master
-    width: 8
+    width: ${int(parameters['num_ports'])}
   - name: m_axi_arcache
     type: from-master
-    width: 32
+    width: ${4*int(parameters['num_ports'])}
   - name: m_axi_arprot
     type: from-master
-    width: 32
+    width: ${3*int(parameters['num_ports'])}
   - name: m_axi_arqos
     type: from-master
-    width: 32
+    width: ${4*int(parameters['num_ports'])}
   - name: m_axi_arregion
     type: from-master
-    width: 32
+    width: ${4*int(parameters['num_ports'])}
   - name: m_axi_aruser
     type: from-master
-    width: 8
+    width: ${int(parameters['num_ports'])}
   - name: m_axi_arvalid
     type: from-master
-    width: 8
+    width: ${int(parameters['num_ports'])}
   - name: m_axi_arready
     type: to-master
-    width: 8
-    safe: "8'hFF"
+    width: ${int(parameters['num_ports'])}
+    safe: '{${int(parameters[''num_ports''])}{1''b1}}'
   - name: m_axi_rid
     type: to-master
-    width: 8
+    width: ${int(parameters['num_ports'])}
   - name: m_axi_rdata
     type: to-master
-    width: 4192
+    width: ${512*int(parameters['num_ports'])}
   - name: m_axi_rresp
     type: to-master
-    width: 16
+    width: ${2*int(parameters['num_ports'])}
   - name: m_axi_rlast
     type: to-master
-    width: 8
+    width: ${int(parameters['num_ports'])}
   - name: m_axi_ruser
     type: to-master
-    width: 8
+    width: ${int(parameters['num_ports'])}
   - name: m_axi_rvalid
     type: to-master
-    width: 8
+    width: ${int(parameters['num_ports'])}
   - name: m_axi_rready
     type: from-master
-    width: 8
-    safe: "8'hFF"
+    width: ${int(parameters['num_ports'])}
+    safe: '{${int(parameters[''num_ports''])}{1''b1}}'
 
 axis_chdr:
   # CHDR over AXI-Stream, e.g. between the crossbar and transport adapters.
