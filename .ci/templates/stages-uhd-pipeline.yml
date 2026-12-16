@@ -29,8 +29,7 @@ parameters:
 - name: selected_device_tests
   type: string
   displayName: Device Tests Multi-Select (comma-separated)
-  # default: 'B206,B210,B310,E320,N310,N320,X310-OBX,X310-STC4,X310-TwinRX'
-  default: 'B206,B210,E320,N310,N320,X310-OBX,X310-STC4,X310-TwinRX'
+  default: 'B206,B210,B310,E320,N310,N320,X310-OBX,X310-STC4,X310-TwinRX'
 - name: selected_streaming_tests
   type: string
   displayName: Streaming Tests Multi-Select (comma-separated)
@@ -38,8 +37,7 @@ parameters:
 - name: selected_remote_streaming_tests
   type: string
   displayName: Remote Streaming Tests Multi-Select (comma-separated)
-  # default: 'B310'
-  default: ''
+  default: 'B310'
 - name: create_sbom
   type: boolean
   displayName: Create SBOMs
@@ -1071,7 +1069,6 @@ stages:
   - provide_b310_fpga_images_stage
   condition: >
     and(
-      false,
       succeeded(),
       or(
         contains(dependencies.analyze_changeset.outputs['analyze.gen_testlist.UhdTestList'], 'hw.rf.all'),
