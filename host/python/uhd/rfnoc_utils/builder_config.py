@@ -806,7 +806,7 @@ class ImageBuilderConfig:
 
         def expand_io_port(io_port_dict, block):
             """Copy an IO port description onto the block itself."""
-            new_io_port = dict(io_port_dict)
+            new_io_port = copy.deepcopy(io_port_dict)
             for io_name, io_port in new_io_port.items():
                 try:
                     for param_name, param_val in io_port.get("parameters", {}).items():
@@ -816,7 +816,7 @@ class ImageBuilderConfig:
                             wire[wire_k] = resolve(wire_v, config=self, **io_port)
                 except (KeyError,) as ex:
                     raise ValueError(f"Error parsing IO port {io_name}") from ex
-            return copy.deepcopy(new_io_port)
+            return new_io_port
 
         for name, block in self.noc_blocks.items():
             try:

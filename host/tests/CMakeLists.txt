@@ -82,6 +82,7 @@ set(pytest_sources
 if(HAVE_PYTHON_MODULE_YAML)
     list(APPEND pytest_sources
          pyrfnoc_bsp_test.py
+         pyrfnoc_builder_config_test.py
     )
 endif()
 
