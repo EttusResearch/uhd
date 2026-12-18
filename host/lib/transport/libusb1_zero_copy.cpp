@@ -188,7 +188,7 @@ public:
         : _handle(handle)
         , _num_frames(num_frames)
         , _frame_size(frame_size)
-        , _buffer_pool(buffer_pool::make(_num_frames, _frame_size))
+        , _buffer_pool(buffer_pool::make(_num_frames, _frame_size + 1024))
         , _enqueued(_num_frames)
         , _released(_num_frames)
         , _status(STATUS_RUNNING)
@@ -215,13 +215,22 @@ public:
                     break;
             }
 
+        // WinUSB RAW_IO: queued reads in flight together; needs whole 1024-byte packets
+        size_t xfer_size = _frame_size;
+#if LIBUSB_API_VERSION >= 0x0100010C
+        if (is_recv && (_frame_size % 1024)
+            && libusb_endpoint_supports_raw_io(_handle->get(), endpoint) == 1
+            && libusb_endpoint_set_raw_io(_handle->get(), endpoint, 1) == LIBUSB_SUCCESS)
+            xfer_size = (_frame_size + 1023) & ~size_t(1023);
+#endif
+
         // allocate libusb transfer structs and managed buffers
         for (size_t i = 0; i < get_num_frames(); i++) {
             libusb_transfer* lut = libusb_alloc_transfer(0);
             UHD_ASSERT_THROW(lut != NULL);
 
             _mb_pool.push_back(std::make_shared<libusb_zero_copy_mb>(lut,
-                this->get_frame_size(),
+                xfer_size,
                 std::bind(&libusb_zero_copy_single::enqueue_buffer,
                     this,
                     std::placeholders::_1),
@@ -232,7 +241,7 @@ public:
                 _handle->get(), // dev_handle
                 endpoint, // endpoint
                 static_cast<unsigned char*>(_buffer_pool->at(i)), // buffer
-                int(this->get_frame_size()), // length
+                int(xfer_size), // length
                 libusb_transfer_cb_fn(&libusb_async_cb), // callback
                 static_cast<void*>(&_mb_pool.back()->result), // user_data
                 0 // timeout (ms)
